@@ -1,0 +1,12 @@
+/private/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+.claude/settings.local.json
+node_modules/
+dist/
+.wrangler/
+.cache/
