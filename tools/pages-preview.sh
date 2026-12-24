@@ -1,5 +1,8 @@
 #!/bin/sh
 set -eu
 test "${CF_PAGES_BRANCH:-}" = development
+test -f site/index.html
+test ! -e dist
+test -z "$(find site -type l -print)"
 mkdir dist
-printf '%s\n' '<!doctype html><title>Preview check</title><p>Preview connection test</p>' > dist/index.html
+cp -R site/. dist/
