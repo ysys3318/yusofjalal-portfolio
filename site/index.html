@@ -1,67 +1,121 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="flat" data-scene="jeddah" data-next="gardens" data-page="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Yusof Jalal</title>
-<meta name="description" content="I build iOS apps and solve problems in C++. Talatna, my first app, splits the bill when friends go out.">
-<meta name="theme-color" content="#1c0b22">
+<meta name="description" content="I build iOS apps and solve problems in C++. Talatna, my first app, works out who pays who after an outing.">
+<meta name="theme-color" content="#43a0e4">
 <meta name="robots" content="noindex">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preload" href="/type/two-homes.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/type/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/js/where.js"></script>
 <link rel="stylesheet" href="/css/site.css">
-<link rel="modulepreload" href="/js/stage.js">
 <script type="module" src="/js/main.js"></script>
-<noscript><style>:root { --flat: url(/worlds/oasis-flat.png); }</style></noscript>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar">
-  <a class="mark" href="/" aria-label="Yusof Jalal, home"><svg viewBox="0 0 36 24" aria-hidden="true"><path d="M0 0h6v5h5v5h1V5h5V0h5v6h-4v5h-4v11H8V11H4V6H0zM24 0h12v18h-4v4H18v-6h12V6h-6z"/></svg></a>
+  <a class="mark" href="/" aria-label="Yusof Jalal, home"><svg width="36" height="24" viewBox="0 0 36 24" aria-hidden="true"><path d="M0 0h6v5h5v5h1V5h5V0h5v6h-4v5h-4v11H8V11H4V6H0zM24 0h12v18h-4v4H18v-6h12V6h-6z"/></svg></a>
   <nav aria-label="Main">
-    <a href="/projects/">Projects</a>
-    <a href="/about/">About</a>
-    <a href="https://github.com/ysys3318">GitHub</a>
+    <ul>
+      <li><a href="/projects/">Projects</a></li>
+      <li><a href="/achievements/">Achievements</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/contact/">Contact</a></li>
+    </ul>
   </nav>
+  <button class="sky needs-js" type="button" data-act="sky" aria-label="Switch to night"><svg width="22" height="22" viewBox="0 0 11 11" aria-hidden="true"><path class="sun" d="M5 0h1v2H5zM5 9h1v2H5zM0 5h2v1H0zM9 5h2v1H9zM1 1h1v1H1zM2 2h1v1H2zM9 1h1v1H9zM8 2h1v1H8zM1 9h1v1H1zM2 8h1v1H2zM9 9h1v1H9zM8 8h1v1H8zM4 3h3v1h1v3H7v1H4V7H3V4h1z"/><path class="moon" d="M4 0h3v1H6v1H5v3h1v1h1v1h3V6h1v2h-1v1H9v1H8v1H4v-1H2V9H1V7H0V4h1V2h1V1h2z"/></svg></button>
 </header>
 <main id="main">
-  <section class="act" data-pose="hero" style="--hold:6">
-    <div class="copy low">
-      <h1 class="in-sky">Yusof Jalal</h1>
+<section class="view">
+  <div class="art"><canvas width="416" height="234" aria-hidden="true"></canvas></div>
+  <div class="ledge" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="intro">
+      <h1>Yusof Jalal</h1>
       <p class="lead">I build iOS apps and solve problems in C++.</p>
+      <p class="go"><a class="solid" href="/projects/">See my projects</a> <a class="plain" href="/about/">About me</a></p>
     </div>
-  </section>
-  <section class="act" id="homes" data-pose="there" style="--hold:45;--run:70">
-    <div class="copy top">
-      <h2>Two homes</h2>
-      <p class="lead">I grew up in Halifax and moved to Saudi Arabia around third grade.</p>
-      <p class="needs-3d">Whichever one you’re in, the Mac shows the other. Go through it any time.</p>
+    <button class="slot mac-on-ledge" type="button" data-object="mac" data-pose="ledge" data-act="swap">Go to <span data-name="other">Halifax</span></button>
+    <button class="slot phone-on-ledge" type="button" data-object="phone" data-pose="ledge" data-screen="0" data-act="tap">Next Talatna screen</button>
+  </div>
+</section>
+
+<section class="wrap talatna" id="talatna">
+  <header class="open">
+    <img src="/talatna/icon.webp" alt="" width="96" height="96">
+    <h2>Talatna <span lang="ar" dir="rtl">طلعتنا</span></h2>
+    <p class="lead">My first app. It started with my friends and me asking who owes what.</p>
+  </header>
+  <div class="step">
+    <div class="words">
+      <h3>Start with who came.</h3>
+      <p>Make a hangout and add everyone who was there.</p>
     </div>
-  </section>
-  <section class="act" id="talatna" data-pose="logo" style="--hold:20;--run:20">
-    <div class="copy base">
-      <h2>Talatna</h2>
-      <p class="lead">My first app. It started with my friends and me asking who owes what.</p>
+    <button class="slot phone" type="button" data-object="phone" data-pose="right" data-screen="0" data-travel data-act="tap">Next Talatna screen</button>
+  </div>
+  <div class="step flip">
+    <div class="words">
+      <h3>Add what you bought.</h3>
+      <p>Each purchase has a price, someone who paid and the people it was for.</p>
     </div>
-  </section>
-  <section class="act" data-pose="app0" style="--hold:35">
-    <div class="copy halves"><h3><span>One outing.</span> <span>Different payers.</span></h3></div>
-  </section>
-  <section class="act" data-pose="app1" style="--hold:35">
-    <div class="copy halves"><h3><span>Every purchase.</span> <span>All in one place.</span></h3></div>
-  </section>
-  <section class="act" data-pose="app2" style="--hold:45">
-    <div class="copy halves"><h3><span>See who</span> <span>pays who.</span></h3>
-      <div class="go"><a class="solid" href="/projects/talatna/">How I made it</a><a class="plain" href="https://apps.apple.com/sa/app/id6788519612">App Store</a></div>
-      <p class="note needs-3d">The app’s own screens, with a made-up outing.</p>
+    <button class="slot phone" type="button" data-object="phone" data-pose="left" data-screen="1" data-travel data-turns="1" data-act="tap">Next Talatna screen</button>
+  </div>
+  <div class="step">
+    <div class="words">
+      <h3>See who pays who.</h3>
+      <p>Talatna works out the transfers and shows how it got there.</p>
+      <p class="go"><a class="solid" href="/projects/talatna/">How I made it</a> <a class="plain" href="https://apps.apple.com/sa/app/id6788519612">App Store</a></p>
+      <p class="fine">Real screens from version 1.4, with a made-up outing.</p>
     </div>
-  </section>
-  <section class="act" data-pose="end" style="--hold:20;--run:30">
-    <div class="copy low">
-      <p class="lead">There’s more to see.</p>
-      <div class="go"><a class="solid" href="/projects/">Projects</a><a class="plain" href="/about/">About me</a></div>
-    </div>
-  </section>
+    <button class="slot phone" type="button" data-object="phone" data-pose="right" data-screen="2" data-travel data-turns="-1" data-act="tap">Next Talatna screen</button>
+  </div>
+</section>
+
+<section class="wrap block">
+  <h2>More projects</h2>
+  <ul class="rows">
+    <li><a href="/projects/#mizan"><b>Mizan</b><span>Checks whether a change in NASA climate data is a real trend. Our team’s entry for NASA Space Apps 2026.</span></a></li>
+    <li><a href="/projects/#prints"><b>3D prints</b><span>Names, keychains, magnets and NFC tags that I design in Tinkercad.</span></a></li>
+    <li><a href="/projects/#jarvis"><b>JARVIS</b><span>A personal voice assistant, in development.</span></a></li>
+  </ul>
+</section>
+
+<section class="wrap block">
+  <h2>Achievements</h2>
+  <ul class="rows">
+    <li><b>NSMO finalist</b><span>Informatics, 2026. I went on to the first elite camp.</span></li>
+    <li><b>ATHKA bronze</b><span>A medal from the national programming and AI olympiad.</span></li>
+    <li><b>CS50P</b><span>Harvard’s Python course. I built a password manager for the final project.</span></li>
+  </ul>
+  <p class="go"><a class="plain" href="/achievements/">All achievements</a></p>
+</section>
+
+<section class="wrap story" id="homes">
+  <button class="slot mac" type="button" data-object="mac" data-pose="story" data-act="swap">Go to <span data-name="other">Halifax</span></button>
+  <div class="words">
+    <h2>Two homes</h2>
+    <p class="lead">I grew up in Halifax and moved to Saudi Arabia around third grade.</p>
+    <p class="needs-js">They’re <span data-gap>six hours</span> apart today. The Mac always shows the one you’re not in.</p>
+    <p class="go"><a class="plain" href="/about/">About me</a></p>
+  </div>
+</section>
 </main>
+<footer class="foot" data-other>
+  <div class="art"><canvas width="416" height="234" aria-hidden="true"></canvas></div>
+  <div class="wrap">
+    <p class="place"><b data-name="other">Halifax</b> <time data-clock="other"></time></p>
+    <button class="solid needs-js" type="button" data-act="swap">Go to <span data-name="other">Halifax</span></button>
+    <ul class="links">
+      <li><a href="/projects/">Projects</a></li>
+      <li><a href="/achievements/">Achievements</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/contact/">Contact</a></li>
+      <li><a href="https://github.com/ysys3318">GitHub</a></li>
+      <li><a href="/credits/">Credits</a></li>
+    </ul>
+  </div>
+</footer>
 </body>
 </html>

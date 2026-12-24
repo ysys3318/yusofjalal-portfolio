@@ -7,9 +7,8 @@
 Each scene becomes:
     <id>.png        four 416 x 234 layers stacked: sky, clouds, land, near
     <id>-fx.png     same shape. r = water, g = flickering light, b = sway
-    <id>-flat.png   everything merged, for browsers without WebGL
-    <id>-thumb.png  crop for the place picker
-Needs Pillow.
+    <id>-flat.png   everything merged. Shown first, and lights the 3D devices
+Needs Pillow. ledge.py paints the surfaces in front.
 """
 import importlib
 import multiprocessing
@@ -24,16 +23,8 @@ OUT = ROOT / "site" / "worlds"
 sys.path.insert(0, str(HERE))
 from px import H, W, Layer  # noqa: E402
 
-# id: thumb corner
-SCENES = {
-    "oasis": (262, 62),
-    "makkah": (166, 34),
-    "jeddah": (146, 74),
-    "riyadh": (152, 26),
-    "harbour": (272, 104),
-    "gardens": (98, 98),
-}
-THUMB = (96, 60)
+# One day and one night for each home. The sunsets, oasis and riyadh, are retired but still paint if named.
+SCENES = ("jeddah", "makkah", "gardens", "harbour")
 
 
 def polyline(points):
@@ -129,8 +120,6 @@ def build(name):
         importlib.import_module(name).hands(layers[2])
     flat = flatten(layers)
     flat.save(OUT / f"{name}-flat.png", optimize=True)
-    tx, ty = SCENES[name]
-    flat.crop((tx, ty, tx + THUMB[0], ty + THUMB[1])).save(OUT / f"{name}-thumb.png", optimize=True)
     return name
 
 

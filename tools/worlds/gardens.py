@@ -14,7 +14,7 @@ def paint():
     sky(S, [(0, "#4fa5e0"), (40, "#7cc1ea"), (80, "#b0def0"), (112, "#e0f1e6"), (134, "#fff3d0")])
     glow(S, 356, 62, 130, "#fff6cc", 0.7)
     from jeddah import cumulus
-    cumulus(C, 92, 74, 54, 24, 21)
+    cumulus(C, 84, 92, 54, 24, 21)
     cumulus(C, 246, 50, 46, 19, 25)
     cumulus(C, 388, 92, 50, 22, 28)
     clouds(C, 6, 40, ["#a9d8f0", "#d9eff6", "#ffffff"], 51, cover=0.36, sx=0.011, sy=0.1, lit="top")
@@ -28,10 +28,10 @@ def paint():
             M.put(x, y, ramp(["#1b4a40", "#2a6549", "#438a58", "#6fae70"], v, x, y))
     for x in range(-10, W + 20, 17):
         h = 22 + 14 * fbm(x * 0.02, 1, 4, 3) * 2
-        if 40 < x < 92:
+        if 250 < x < 302:
             h *= 0.55
         foliage(M, x, 142 - h * 0.35, 17, h * 0.62, FAR, x + 500, 34, (3, 6), sway=0)
-    for x, y, rx, ry, p in ((8, 116, 38, 44, DARK), (70, 136, 26, 22, MID), (112, 126, 24, 27, MID), (196, 128, 28, 28, MID), (234, 112, 30, 40, DARK), (278, 130, 26, 24, MID), (322, 122, 27, 32, BEECH), (366, 112, 34, 42, MID), (408, 124, 26, 38, DARK)):
+    for x, y, rx, ry, p in ((8, 134, 36, 28, DARK), (70, 136, 26, 22, MID), (112, 126, 24, 27, MID), (196, 128, 28, 28, MID), (234, 112, 30, 40, DARK), (278, 130, 26, 24, MID), (322, 122, 27, 32, BEECH), (366, 112, 34, 42, MID), (408, 124, 26, 38, DARK)):
         for i in range(-2, 3):
             for y0 in range(int(y + ry * 0.4), 166):
                 M.put(x + i, y0, "#4d3a33" if i < 1 else "#2f2a2b")
@@ -70,7 +70,7 @@ def paint():
 
 def hotel(L):
     """Brick hotel across the street, half hidden by trees."""
-    x, y, w = 40, 72, 52
+    x, y, w = 250, 66, 52
     for j in range(y, 150):
         for i in range(x, x + w):
             u = (i - x) / w

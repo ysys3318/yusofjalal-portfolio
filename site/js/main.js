@@ -1,215 +1,190 @@
-// Pages are plain HTML at real URLs. This keeps one stage alive while you move between them.
-import { createStage } from './stage.js';
-import { clamp, smooth } from './math.js';
-import { HOMES, memory, otherHome, SCENES } from './scenes.js';
+// Pages are plain HTML at real URLs. This keeps the devices alive while you move between them.
+import { createView, load, W, H } from './scene.js';
 import { calm, debugging, noGL } from './prefs.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const root = document.documentElement;
+const root = document.documentElement, where = window.where;
+const wait = ms => new Promise(r => setTimeout(r, ms));
 
-/* ---------- Furniture that stays put between pages ---------- */
-const canvas = el('canvas', { id: 'stage' });
-canvas.setAttribute('aria-hidden', 'true');
-const phoneUI = el('div', { id: 'phone', role: 'group', ariaLabel: 'Talatna on the phone' });
-const say = el('p', { className: 'hidden', role: 'status' });
-const placeName = el('b'), placeWhen = el('span'), placeThumb = el('img', { alt: '', width: 96, height: 60 });
-const placeButton = el('button', { id: 'place', type: 'button', ariaHasPopup: 'dialog' }, placeThumb, el('span', {}, placeName, placeWhen));
-document.body.prepend(canvas);
-document.body.append(phoneUI, placeButton, say);
-
-/* ---------- Scene changes ---------- */
-const dress = s => {
-  root.dataset.ink = s.ink;
-  root.dataset.scene = s.id;
-  root.style.setProperty('--accent', s.accent);
-  root.style.setProperty('--deep', s.deep);
-  root.style.setProperty('--veil', s.veil);
-  $('meta[name=theme-color]')?.setAttribute('content', s.deep);
-  placeName.textContent = s.name;
-  placeWhen.textContent = HOMES[s.home];
-  placeThumb.src = `/worlds/${s.id}-thumb.png`;
-  placeButton.ariaLabel = `Change the scenery. Now ${s.name}, ${HOMES[s.home]}`;
-  $$('[data-other-home]').forEach(n => { n.textContent = HOMES[otherHome(s.home)]; });
-  $$('#picker button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scene === s.id)));
+/* ---------- Words that depend on where you are ---------- */
+const time = (home, now = new Date()) => new Intl.DateTimeFormat('en-US', { timeZone: where.HOMES[home].zone, hour: 'numeric', minute: '2-digit' }).format(now).toLowerCase();
+const gap = () => {
+  const at = z => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric' }).formatToParts(new Date()).map(x => [x.type, +x.value])); return Date.UTC(p.year, p.month - 1, p.day, p.hour); };
+  return Math.round((at('Asia/Riyadh') - at('America/Halifax')) / 36e5);
 };
-let current = memory.scene();
+const NUMBER = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const speak = () => {
+  const put = (sel, text) => $$(sel).forEach(n => { if (n.textContent !== text) n.textContent = text; });
+  put('[data-name=other]', where.HOMES[where.other].name);
+  put('[data-clock=other]', time(where.other));
+  $$('.slot[data-act=swap]').forEach(n => { n.dataset.tip = `Go to ${where.HOMES[where.other].name}`; });
+  put('[data-gap]', `${NUMBER[gap()]} hours`);
+  const night = where.light(where.home) === 'night';
+  $('[data-act=sky]').setAttribute('aria-label', night ? 'Switch to day' : 'Switch to night');
+  $('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--top').trim();
+};
 
+/* ---------- The paintings ---------- */
+const here = createView(), there = createView();
+const small = Object.assign(document.createElement('canvas'), { width: W, height: H });
+const picture = Object.assign(document.createElement('canvas'), { width: 1080, height: 702 }), ink = picture.getContext('2d', { alpha: false });
+const seen = new IntersectionObserver(list => { for (const e of list) e.target.dataset.seen = e.isIntersecting ? '1' : '0'; brush(); }, { rootMargin: '80px' });
 let stage = null;
-try {
-  stage = noGL ? null : createStage(canvas, {
-    scene: s => { current = s; dress(s); say.textContent = `Now in ${s.name}, ${HOMES[s.home]}.`; },
-    frame: () => placePhone(),
-    lost: () => flat(),
-  });
-} catch (e) { console.error(e); }
-
-// Without WebGL the painted scene still fills the page.
-const flat = () => { root.classList.add('flat'); root.style.setProperty('--flat', `url(/worlds/${current.id}-flat.png)`); };
-const choose = s => {
-  if (stage && !root.classList.contains('flat')) stage.goTo(s);
-  else { current = s; memory.visit(s); dress(s); flat(); }
+small.dataset.seen = '1';
+// The Mac's screen: the other home, with its own time.
+there.onframe = () => {
+  ink.imageSmoothingEnabled = false;
+  ink.drawImage(small, 36, 0, 360, H, 0, 0, 1080, 702);
+  const light = /makkah|harbour/.test(there.id);
+  ink.font = '560 66px Handjet'; ink.textBaseline = 'alphabetic';
+  ink.fillStyle = light ? '#fff7e6' : '#ffffff'; ink.shadowColor = light ? '#000a' : '#0a3a5acc'; ink.shadowBlur = 18;
+  ink.fillText(where.HOMES[where.other].name, 48, 92); ink.fillText(time(where.other), 48, 150);
+  ink.shadowBlur = 0;
+  stage?.picture();
 };
+const hang = () => {
+  const top = $('main .view canvas'), foot = $('.foot canvas');
+  seen.disconnect();
+  here.targets = top ? [top] : []; there.targets = [foot, small];
+  for (const c of [top, foot]) if (c) { c.dataset.seen = '1'; seen.observe(c); }
+  here.draw(performance.now(), true); there.draw(performance.now(), true);
+};
+let brushing = false;
+const brush = () => {
+  if (brushing || document.hidden) return;
+  brushing = true;
+  const step = now => {
+    small.dataset.seen = stage?.macSeen ? '1' : '0';
+    here.draw(now); there.draw(now);
+    const any = [...here.targets, ...there.targets].some(c => c.dataset.seen !== '0');
+    if (!any || document.hidden || calm.matches) { brushing = false; return; }
+    setTimeout(() => requestAnimationFrame(step), 1000 / 13);
+  };
+  requestAnimationFrame(step);
+};
+document.addEventListener('visibilitychange', brush);
+addEventListener('scroll', brush, { passive: true });
 
-/* ---------- Place picker ---------- */
-const picker = el('dialog', { id: 'picker', ariaLabel: 'Choose the scenery' });
-for (const home of Object.keys(HOMES)) {
-  const list = el('ul');
-  for (const s of SCENES.filter(x => x.home === home)) {
-    const b = el('button', { type: 'button' }, el('img', { src: `/worlds/${s.id}-thumb.png`, alt: '', width: 96, height: 60, loading: 'lazy' }), el('b', { textContent: s.name }), el('span', { textContent: s.when }));
-    b.dataset.scene = s.id;
-    b.addEventListener('pointerenter', () => stage?.preload(s));
-    b.addEventListener('focus', () => stage?.preload(s));
-    b.addEventListener('click', () => { picker.close(); choose(s); });
-    list.append(el('li', {}, b));
+/* ---------- Changing home, changing sky ---------- */
+const repaint = async () => {
+  const cut = { cut: calm.matches };
+  await Promise.all([here.show(where.scene(where.home), cut), there.show(where.scene(where.other), cut), stage?.dress(where.scene(where.home))]);
+  speak(); brush();
+};
+let busy = false;
+const change = async to => {
+  if (busy) return;
+  busy = true;
+  try {
+    // Have the next painting and its light ready before the lid goes down.
+    const { day, night } = where.HOMES[where.home], next = to === 'sky' ? (where.light(where.home) === 'day' ? night : day) : where.scene(where.other);
+    await Promise.all([load(next), stage?.preload(next)]);
+    if (stage?.macSeen) await stage.lid(0);
+    if (to === 'sky') where.flip(); else where.swap();
+    stage?.spin('phone');
+    await repaint();
+    if (stage) { await wait(calm.matches ? 0 : 260); stage.lid(1); }
+  } finally { busy = false; }
+};
+const acts = {
+  sky: () => change('sky'),
+  swap: async b => {
+    const foot = b.closest('.foot');
+    if (foot) scrollTo({ top: 0, behavior: 'instant' });
+    await change('home');
+    say(`Now in ${where.HOMES[where.home].name}.`);
+  },
+  tap: () => { if (stage) say(['Talatna: hangouts', 'Talatna: purchases', 'Talatna: who pays who'][stage.tap()]); },
+};
+const status = Object.assign(document.createElement('p'), { className: 'hidden' });
+status.setAttribute('role', 'status');
+document.body.append(status);
+const say = text => { status.textContent = text; };
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-act]');
+  if (b && !b.dataset.dragged) acts[b.dataset.act](b);
+  const tint = e.target.closest?.('[data-tint-to]');
+  if (tint) {
+    tint.closest('[data-tint]').dataset.tint = tint.dataset.tintTo;
+    $$('[data-tint-to]').forEach(n => n.setAttribute('aria-pressed', String(n === tint)));
   }
-  picker.append(el('section', {}, el('h2', { textContent: HOMES[home] }), list));
-}
-document.body.append(picker);
-placeButton.addEventListener('click', () => { picker.showModal(); $('[aria-pressed=true]', picker)?.focus(); });
-picker.addEventListener('close', () => placeButton.focus({ preventScroll: true }));
-picker.addEventListener('click', e => { if (e.target === picker) picker.close(); });
-
-/* ---------- The app's own controls, laid over the phone's screen in its own points ---------- */
-const spots = [
-  ['app0', [16, 583, 386, 126], 'Open Friday outing', 'app1'],
-  ['app1', [20, 61, 46, 46], 'Back to hangouts', 'app0'],
-  ['app1', [290, 330, 133, 58], 'Fair Share', 'app2'],
-  ['app2', [20, 61, 46, 46], 'Back to hangouts', 'app0'],
-  ['app2', [154, 330, 131, 58], 'Purchases', 'app1'],
-].map(([on, [x, y, w, h], name, to]) => {
-  const b = el('button', { type: 'button', ariaLabel: name });
-  Object.assign(b.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
-  b.addEventListener('click', () => {
-    const a = acts.find(n => n.dataset.pose === to);
-    if (!a) return;
-    stage.nudge((x + w / 2) / 220 - 1, (y + h / 2) / 478 - 1);
-    scrollTo({ top: a.offsetTop + 4, behavior: calm.matches ? 'auto' : 'smooth' });
-  });
-  phoneUI.append(b);
-  return { on, b };
 });
-let phoneLive = null;
-const placePhone = () => {
-  const { m, usable } = stage.phoneMatrix();
-  if (usable) phoneUI.style.transform = `matrix3d(${[...m].map(v => v.toFixed(6)).join()})`;
-  if (usable !== phoneLive) { phoneLive = usable; phoneUI.inert = !usable; phoneUI.classList.toggle('on', usable); }
-};
 
-/* ---------- Scrolling between acts ---------- */
-let acts = [], stops = [], at = 0;
-const act = () => acts[Math.round(at)];
-const measure = () => {
-  acts = $$('main .act');
-  stops = acts.map(a => { const top = a.offsetTop; return [top, Math.max(top, top + a.offsetHeight - innerHeight)]; });
-  scrolled();
-};
-const scrolled = () => {
-  if (!acts.length) return;
-  const y = scrollY;
-  let i = 0;
-  while (i < acts.length - 1 && y >= stops[i + 1][0]) i++;
-  let t = 0;
-  if (i < acts.length - 1 && y > stops[i][1]) t = clamp((y - stops[i][1]) / (stops[i + 1][0] - stops[i][1]));
-  const before = act();
-  at = i + t;
-  const still = calm.matches ? Math.round(t) : t;
-  acts.forEach((a, k) => {
-    const d = k - (i + still), show = d > 0 ? smooth(0.13, 0.01, d) : smooth(0.18, 0.03, -d);
-    const c = a.firstElementChild;
-    c.style.opacity = show;
-    c.style.setProperty('--d', calm.matches ? 0 : clamp(d, -1, 1).toFixed(3));
-    c.classList.toggle('off', show < 0.5);
-  });
-  const next = acts[Math.min(i + 1, acts.length - 1)];
-  stage?.aim(acts[i].dataset.pose, next.dataset.pose, still);
-  if (act() !== before) entered(act());
-  root.classList.toggle('scrolled', y > 40);
-};
-const entered = a => {
-  root.dataset.stage = /^(logo|app|fan)/.test(a.dataset.pose) && stage ? 'talatna' : 'home';
-  spots.forEach(({ on, b }) => { b.hidden = on !== a.dataset.pose; });
-};
-addEventListener('scroll', scrolled, { passive: true });
-addEventListener('resize', measure);
-// Tabbing to a link inside a faded act brings that act on stage.
-document.addEventListener('focusin', e => {
-  const a = e.target.closest?.('.act');
-  if (a && a !== act() && e.target.matches(':focus-visible')) scrollTo({ top: a.offsetTop, behavior: calm.matches ? 'auto' : 'smooth' });
-});
-const glide = id => { const a = document.getElementById(id); if (a) { scrollTo({ top: a.offsetTop, behavior: calm.matches ? 'auto' : 'smooth' }); a.querySelector('h1,h2')?.focus({ preventScroll: true }); } };
+/* ---------- The bar steps aside while you read ---------- */
+let lastY = 0;
+addEventListener('scroll', () => {
+  const y = scrollY, past = y > 60;
+  root.classList.toggle('past', past);
+  if (Math.abs(y - lastY) > 6) { root.classList.toggle('reading', past && y > lastY); lastY = y; }
+}, { passive: true });
 
-/* ---------- Page setup ---------- */
-const wire = () => {
-  $$('[data-other-home]').forEach(n => { n.textContent = HOMES[otherHome(current.home)]; });
-  $$('main h1, main h2').forEach(h => { h.tabIndex = -1; });
-  $$('[data-travel]').forEach(b => b.addEventListener('click', () => (stage && !root.classList.contains('flat') ? stage.travel() : choose(memory.last(otherHome(current.home))))));
-  measure();
-  entered(act());
-};
-
-/* ---------- Moving between pages without dropping the world ---------- */
+/* ---------- Moving between pages without dropping the devices ---------- */
 history.scrollRestoration = 'manual';
 const keep = () => history.replaceState({ y: scrollY }, '');
-let visit = 0;
+let visit = 0, shown = location.pathname;
+const jump = (hash, y = 0) => {
+  const t = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+  if (t) t.scrollIntoView({ behavior: 'instant' }); else scrollTo({ top: y, behavior: 'instant' });
+};
 const open = async (url, { y = 0, push = true } = {}) => {
   const n = ++visit, main = $('main');
   try {
     const [html] = await Promise.all([
       fetch(url).then(r => { if (!r.ok && r.status !== 404) throw new Error(r.status); return r.text(); }),
-      calm.matches ? 0 : main.animate({ opacity: [1, 0] }, { duration: 180, fill: 'forwards' }).finished,
+      calm.matches ? 0 : main.animate({ opacity: [1, 0] }, { duration: 160, fill: 'forwards' }).finished,
     ]);
     if (n !== visit) return;
     const doc = new DOMParser().parseFromString(html, 'text/html');
-    if (push) { history.pushState({ y: 0 }, '', url); }
-    document.title = doc.title;
-    shown = location.pathname;
+    if (push) history.pushState({ y: 0 }, '', url);
+    document.title = doc.title; root.dataset.page = doc.documentElement.dataset.page; shown = location.pathname;
     const fresh = document.adoptNode($('main', doc));
     main.replaceWith(fresh);
-    $$('.bar a').forEach(a => {
-      const to = new URL(a.href), here = to.origin === location.origin && to.pathname !== '/' && location.pathname.startsWith(to.pathname);
-      if (here) a.setAttribute('aria-current', to.pathname === location.pathname ? 'page' : 'true'); else a.removeAttribute('aria-current');
-    });
-    at = 0;
-    stage?.rebase();
-    wire();
-    scrollTo(0, y || document.getElementById(location.hash.slice(1))?.offsetTop || 0);
-    scrolled(); entered(act());
-    if (fresh.dataset.from) stage?.from(fresh.dataset.from);
-    if (!calm.matches) fresh.animate({ opacity: [0, 1] }, { duration: 420, easing: 'ease-out' });
-    fresh.querySelector('h1')?.focus({ preventScroll: true });
+    $('.bar nav').replaceWith(document.adoptNode($('.bar nav', doc)));
+    root.classList.remove('past', 'reading');
+    hang(); speak();
+    jump(location.hash, y);
+    stage?.settle();
+    if (!calm.matches) fresh.animate({ opacity: [0, 1] }, { duration: 380, easing: 'ease-out' });
+    const h = $('h1', fresh);
+    if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    brush();
   } catch { location.href = url; }
 };
 document.addEventListener('click', e => {
   const a = e.target.closest?.('a[href]');
-  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.origin !== location.origin || a.hasAttribute('download')) return;
-  e.preventDefault();
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.origin !== location.origin || /\.\w+$/.test(a.pathname)) return;
   if (a.pathname === location.pathname) {
-    if (a.hash) { keep(); history.pushState({ y: scrollY }, '', a.hash); glide(a.hash.slice(1)); } else scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' });
+    if (!a.hash) { e.preventDefault(); scrollTo({ top: 0, behavior: calm.matches ? 'instant' : 'smooth' }); }
     return;
   }
-  keep();
-  open(a.href);
+  e.preventDefault(); keep(); open(a.href);
 });
-let shown = location.pathname;
-addEventListener('popstate', e => {
-  if (location.pathname !== shown) { open(location.href, { y: e.state?.y || 0, push: false }); return; }
-  scrollTo(0, e.state?.y ?? document.getElementById(location.hash.slice(1))?.offsetTop ?? 0);
-});
-let saveSoon;
-addEventListener('scroll', () => { clearTimeout(saveSoon); saveSoon = setTimeout(keep, 160); }, { passive: true });
+addEventListener('popstate', e => { if (location.pathname !== shown) open(location.href, { y: e.state?.y || 0, push: false }); else jump(location.hash, e.state?.y || 0); });
+let soon;
+addEventListener('scroll', () => { clearTimeout(soon); soon = setTimeout(keep, 150); }, { passive: true });
 
 /* ---------- Curtain up ---------- */
-root.classList.add('js');
-root.style.setProperty('--flat', `url(/worlds/${current.id}-flat.png)`);
-dress(current);
-wire();
-const back = history.state?.y;
-if (back) scrollTo(0, back); else if (location.hash) scrollTo(0, document.getElementById(location.hash.slice(1))?.offsetTop || 0);
-scrolled();
-if (stage) {
-  const from = $('main').dataset.from;
-  if (from && !scrollY && current.home !== from) { current = memory.last(from); dress(current); }
-  stage.start(current).then(() => { stage.settle(); root.classList.add('ready'); performance.mark('stage-ready'); }).catch(e => { console.error(e); flat(); });
-  if (debugging) window.stage = stage;
-} else flat();
+const flat = () => root.classList.add('flat');
+speak(); hang();
+jump(location.hash, history.state?.y || 0);
+Promise.all([here.show(where.scene(where.home), { cut: true }), there.show(where.scene(where.other), { cut: true })]).then(() => { root.classList.add('painted'); brush(); });
+setInterval(() => { speak(); if (here.id && where.scene(where.home) !== here.id && !busy) { where.dress(); repaint(); } }, 4000);
+document.fonts.load('560 66px Handjet').then(() => there.draw(performance.now(), true));
+(async () => {
+  if (noGL) return flat();
+  try {
+    const { createStage } = await import('./stage.js');
+    const clip = Object.assign(document.createElement('div'), { id: 'stage' }), canvas = document.createElement('canvas');
+    clip.setAttribute('aria-hidden', 'true');
+    const s = await createStage({ canvas, clip, macPicture: picture, screens: ['/talatna/home.webp', '/talatna/purchases.webp', '/talatna/fair-share.webp'] });
+    await s.dress(where.scene(where.home));
+    document.body.append(clip);
+    stage = s;
+    if (debugging) window.stage = s;
+    small.dataset.seen = '1'; there.draw(performance.now(), true);
+    s.settle({ first: true });
+    root.classList.add('ready');
+    s.lid(1); s.picture(); brush();
+    performance.mark('devices');
+  } catch (e) { console.error(e); flat(); }
+})();

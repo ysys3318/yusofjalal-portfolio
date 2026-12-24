@@ -7,7 +7,7 @@ FX, FY = 192, 146  # foot of the fountain
 
 def paint():
     S, C, M, N = Layer(), Layer(), Layer(), Layer()
-    sky(S, [(0, "#1f86d6"), (34, "#3aa3e4"), (72, "#74c6ee"), (104, "#b3e2f0"), (126, "#e6f1e4"), (136, "#fff1cf")])
+    sky(S, [(0, "#43a0e4"), (34, "#3aa3e4"), (72, "#74c6ee"), (104, "#b3e2f0"), (126, "#e6f1e4"), (136, "#fff1cf")])
     glow(S, 330, 26, 110, "#fff6cf", 0.85, 1.0)
     S.disc(330, 26, 12, "#fff3bf")
     S.disc(330, 26, 10, "#fffdf0")
