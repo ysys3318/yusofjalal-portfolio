@@ -27,26 +27,28 @@ const speak = () => {
 /* ---------- The paintings ---------- */
 const here = createView(), there = createView();
 const small = Object.assign(document.createElement('canvas'), { width: W, height: H });
-const picture = Object.assign(document.createElement('canvas'), { width: 1080, height: 702 }), ink = picture.getContext('2d', { alpha: false });
+const picture = Object.assign(document.createElement('canvas'), { width: 1248, height: 810 }), ink = picture.getContext('2d', { alpha: false });
 const seen = new IntersectionObserver(list => { for (const e of list) e.target.dataset.seen = e.isIntersecting ? '1' : '0'; brush(); }, { rootMargin: '80px' });
 let stage = null;
 small.dataset.seen = '1';
+// Each place is framed again for the smaller screen: closer in, on whole pixels, around what makes it that place.
+const CROP = { makkah: [121, 0], jeddah: [50, 12], harbour: [206, 14], gardens: [140, 62] };
 // The Mac's screen: the other home, with its own time.
 there.onframe = () => {
   ink.imageSmoothingEnabled = false;
-  ink.drawImage(small, 36, 0, 360, H, 0, 0, 1080, 702);
+  ink.drawImage(small, ...CROP[there.id], 416, 270, 0, 0, 1248, 810);
   const light = /makkah|harbour/.test(there.id);
-  ink.font = '560 66px Handjet'; ink.textBaseline = 'alphabetic';
+  ink.font = '560 78px Handjet'; ink.textBaseline = 'alphabetic';
   ink.fillStyle = light ? '#fff7e6' : '#ffffff'; ink.shadowColor = light ? '#000a' : '#0a3a5acc'; ink.shadowBlur = 18;
-  ink.fillText(where.HOMES[where.other].name, 48, 92); ink.fillText(time(where.other), 48, 150);
+  ink.fillText(where.HOMES[where.other].name, 54, 106); ink.fillText(time(where.other), 54, 174);
   ink.shadowBlur = 0;
   stage?.picture();
 };
 const hang = () => {
-  const top = $('main .view canvas'), foot = $('.foot canvas');
+  const top = $$('main .view canvas'), foot = $('.foot canvas');
   seen.disconnect();
-  here.targets = top ? [top] : []; there.targets = [foot, small];
-  for (const c of [top, foot]) if (c) { c.dataset.seen = '1'; seen.observe(c); }
+  here.targets = top; there.targets = [foot, small];
+  for (const c of [...top, foot]) { c.dataset.seen = '1'; seen.observe(c); }
   here.draw(performance.now(), true); there.draw(performance.now(), true);
 };
 let brushing = false;

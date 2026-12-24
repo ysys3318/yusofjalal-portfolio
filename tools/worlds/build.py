@@ -1,131 +1,94 @@
 #!/usr/bin/env python3
-"""Paint every scene and write the textures the site loads.
+"""Paint the scenery and write the pictures the site loads.
 
-    python3 tools/worlds/build.py            all scenes
-    python3 tools/worlds/build.py jeddah     one scene
+    python3 tools/worlds/build.py                 everything
+    python3 tools/worlds/build.py makkah ledges   some of it
+    python3 tools/worlds/build.py --look DIR ...  also drop 2x previews in DIR
 
-Each scene becomes:
-    <id>.png        four 416 x 234 layers stacked: sky, clouds, land, near
+Each place in scenes/ becomes:
+    <id>.png        four 640 x 360 layers stacked: sky, clouds, land, near
     <id>-fx.png     same shape. r = water, g = flickering light, b = sway
     <id>-flat.png   everything merged. Shown first, and lights the 3D devices
-Needs Pillow. ledge.py paints the surfaces in front.
+Other files in scenes/ write <name>.png as painted. Needs Pillow and a Mac (the painter runs in Safari's engine, jsc).
 """
-import importlib
-import multiprocessing
+import concurrent.futures
+import json
 import pathlib
+import subprocess
 import sys
+import tempfile
 
 from PIL import Image
 
 HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parent.parent
-OUT = ROOT / "site" / "worlds"
-sys.path.insert(0, str(HERE))
-from px import H, W, Layer  # noqa: E402
-
-# One day and one night for each home. The sunsets, oasis and riyadh, are retired but still paint if named.
-SCENES = ("jeddah", "makkah", "gardens", "harbour")
+OUT = HERE.parent.parent / "site" / "worlds"
+JSC = "/System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc"
 
 
-def polyline(points):
-    def at(x):
-        for (xa, ya), (xb, yb) in zip(points, points[1:]):
-            if xa <= x <= xb:
-                return ya + (yb - ya) * (x - xa) / max(1, xb - xa)
-        return points[-1][1]
-    return at
+def slim(im):
+    """Few colours, so store it with an index when they fit."""
+    kinds = im.getcolors(256)
+    if not kinds:
+        return im
+    if im.mode == "RGB":
+        return im.quantize(len(kinds), dither=0)
+    palette, index = [], {}
+    for _, c in sorted(kinds, key=lambda k: k[1][3]):
+        index[c] = len(palette)
+        palette.append(c)
+    out = Image.new("P", im.size)
+    raw = im.tobytes()
+    out.putdata([index[tuple(raw[i:i + 4])] for i in range(0, len(raw), 4)])
+    out.putpalette([v for c in palette for v in c[:3]])
+    out.info["transparency"] = bytes(c[3] for c in palette)
+    return out
 
 
-def native(name):
-    """Recover the true pixels from the 1672 px originals."""
-    im = Image.open(ROOT / "prototypes" / "two-homes" / name).convert("RGB")
-    p, L = im.load(), Layer()
-    sx, sy = im.width / W, im.height / H
-    for j in range(H):
-        for i in range(W):
-            s = [p[min(im.width - 1, int(i * sx + dx)), min(im.height - 1, int(j * sy + dy))] for dy in (1.4, 2.4) for dx in (1.4, 2.4)]
-            s.sort(key=sum)
-            L.put(i, j, tuple((s[1][k] + s[2][k]) // 2 for k in range(3)))
-    return L
+def write(im, path):
+    small = slim(im)
+    small.save(path, optimize=True, **({"transparency": small.info["transparency"]} if "transparency" in small.info else {}))
 
 
-def lights_and_stars(L, sky_end, y0):
-    for y in range(H):
-        for x in range(W):
-            r, g, b = L.c[y][x]
-            if y < sky_end:
-                around = [sum(L.c[max(0, min(H - 1, y + d))][max(0, min(W - 1, x + e))]) for d, e in ((0, 2), (0, -2), (2, 0), (-2, 0))]
-                if r + g + b > max(around) + 150:
-                    L.f[y][x] = (0, 150, 0)
-            elif y > y0 and r > 205 and g > 130 and b < 140 and r - b > 90:
-                if (x * 7 + y * 13) % 5 < 2:
-                    L.f[y][x] = (0, 60, 0)
+def paint(name, look=None):
+    with tempfile.TemporaryDirectory() as tmp:
+        run = subprocess.run([JSC, "--useConcurrentJIT=true", str(HERE / "kit.js"), str(HERE / "scenes" / f"{name}.js"), "--", tmp], capture_output=True, text=True)
+        if run.returncode:
+            raise SystemExit(f"{name}: {run.stderr or run.stdout}")
+        notes, sizes = [], {}
+        for line in run.stdout.splitlines():
+            if line.startswith("{"):
+                sizes[json.loads(line)["name"]] = json.loads(line)
+            else:
+                notes.append(line)
+        for art in sorted(pathlib.Path(tmp).glob("*.art")):
+            info = sizes[art.stem]
+            w, h, n = info["w"], info["h"], info["layers"]
+            im = Image.frombytes("RGBA", (w, h * n), art.read_bytes())
+            flat = Image.new("RGBA", (w, h))
+            for k in range(n):
+                flat.alpha_composite(im.crop((0, k * h, w, (k + 1) * h)))
+            write(im, OUT / f"{art.stem}.png")
+            if n == 4:
+                write(Image.frombytes("RGB", (w, h * n), art.with_suffix(".fx").read_bytes()), OUT / f"{art.stem}-fx.png")
+                write(flat.convert("RGB"), OUT / f"{art.stem}-flat.png")
+            if look:
+                flat.resize((w * 2, h * 2), 0).save(pathlib.Path(look) / f"{art.stem}.png")
+        return f"painted {name} {' '.join(notes)}"
 
 
-def oasis():
-    L, N = native("sa.png"), Layer()
-    lights_and_stars(L, 34, 140)
-    for y in range(162, 180):
-        for x in range(158, 272):
-            r, g, b = L.c[y][x]
-            if r > 150 and b > 90 and g < 190:
-                L.f[y][x] = (150, 0, 0)
-    left = polyline([(0, 175), (40, 179), (58, 184), (68, 203), (100, 205), (118, 217), (160, 213), (205, 217), (232, 234), (290, 234), (300, 217), (335, 209), (345, 189), (380, 181), (416, 172)])
-    for x in range(W):
-        for y in range(int(left(x)), H):
-            N.put(x, y, L.c[y][x])
-    return L, Layer(), Layer(), N
-
-
-def harbour():
-    L, N = native("ca.png"), Layer()
-    lights_and_stars(L, 110, 128)
-    rocks = polyline([(0, 160), (55, 166), (60, 190), (70, 205), (100, 205), (106, 194), (122, 192), (140, 203), (146, 214), (180, 221), (205, 217), (225, 215), (245, 228), (262, 226), (285, 228), (300, 234), (416, 234)])
-    for x in range(W):
-        for y in range(H):
-            r, g, b = L.c[y][x]
-            if y >= 165 and y < rocks(x) and not (x > 371 and y < 173):
-                if b >= 26 or r > 90:
-                    L.f[y][x] = (185, 0, 0)
-            if y >= rocks(x) or (x < 62 and y > 92 and (b < 32 or g >= b)):
-                N.put(x, y, L.c[y][x])
-    return L, Layer(), Layer(), N
-
-
-def flatten(layers):
-    im = Image.new("RGB", (W, H))
-    p = im.load()
-    for L in layers:
-        for y in range(H):
-            for x in range(W):
-                if L.c[y][x]:
-                    p[x, y] = L.c[y][x]
-    return im
-
-
-def build(name):
-    layers = globals()[name]() if name in globals() else importlib.import_module(name).paint()
-    art = Image.new("RGBA", (W, H * 4))
-    fx = Image.new("RGB", (W, H * 4))
-    a, f = art.load(), fx.load()
-    for k, L in enumerate(layers):
-        for y in range(H):
-            for x in range(W):
-                if L.c[y][x]:
-                    a[x, y + k * H] = (*L.c[y][x], 255)
-                    f[x, y + k * H] = L.f[y][x]
-    art.save(OUT / f"{name}.png", optimize=True)
-    fx.save(OUT / f"{name}-fx.png", optimize=True)
-    if name == "makkah":
-        importlib.import_module(name).hands(layers[2])
-    flat = flatten(layers)
-    flat.save(OUT / f"{name}-flat.png", optimize=True)
-    return name
+def dither():
+    """dither.png, an 8 x 32 fade. CSS uses it as a mask wherever two colours meet."""
+    order = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21]
+    im = Image.new("LA", (8, 32))
+    im.putdata([(0, 255 if (y + 0.5) / 32 > (order[(y & 7) << 3 | x] + 0.5) / 64 else 0) for y in range(32) for x in range(8)])
+    im.save(OUT / "dither.png", optimize=True)
 
 
 if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True)
-    names = sys.argv[1:] or list(SCENES)
-    with multiprocessing.Pool() as pool:
-        for n in pool.imap_unordered(build, names):
-            print("painted", n)
+    args = sys.argv[1:]
+    look = args.pop(args.index("--look") + 1) if "--look" in args else None
+    names = [a for a in args if a != "--look"] or sorted(p.stem for p in (HERE / "scenes").glob("*.js"))
+    dither()
+    with concurrent.futures.ThreadPoolExecutor(4) as pool:
+        for line in pool.map(lambda n: paint(n, look), names):
+            print(line)

@@ -28,7 +28,9 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
   key.shadow.mapSize.set(2048, 2048);
   Object.assign(key.shadow.camera, { left: -520, right: 520, top: 520, bottom: -520, near: 10, far: 3000 });
   key.shadow.radius = 5; key.shadow.normalBias = 1.6; key.shadow.bias = -0.0006;
-  world.add(key, key.target);
+  // The campfire, for the phone that lands beside it.
+  const ember = new DirectionalLight('#ff8a3a', 0);
+  world.add(key, key.target, ember, ember.target);
 
   /* ---------- Load ---------- */
   const gltf = new GLTFLoader(), pictures = new TextureLoader();
@@ -134,7 +136,7 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
         let r, g, b;
         if (el > 0) {
           const y = Math.round(L.horizon * (1 - clamp(el / 1.15))), u = Math.abs(az / Math.PI), x = Math.min(W - 1, Math.round(u * (W - 1))), k = Math.min(H - 1, y) * W + x;
-          const p = w.front[k] || w.cloud[k] || w.sky[k];
+          const p = w.near[k] || w.land[k] || w.cloud[k] || w.sky[k];
           [r, g, b] = [p & 255, p >> 8 & 255, p >> 16 & 255].map(v => linear(v / 255) * L.sky);
           // Metal would turn blue under a painted sky. Keep a hint of the color, not all of it.
           const grey = r * 0.25 + g * 0.6 + b * 0.15;
@@ -194,12 +196,12 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
         return { e, pose, x: r.left + r.width / 2 - vw / 2, y, mid: (r.top + r.bottom) / 2 + scrollY, size: t.name === 'mac' ? r.width : r.height, travel: e.hasAttribute('data-travel'), turns: +(e.dataset.turns || 0), screen: +(e.dataset.screen || 0) };
       }).sort((a, b) => a.mid - b.mid);
     }
-    const art = document.querySelector('.view canvas');
-    cell.value = art ? art.getBoundingClientRect().width / W * dpr : 8;
+    const top = document.querySelector('.ledge');
+    cell.value = top ? top.offsetHeight / 112 * dpr : 6;
     dirty = true;
   };
 
-  const still = { x: 0, y: 0, size: 100, rx: 0, ry: 0, rz: 0, lid: 1, stand: 0 };
+  const still = { x: 0, y: 0, size: 100, rx: 0, ry: 0, rz: 0, lid: 1, stand: 0, warm: 0 };
   /** Pure function of scroll: which slot, or how far between two. */
   const aim = t => {
     const s = t.slots, ref = scrollY + vh * 0.5;
@@ -214,7 +216,7 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
     let away = 0;
     if (narrow) { const at = clamp((ref - a.mid) / (b.mid - a.mid)); away = at < 0.5 ? smooth(0.26, 0.48, at) : -1 + smooth(0.52, 0.74, at); k = at < 0.5 ? 0 : 1; }
     for (const n of ['x', 'y', 'size']) p[n] = lerp(a[n], c[n], k);
-    for (const n of ['rx', 'ry', 'rz', 'lid', 'stand']) p[n] = lerp(a.pose[n] ?? still[n], c.pose[n] ?? still[n], k);
+    for (const n of ['rx', 'ry', 'rz', 'lid', 'stand', 'warm']) p[n] = lerp(a.pose[n] ?? still[n], c.pose[n] ?? still[n], k);
     if (narrow) { p.ry += away * 1.5; p.size *= Math.max(0.001, 1 - Math.abs(away)); } else if (b?.travel && !calm.matches) {
       p.ry += b.turns * 2 * Math.PI * k;
       p.size *= 1 - Math.sin(k * Math.PI) * 0.06;
@@ -338,6 +340,11 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
       // Keep the light's direction fixed while the device turns.
       const a = -(p.ry + t.turn), c = Math.cos(a), s = Math.sin(a), [lxx, lzz] = lamp.lean, tall = t === phone ? 0.5 : 0.62;
       su.uLean.value.set((lxx * c + lzz * s) * tall, -(-lxx * s + lzz * c) * tall);
+      if (t === phone) {
+        const flicker = calm.matches ? 1 : 0.9 + 0.1 * Math.sin(now / 90) * Math.sin(now / 137 + 1);
+        ember.intensity = lamp.night ? (p.warm || 0) ** 2 * 5.5 * flicker : 0;
+        if (ember.intensity > 0.01) { busy = true; ember.target.position.copy(t.root.position); ember.position.set(t.root.position.x - p.size * 1.5, t.root.position.y + p.size * 0.1, nearer + p.size * 0.6); }
+      }
       if (t === mac) setLid(Math.min(p.lid, lidHold));
       if (t === phone && goal && !t.from) showScreen(t.picked && t.picked.slot === goal.slot ? t.picked.screen : goal.screen, { cut: goal.moving });
       if (t.picked && t.picked.slot !== goal?.slot) t.picked = null;
@@ -349,9 +356,9 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
     }
     if (busy || seen !== frame.seen) {
       canvas.style.transform = `translate3d(0,${y - over}px,0)`;
-      // Line the shadow's pixels up with the painting's.
-      const art = document.querySelector('.view canvas');
-      if (art) { const r = art.getBoundingClientRect(); origin.value.set(r.left * dpr, (ch - (r.bottom + over)) * dpr); }
+      // Line the shadow's pixels up with the ones they fall on.
+      const under = document.querySelector((phone.now?.warm || 0) > 0.5 ? '.outing' : '.ledge');
+      if (under) origin.value.set(vw / 2 * dpr, (ch - (under.getBoundingClientRect().bottom + over)) * dpr);
       const began = performance.now();
       renderer.render(world, camera);
       frame.cost = lerp(frame.cost || 4, performance.now() - began, 0.05);

@@ -3,17 +3,23 @@
 
 /* Places are pixels. Words and devices are smooth.
    Each place brings its own page color, so the content looks like the front of the wall you're leaning on. */
-[data-scene=jeddah], [data-next=jeddah] .foot { --art: url(/worlds/jeddah-flat.png); --ledge: url(/worlds/jeddah-ledge.png); --focus: 214; --low: 34; --page: #e8f1f2; --ink: #062a3c; --soft: #33596b; --accent: #07607f; --on: #fff; --rule: #a9c4cc; --top: #43a0e4; color-scheme: light; }
-[data-scene=gardens], [data-next=gardens] .foot { --art: url(/worlds/gardens-flat.png); --ledge: url(/worlds/gardens-ledge.png); --focus: 176; --low: 34; --page: #eef3e6; --ink: #10301f; --soft: #42614c; --accent: #9c2347; --on: #fff; --rule: #bccbab; --top: #4fa5e0; color-scheme: light; }
-[data-scene=makkah], [data-next=makkah] .foot { --art: url(/worlds/makkah-flat.png); --ledge: url(/worlds/makkah-ledge.png); --focus: 214; --low: 44; --page: #071b28; --ink: #f7f0e0; --soft: #a8c0c4; --accent: #f0c67c; --on: #13212a; --rule: #24485a; --top: #071a33; color-scheme: dark; }
-[data-scene=harbour], [data-next=harbour] .foot { --art: url(/worlds/harbour-flat.png); --ledge: url(/worlds/harbour-ledge.png); --focus: 270; --low: 16; --page: #080f20; --ink: #eef3ff; --soft: #a7b6d6; --accent: #aecbff; --on: #0a1530; --rule: #26385f; --top: #04112e; color-scheme: dark; }
+[data-scene=jeddah], [data-next=jeddah] .foot { --art: url(/worlds/jeddah-flat.png); --ledge: url(/worlds/jeddah-ledge.png); --outing: url(/worlds/outing-jeddah.png); --clouds: url(/worlds/clouds-jeddah.png); --focus: 330; --low: 66; --page: #e8f1f2; --ink: #062a3c; --soft: #33596b; --accent: #07607f; --on: #fff; --rule: #a9c4cc; --top: #2f8ed6; color-scheme: light; }
+[data-scene=gardens], [data-next=gardens] .foot { --art: url(/worlds/gardens-flat.png); --ledge: url(/worlds/gardens-ledge.png); --outing: url(/worlds/outing-gardens.png); --clouds: url(/worlds/clouds-gardens.png); --focus: 262; --low: 52; --page: #eef3e6; --ink: #10301f; --soft: #42614c; --accent: #9c2347; --on: #fff; --rule: #bccbab; --top: #5aa6de; color-scheme: light; }
+[data-scene=makkah], [data-next=makkah] .foot { --art: url(/worlds/makkah-flat.png); --ledge: url(/worlds/makkah-ledge.png); --outing: url(/worlds/outing-makkah.png); --clouds: url(/worlds/clouds-makkah.png); --focus: 329; --low: 92; --page: #071b28; --ink: #f7f0e0; --soft: #a8c0c4; --accent: #f0c67c; --on: #13212a; --rule: #24485a; --top: #040a15; color-scheme: dark; }
+[data-scene=harbour], [data-next=harbour] .foot { --art: url(/worlds/harbour-flat.png); --ledge: url(/worlds/harbour-ledge.png); --outing: url(/worlds/outing-harbour.png); --clouds: url(/worlds/clouds-harbour.png); --focus: 400; --low: 40; --page: #080f20; --ink: #eef3ff; --soft: #a7b6d6; --accent: #aecbff; --on: #0a1530; --rule: #26385f; --top: #050b1a; color-scheme: dark; }
 
 :root {
-  --edge: max(clamp(20px, 5.4vw, 88px), (100vw - 1560px) / 2); --view: 100svh; --px: max(100vw / 416, var(--view) / 234); --notch: 4px;
+  --edge: max(clamp(20px, 5.4vw, 88px), (100vw - 1560px) / 2); --view: 100svh; --px: max(100vw / 640, var(--view) / 360); --notch: 4px;
   --pixel: polygon(0 var(--notch), var(--notch) var(--notch), var(--notch) 0, calc(100% - var(--notch)) 0, calc(100% - var(--notch)) var(--notch), 100% var(--notch), 100% calc(100% - var(--notch)), calc(100% - var(--notch)) calc(100% - var(--notch)), calc(100% - var(--notch)) 100%, var(--notch) 100%, var(--notch) calc(100% - var(--notch)), 0 calc(100% - var(--notch)));
   font: 420 clamp(17px, 0.45vw + 12.5px, 20px)/1.55 "Mona Sans", -apple-system, "Segoe UI", sans-serif;
   background: var(--page); color: var(--ink); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;
   transition: background-color .6s, color .6s;
+}
+/* Art pixels come in even sizes: whole or alternating screen pixels, never a mix that makes dithering shimmer.
+   Width is always covered. If the height falls a little short, the sky's own top color carries on above it. */
+@supports (width: round(up, 1px, 1px)) {
+  :root { --dot: .25px; --px: max(round(up, 100vw / 640, var(--dot)), round(var(--view) / 360, var(--dot))); }
+  @media (min-resolution: 2.5dppx) { :root { --dot: calc(1px / 6); } }
 }
 * { box-sizing: border-box; margin: 0; }
 body { position: relative; overflow-x: clip; }
@@ -24,6 +30,7 @@ ul { list-style: none; padding: 0; }
 :focus { outline: none; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 .hidden, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body > .hidden { top: 0; }
 .skip { position: fixed; z-index: 9; top: 14px; left: 14px; padding: 12px 18px; background: var(--ink); color: var(--page); }
 html:not(.js) :is(.needs-js, .slot[data-object=mac]) { display: none; }
 html:not(.js) .slot { pointer-events: none; }
@@ -60,10 +67,14 @@ h3 { font-size: clamp(34px, 4vw, 64px); line-height: 1.02; }
 /* ---------- The view: a painting, a ledge, and what's standing on it ---------- */
 .view { position: relative; height: var(--view); min-height: 520px; --lift: 0; }
 .view.low { --view: 66svh; --lift: var(--low); min-height: 440px; }
-[data-scene=harbour] .view:not(.low) { --lift: 6; }
+[data-page=talatna][data-scene=makkah] .view.low { --focus: 286; }
+@media (min-width: 761px) { [data-scene=jeddah] .view.low { --lift: 74; } }
 .art { position: absolute; inset: 0; overflow: clip; background: var(--top); }
-.art canvas { position: absolute; left: clamp(100vw - 416 * var(--px), 50vw - var(--focus) * var(--px), 0px); bottom: calc(var(--lift) * -1 * var(--px)); width: calc(416 * var(--px)); height: calc(234 * var(--px)); image-rendering: pixelated; background: var(--art) 0 0 / 100% 100%; }
-.ledge { position: absolute; inset: auto 0 calc(-20 * var(--px)); height: calc(72 * var(--px)); background: var(--ledge) 50% 0 / calc(416 * var(--px)) 100% repeat-x; image-rendering: pixelated; }
+.art canvas { position: absolute; left: clamp(100vw - 640 * var(--px), 50vw - var(--focus) * var(--px), 0px); bottom: calc(var(--lift) * -1 * var(--px)); width: calc(640 * var(--px)); height: calc(360 * var(--px)); image-rendering: pixelated; background: var(--art) 0 0 / 100% 100%; }
+.art canvas + canvas { background: none; }
+/* A wide window crops the painting. Most of that comes off the bottom, where the ledge is. */
+.view:not(.low) .art canvas { bottom: min(0px, (var(--view) - 360 * var(--px)) * .75); }
+.ledge { position: absolute; inset: auto 0 calc(-31 * var(--px)); height: calc(112 * var(--px)); background: var(--ledge) 50% 0 / calc(640 * var(--px)) 100% repeat-x; image-rendering: pixelated; }
 .view .wrap { position: relative; height: 100%; }
 .wrap { padding-inline: var(--edge); }
 .intro { position: absolute; z-index: 2; left: var(--edge); top: clamp(104px, 15.5%, 170px); max-width: 46%; }
@@ -79,10 +90,10 @@ h3 { font-size: clamp(34px, 4vw, 64px); line-height: 1.02; }
 .slot[data-tip]:is(:hover, :focus-visible)::after { opacity: 1; translate: -50% 0; }
 .view { --mac: min(40vw, 68svh, 760px); }
 .view.low { --mac: min(34vw, 46svh, 560px); }
-.mac-on-ledge { position: absolute; right: calc(var(--edge) + var(--mac) * .28); bottom: calc(31 * var(--px)); width: var(--mac); height: calc(var(--mac) * .68); }
-.phone-on-ledge { position: absolute; right: calc(var(--edge) + var(--mac) * .02); bottom: calc(21 * var(--px)); height: calc(var(--mac) * .4786); width: calc(var(--mac) * .24); }
+.mac-on-ledge { position: absolute; right: calc(var(--edge) + var(--mac) * .28); bottom: calc(46 * var(--px)); width: var(--mac); height: calc(var(--mac) * .68); }
+.phone-on-ledge { position: absolute; right: calc(var(--edge) + var(--mac) * .02); bottom: calc(31 * var(--px)); height: calc(var(--mac) * .4786); width: calc(var(--mac) * .24); }
 .low .mac-on-ledge { right: calc(var(--edge) + 2vw); }
-.low .phone-on-ledge { right: calc(var(--edge) + 6vw); bottom: calc(24 * var(--px)); height: min(40svh, 380px); width: min(20svh, 190px); }
+.low .phone-on-ledge { right: calc(var(--edge) + 6vw); bottom: calc(36 * var(--px)); height: min(40svh, 380px); width: min(20svh, 190px); }
 
 /* ---------- Reading ---------- */
 main > .wrap, main > .band { position: relative; }
@@ -106,17 +117,40 @@ main > .wrap, main > .band { position: relative; }
 .rows span { color: var(--soft); max-width: 34em; text-wrap: pretty; }
 .rows.big b { font-size: clamp(30px, 3.3vw, 52px); font-weight: 700; }
 
+/* Two lists side by side, once there's room for both. */
+.pair { padding-block: clamp(64px, 8vw, 130px) clamp(30px, 4vw, 70px); }
+.pair .block { padding-block: 0; }
+.pair .rows > li, .pair .rows > li > a { grid-template-columns: minmax(0, 1fr); }
+.pair .rows b { font-size: clamp(27px, 2.7vw, 44px); font-weight: 700; }
+.pair .rows > li { padding-block: clamp(20px, 2vw, 32px); }
+@media (min-width: 900px) {
+  .pair { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(48px, 8vw, 150px); }
+  .pair .block + .block { margin-top: clamp(80px, 13vw, 220px); }
+}
+@media (max-width: 899px) { .pair .block + .block { margin-top: 72px; } }
+
 /* ---------- Talatna ---------- */
-.talatna { padding-top: clamp(130px, 15vw, 230px); }
+.talatna { position: relative; padding-top: clamp(120px, 13vw, 200px); }
+/* The outing: open sky above the words, and the ground the phone lands on at the end. */
+.outing { position: absolute; inset: auto 0 0; height: calc(620 * var(--px)); background: var(--outing) 50% 0 / calc(640 * var(--px)) 100% no-repeat; image-rendering: pixelated; pointer-events: none; }
+.wrap > .outing { position: absolute; z-index: 0; }
+.fire { position: absolute; left: calc(50% - 119 * var(--px)); top: calc(515 * var(--px)); width: calc(26 * var(--px)); height: calc(36 * var(--px)); background: url(/worlds/fire.png) 0 0 / 600% 100%; animation: burn .72s steps(6) infinite; }
+@keyframes burn { to { background-position-x: 120%; } }
+[data-light=day] .fire { display: none; }
 .prose + .talatna { padding-top: clamp(20px, 3vw, 50px); }
 .open { max-width: 46rem; }
 .open img { width: 76px; height: 76px; border-radius: 17px; margin-bottom: 26px; }
 .open .lead { margin-top: .8em; max-width: 24em; }
-.step { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(28px, 6vw, 110px); min-height: min(92svh, 860px); }
+.step { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(28px, 6vw, 110px); min-height: min(88svh, 820px); }
 .step .phone { justify-self: center; height: min(70svh, 640px); width: min(34svh, 312px); }
 .step.flip .words { order: 2; }
+.step.camp { align-items: start; min-height: max(100svh, 176 * var(--px) + 400px); padding-block: clamp(30px, 6svh, 90px) calc(52 * var(--px)); }
+.step.camp .phone { align-self: end; justify-self: center; height: min(66svh, 600px); width: min(32svh, 292px); }
+.step h3 { font-size: clamp(38px, 4.8vw, 80px); }
 .words { max-width: 33rem; }
 .words p, .words ul { margin-top: 1em; font-size: 1.08em; color: var(--soft); text-wrap: pretty; }
+.talatna .words { text-shadow: 0 0 .35em var(--page), 0 0 .7em var(--page), 0 0 1.1em var(--page); }
+.talatna .solid { text-shadow: none; }
 .words .lead { color: var(--ink); }
 .words .go { margin-top: 1.6em; color: var(--ink); }
 .words h2 { font-size: clamp(32px, 3.5vw, 56px); line-height: 1.03; }
@@ -124,6 +158,15 @@ main > .wrap, main > .band { position: relative; }
 
 .story { display: grid; grid-template-columns: 7fr 5fr; align-items: center; gap: clamp(28px, 5vw, 90px); padding-block: clamp(60px, 9vw, 150px); }
 .story .mac { width: 88%; justify-self: center; aspect-ratio: 1.42; }
+.story { position: relative; }
+/* The evening flight between them. West to Halifax, east to Saudi Arabia. */
+.wrap > .plane { position: absolute; z-index: 0; left: 0; top: 7%; width: calc(34 * var(--px)); height: calc(13 * var(--px)); background: url(/worlds/plane-night.png) 0 0 / 100% 100%; image-rendering: pixelated; animation: west 74s linear -22s infinite; }
+[data-light=day] .plane { background-image: url(/worlds/plane-day.png); }
+[data-scene=harbour] .plane, [data-scene=gardens] .plane { animation-name: east; }
+[data-light=night] .plane::after { content: ""; position: absolute; left: 50%; bottom: 0; width: var(--px); height: var(--px); background: #fff; box-shadow: 0 0 0 var(--px) #ffffff40; animation: blink 1.4s steps(1) infinite; }
+@keyframes west { from { transform: translateX(100vw); } to { transform: translateX(calc(-40 * var(--px))); } }
+@keyframes east { from { transform: translateX(calc(-40 * var(--px))) scaleX(-1); } to { transform: translateX(100vw) scaleX(-1); } }
+@keyframes blink { 0%, 100% { opacity: 0; } 8% { opacity: 1; } 16% { opacity: 0; } }
 .prose .lead { font-size: clamp(27px, 3vw, 46px); line-height: 1.2; letter-spacing: -.026em; font-weight: 600; max-width: 21em; }
 
 .project { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(24px, 4vw, 72px); padding-block: clamp(34px, 4.4vw, 68px); position: relative; scroll-margin-top: 40px; }
@@ -139,7 +182,7 @@ main > .wrap, main > .band { position: relative; }
 /* Talatna's own colors, picked up from its icons */
 .band { --tint: #05573d; padding-block: clamp(90px, 11vw, 170px); margin-block: 70px 120px; background: var(--tint); color: #fbf4e4; transition: background-color .35s; }
 [data-tint=blue] { --tint: #104f99; } [data-tint=orange] { --tint: #a2410b; } [data-tint=purple] { --tint: #583397; } [data-tint=rose] { --tint: #99294f; }
-.band::before, .band::after { content: ""; position: absolute; inset: auto 0 calc(100% - 1px); height: calc(16 * var(--px)); background: var(--tint); transition: background-color .35s; -webkit-mask: url(/worlds/dither.png) 50% 0 / calc(4 * var(--px)) 100% repeat-x; mask: url(/worlds/dither.png) 50% 0 / calc(4 * var(--px)) 100% repeat-x; image-rendering: pixelated; }
+.band::before, .band::after { content: ""; position: absolute; inset: auto 0 calc(100% - 1px); height: calc(24 * var(--px)); background: var(--tint); transition: background-color .35s; -webkit-mask: url(/worlds/dither.png) 50% 0 / calc(6 * var(--px)) 100% repeat-x; mask: url(/worlds/dither.png) 50% 0 / calc(6 * var(--px)) 100% repeat-x; image-rendering: pixelated; }
 .band::after { inset: calc(100% - 1px) 0 auto; scale: 1 -1; }
 .band .lead { margin-top: .7em; }
 .icons { display: flex; flex-wrap: wrap; gap: clamp(12px, 3vw, 52px); margin-block: 2.2em 2.6em; }
@@ -151,13 +194,16 @@ main > .wrap, main > .band { position: relative; }
 .band .solid { background: #fbf4e4; color: var(--tint); }
 
 /* ---------- The other home, at the end of every page ---------- */
-.foot { position: relative; height: 100svh; min-height: 620px; color: var(--ink); --lift: 0; margin-top: clamp(20px, 4vw, 60px); }
-.foot .art { -webkit-mask: url(/worlds/dither.png) 50% 0 / calc(8 * var(--px)) calc(32 * var(--px)) repeat-x, linear-gradient(#000, #000) 0 calc(32 * var(--px)) / 100% 100% no-repeat; mask: url(/worlds/dither.png) 50% 0 / calc(8 * var(--px)) calc(32 * var(--px)) repeat-x, linear-gradient(#000, #000) 0 calc(32 * var(--px)) / 100% 100% no-repeat; image-rendering: pixelated; }
-.foot .wrap { position: relative; z-index: 2; padding-top: calc(34 * var(--px)); }
+/* Weather sits between the two homes. You come down through it. */
+main { position: relative; }
+main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-118 * var(--px)); height: calc(190 * var(--px)); background: var(--clouds) 50% 0 / calc(640 * var(--px)) 100% repeat-x; image-rendering: pixelated; pointer-events: none; }
+.foot { position: relative; height: calc(100svh + 76 * var(--px)); min-height: 660px; color: var(--ink); --lift: 0; margin-top: calc(56 * var(--px)); }
+.foot .wrap { position: relative; z-index: 2; padding-top: calc(112 * var(--px)); }
 .place { font: 480 clamp(44px, 6vw, 92px)/.9 "Handjet", ui-monospace, monospace; }
 .place b { font-weight: 640; }
 .place time { white-space: nowrap; }
 .foot .solid { margin-top: 18px; }
+@media (min-width: 761px) and (orientation: landscape) { .foot .place, .foot .links { max-width: min(33vw, 480px); } }
 .links { display: flex; flex-wrap: wrap; gap: 4px clamp(18px, 2.2vw, 34px); margin-top: 22px; font-weight: 600; }
 .links a { display: block; padding: 8px 0; text-decoration-color: transparent; transition: text-decoration-color .15s; }
 .links a:hover { text-decoration-color: currentColor; }
@@ -173,11 +219,14 @@ main > .wrap, main > .band { position: relative; }
 .flat .slot[data-object=mac] { font-size: 1rem; color: var(--ink); height: auto; aspect-ratio: auto; text-decoration: underline; width: auto; }
 .flat .story { grid-template-columns: 1fr; } .flat .story .slot { justify-self: start; }
 
-/* The scenery sits a little further away than the ledge. Browsers without scroll timelines simply skip this. */
+/* Three depths: the distance, what's close by, and the ledge. They part by whole pixels, so nothing ever blurs.
+   Browsers without scroll timelines simply skip this. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: scroll()) {
-    .view .art canvas { animation: far linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
-    @keyframes far { to { transform: translateY(calc(26 * var(--px))); } }
+    .view .art canvas { animation: far steps(96) both; animation-timeline: scroll(root); animation-range: 0 100svh; }
+    .view .art canvas + canvas { animation-name: near; animation-timing-function: steps(44); }
+    @keyframes far { to { transform: translateY(96px); } }
+    @keyframes near { to { transform: translateY(44px); } }
   }
 }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
@@ -185,10 +234,14 @@ main > .wrap, main > .band { position: relative; }
 /* ---------- Smaller screens ---------- */
 @media (max-aspect-ratio: 1/1) {
   /* Words get open sky, with a smaller painting below them. */
-  :root { --px: max(100vw / 416, 60svh / 234); }
+  :root { --px: max(100vw / 640, 60svh / 360); }
+  .view:not(.low) .art canvas { bottom: 0; }
+  @supports (width: round(up, 1px, 1px)) { :root { --px: max(100vw / 640, round(up, 60svh / 360, var(--dot))); } }
   .art canvas { -webkit-mask: url(/worlds/dither.png) 50% 0 / calc(8 * var(--px)) calc(32 * var(--px)) repeat-x, linear-gradient(#000, #000) 0 calc(32 * var(--px)) / 100% 100% no-repeat; mask: url(/worlds/dither.png) 50% 0 / calc(8 * var(--px)) calc(32 * var(--px)) repeat-x, linear-gradient(#000, #000) 0 calc(32 * var(--px)) / 100% 100% no-repeat; }
-  /* Night skies already end in the page's top color, and dither would cut through the moon and the tower. */
-  :is([data-scene=makkah], [data-scene=harbour]) .view .art canvas { -webkit-mask: none; mask: none; }
+  /* Dither would cut through the tower, and that sky already ends in the right color. */
+  [data-scene=makkah] .view .art canvas, .art canvas + canvas { -webkit-mask: none; mask: none; }
+  /* The extra sky borrows its stars, or its thin cloud, from the outing further down. */
+  .view .art { background: var(--outing) 50% calc(-110 * var(--px)) / calc(640 * var(--px)) auto no-repeat var(--top); image-rendering: pixelated; }
   .view { --mac: min(62vw, 46svh); }
 }
 @media (max-width: 760px) {
@@ -202,19 +255,26 @@ main > .wrap, main > .band { position: relative; }
   .view { --mac: min(72vw, 40svh); }
   .view.low { --view: 58svh; --mac: min(56vw, 32svh); }
   /* The clock tower goes under the title and left of the device. The moon goes between the logo and the button. */
-  [data-scene=makkah] .view.low { --lift: 84; --focus: 262; }
-  [data-scene=harbour] .view.low { --lift: -5; }
+  [data-scene=makkah] .view.low { --lift: 138; --focus: 400; }
+  [data-scene=harbour] .view.low { --lift: 24; }
   .mac-on-ledge { right: auto; left: calc(var(--edge) + 2vw); }
   .phone-on-ledge { right: calc(var(--edge) - 2px); }
   .low .mac-on-ledge { left: auto; right: calc(var(--edge) + 8px); }
-  .low .phone-on-ledge { right: calc(var(--edge) + 24px); height: 25svh; width: 13svh; bottom: calc(26 * var(--px)); }
+  .low .phone-on-ledge { right: calc(var(--edge) + 24px); height: 25svh; width: 13svh; bottom: calc(40 * var(--px)); }
   .rows > li, .rows > li > a, .project, .story { grid-template-columns: minmax(0, 1fr); }
   .project > div { grid-column: 1; grid-row: auto; margin-top: 16px; }
   .step { grid-template-columns: minmax(0, 1fr); gap: 34px; min-height: 0; padding-block: 44px; }
   .step.flip .words { order: 0; }
-  .step .phone { height: min(58svh, 500px); width: min(28svh, 244px); }
+  .step .phone, .step.camp .phone { height: min(58svh, 500px); width: min(28svh, 244px); }
+  .step.camp { min-height: 0; padding-bottom: calc(58 * var(--px)); }
+  .step h3 { font-size: clamp(38px, 10.6vw, 62px); }
   .story .mac { width: 80%; }
-  .foot { height: 92svh; }
+  .foot { height: calc(98svh + 76 * var(--px)); }
+}
+@media (max-width: 350px) {
+  .bar ul { font-size: 14.5px; gap: 6px; }
+  .intro .go { gap: 14px; font-size: 15px; }
+  .intro .go .solid { padding-inline: 14px; }
 }
 @media (max-height: 520px) and (min-width: 761px) {
   .bar { padding-block: 4px; }
