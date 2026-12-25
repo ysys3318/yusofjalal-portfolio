@@ -9,7 +9,8 @@ Each place in scenes/ becomes:
     <id>.png        four 640 x 360 layers stacked: sky, clouds, land, near
     <id>-fx.png     same shape. r = water, g = flickering light, b = sway
     <id>-flat.png   everything merged. Shown first, and lights the 3D devices
-Other files in scenes/ write <name>.png as painted. Needs Pillow and a Mac (the painter runs in Safari's engine, jsc).
+Other files in scenes/ write <name>.png as painted. The street and the desk have a second layer below
+the first, for the parts that move, and the street a list of its windows (x, y, width, height). Needs Pillow and a Mac (the painter runs in Safari's engine, jsc).
 """
 import concurrent.futures
 import json
@@ -57,7 +58,11 @@ def paint(name, look=None):
         notes, sizes = [], {}
         for line in run.stdout.splitlines():
             if line.startswith("{"):
-                sizes[json.loads(line)["name"]] = json.loads(line)
+                info = json.loads(line)
+                if "file" in info:
+                    (OUT / info["file"]).write_text(json.dumps(info["data"], separators=(",", ":")))
+                else:
+                    sizes[info["name"]] = info
             else:
                 notes.append(line)
         for art in sorted(pathlib.Path(tmp).glob("*.art")):

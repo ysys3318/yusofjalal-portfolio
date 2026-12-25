@@ -84,13 +84,21 @@ def entry(e):
         thumb = small(pathlib.Path(p["image"])).name
         more += (f'<figure class="proof"><a href="/proof/{p["image"]}" data-proof data-w="{w}" data-h="{h}"><img src="/proof/{thumb}" width="560" height="{round(560 * h / w)}" loading="lazy" alt="{html.escape(p["alt"])}">'
                  f'<span>Look closer</span></a><figcaption>{p.get("note", "")}</figcaption></figure>')
-    if e.get("medal"):
-        more = f'<div>{more}</div>{HANGING}'
     if not more:
         return f'<li class="entry" id="{e["id"]}"><div class="head">{head}</div></li>'
     org = f'<p class="org">{e["org"]}</p>'
-    return (f'<li class="entry" id="{e["id"]}"><details><summary class="head">{head}</summary>'
-            f'<div class="more{" beside" if e.get("medal") else ""}">{more.replace("<div>", "<div>" + org, 1) if e.get("medal") else org + more}</div></details></li>')
+    return f'<li class="entry" id="{e["id"]}"><details><summary class="head">{head}</summary><div class="more">{org}{more}</div></details></li>'
+
+
+def wall():
+    """Every certificate in a frame, in the order given by wall in the TOML."""
+    out = []
+    for e in sorted((e for e in entries if "wall" in e), key=lambda e: e["wall"]):
+        p = e["proof"]
+        w, h = p["size"]
+        out.append(f'<li><a class="frame" href="/proof/{p["image"]}" data-proof data-w="{w}" data-h="{h}"><img src="/proof/{small(pathlib.Path(p["image"])).name}" width="560" height="{round(560 * h / w)}" alt="{html.escape(p["alt"])}"></a>'
+                   f'<p><b>{e["name"]}</b> <span>{e.get("result", "")}</span></p></li>')
+    return '<ul class="frames">\n    ' + "\n    ".join(out) + "\n  </ul>"
 
 
 def entry_list(kind):
@@ -125,8 +133,8 @@ def skills():
 def lists():
     c = activities["community"]
     return {
-        **{f"entries:{k}": entry_list(k) for k in KINDS}, "home-awards": home_awards(), "medal": HANGING, "project-list": project_list(), "jobs": jobs(), "skills": skills(),
-        "name": person["name"], "email": person["email"], "name-ar": person["name_ar"], "lead": person["lead"], "members": str(c["members"]), "community-note": c["note"], "community-line": c["line"],
+        **{f"entries:{k}": entry_list(k) for k in KINDS}, "home-awards": home_awards(), "wall": wall(), "medal": HANGING, "project-list": project_list(), "jobs": jobs(), "skills": skills(),
+        "name": person["name"], "site": person["site"], "email": person["email"], "github": person["github"], "linkedin": person["linkedin"], "name-ar": person["name_ar"], "lead": person["lead"], "members": str(c["members"]), "community-note": c["note"], "community-line": c["line"],
     }
 
 
@@ -170,7 +178,7 @@ def build():
 def resume():
     """The same facts as a plain document. A starting point for a designed PDF later."""
     plain = lambda t: html.unescape(re.sub(r"<[^>]+>", "", t))
-    out = [f"# {person['name']}", "", person["summary"], "", f"{person['site']} · {person['email']} · {person['github']}", "", "## Projects", ""]
+    out = [f"# {person['name']}", "", person["summary"], "", f"{person['site']} · {person['email']} · {person['github']} · {person['linkedin']}", "", "## Projects", ""]
     out += [f"**{p['name']}**, {p['role'].lower()} ({p['when']}). {plain(p['line'])} {plain(' '.join(p['body']))}\n" for p in projects if p.get("resume")]
     for kind, title in (("competition", "Competitions"), ("certificate", "Certificates"), ("program", "Programs"), ("school", "School")):
         out += [f"## {title}", ""] + [f"- **{e['name']}{': ' + e['result'] if 'result' in e else ''}** ({e['when']}). {e['org']}. {plain(e['line'])}" for e in entries if e["kind"] == kind and e.get("resume")] + [""]

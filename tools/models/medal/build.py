@@ -9,7 +9,7 @@ relief.js   turns face.png into relief and polish
 ribbon.png  the ribbon's print, straightened and cleaned from a photo in private/evidence/medal/
 
 Everything is measured in the drawing's units: the rim is 560 from the middle, which stands for 35 mm.
-The back hasn't been photographed, so it's left plain. Needs Pillow and a Mac.
+The back is the same as the front. Needs Pillow and a Mac.
 """
 import array
 import io
@@ -180,6 +180,17 @@ def bulge(part, by=0.075):
             part.n[k:k + 3] = array.array(part.n.typecode, (c / math.hypot(*n) for c in n))
 
 
+def both_sides(part):
+    """The back carries the same face, turned half a turn so it reads the right way from behind."""
+    count = len(part.p) // 3
+    for k in range(count):
+        (x, y, z), (nx, ny, nz) = part.p[k * 3:k * 3 + 3], part.n[k * 3:k * 3 + 3]
+        part.p.extend((-x, y, -z))
+        part.n.extend((-nx, ny, -nz))
+        part.uv[0].extend(part.uv[0][k * 2:k * 2 + 2])
+    part.i.extend([i + count for i in part.i])
+
+
 def curve(a, b, c, n):
     return [tuple((1 - t) ** 2 * p + 2 * t * (1 - t) * q + t * t * r for p, q, r in zip(a, b, c)) for t in (k / n for k in range(n + 1))]
 
@@ -277,13 +288,11 @@ def weave():
 def main():
     if "--ribbon" in sys.argv:
         ribbon()
-    face, edge, satin, fabric = Part([0]), Part(), Part(), Part([0, 1])
+    face, edge, fabric = Part([0]), Part(), Part([0, 1])
     turned(face, [(549, 24.8), (540, 26.6), (526, 28.4), (508, 29.2), (492, 28.4), (481, 26.6), (475, 24.4), (471.5, 22), (468.5, 18.4), (466, 18), (456, 18), (0.01, 18)], uv=True)
     turned(edge, [(549, -24.8), (555, -24.3), (558.4, -22.8), (560, -19.6), (560, 19.6), (558.4, 22.8), (555, 24.3), (549, 24.8)])
-    turned(edge, [(475, -24.4), (481, -26.6), (492, -28.4), (508, -29.2), (526, -28.4), (540, -26.6), (549, -24.8)])
-    turned(satin, [(0.01, -18), (456, -18), (466, -18), (468.5, -18.4), (471.5, -22), (475, -24.4)])
     bulge(face)
-    bulge(satin)
+    both_sides(face)
     plate(edge, *loop())
     cloth(fabric)
     w = Writer({"title": "ATHKA 2024 bronze medal", "author": "Yusof Jalal's own medal, modeled for yusofjalal.com from his photos"})
@@ -300,10 +309,9 @@ def main():
     w.j["materials"] = [
         {"name": "Face", "pbrMetallicRoughness": {"baseColorTexture": {"index": tint}, "metallicFactor": 1, "roughnessFactor": 1, "metallicRoughnessTexture": {"index": gloss}}, "normalTexture": {"index": lean}},
         {"name": "Edge", "pbrMetallicRoughness": {"baseColorFactor": copper, "metallicFactor": 1, "roughnessFactor": 0.17}},
-        {"name": "Satin", "pbrMetallicRoughness": {"baseColorFactor": copper, "metallicFactor": 1, "roughnessFactor": 0.4}},
         {"name": "Ribbon", "pbrMetallicRoughness": {"baseColorTexture": {"index": printed}, "metallicFactor": 0, "roughnessFactor": 0.88}, "normalTexture": {"index": ribs, "texCoord": 1, "scale": 0.7}},
     ]
-    for k, (name, part) in enumerate((("Face", face), ("Edge", edge), ("Satin", satin), ("Ribbon", fabric))):
+    for k, (name, part) in enumerate((("Face", face), ("Edge", edge), ("Ribbon", fabric))):
         w.j["scenes"][0]["nodes"].append(w.mesh(name, part, k))
     w.save(ROOT / "site" / "models" / "medal.glb")
 

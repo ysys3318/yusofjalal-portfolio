@@ -1,6 +1,7 @@
 # ---------- Competitions ----------
 [[entry]]
 id = "space-apps"
+wall = 1
 kind = "competition"
 name = "NASA Space Apps"
 result = "Team participant"
@@ -16,10 +17,10 @@ resume = true
 image = "space-apps-2026.webp"
 size = [1280, 912]
 alt = "2026 NASA Space Apps Challenge certificate, titled Galactic Problem Solver, given to Yusof Jalal for participation, 14 to 15 November 2026."
-note = "The signature is covered."
 
 [[entry]]
 id = "nsmo"
+wall = 2
 kind = "competition"
 name = "NSMO"
 result = "Finalist"
@@ -38,10 +39,10 @@ home = 1
 image = "nsmo-2026.webp"
 size = [1286, 909]
 alt = "Mawhiba certificate in English and Arabic: Yusof Jalal was nominated from the finals of the National Science and Mathematics Olympiad to the Summer Camp in informatics, 2026."
-note = "My middle names and the signature are covered."
 
 [[entry]]
 id = "athka"
+wall = 6
 kind = "competition"
 name = "ATHKA 2024"
 result = "Bronze medal"
@@ -56,13 +57,11 @@ more = [
 links = [["Results in Arab News", "https://www.arabnews.com/node/2500346/saudi-arabia"]]
 source = "Published portfolio record."
 resume = true
-medal = true
 home = 4
 [entry.proof]
 image = "athka-2024.webp"
 size = [1400, 986]
 alt = "ATHKA 2024 certificate in English and Arabic, awarding Yusof Jalal a bronze medal in the National Olympiad for Programming and Artificial Intelligence, held in Riyadh from 23 to 27 April 2024."
-note = "My middle names and the signature are covered."
 
 [[entry]]
 id = "bebras"
@@ -115,6 +114,7 @@ resume = true
 
 [[entry]]
 id = "cs50p"
+wall = 5
 kind = "certificate"
 name = "CS50P"
 result = "Verified certificate"
@@ -124,17 +124,18 @@ org = "HarvardX, CS50’s Introduction to Programming with Python"
 line = "Harvard’s Python course: nine problem sets and a final project."
 more = ["I finished the course before the ATHKA finals in April 2024. For the final project I built an app that generates and manages passwords."]
 source = "Published portfolio record."
+links = [["View online", "https://yusofjalal.com/achievements/#cs50p"]]
 resume = true
 home = 3
 [entry.proof]
 image = "cs50p-2024.webp"
 size = [1344, 832]
 alt = "HarvardX verified certificate, issued 18 November 2024 to Yusof Jalal for completing CS50P: CS50’s Introduction to Programming with Python."
-note = "My middle name, the certificate number and the signature are covered."
 
 # ---------- Programs ----------
 [[entry]]
 id = "tamayuz"
+wall = 3
 kind = "program"
 name = "Tamayuz"
 result = "Accepted"
@@ -149,10 +150,10 @@ resume = true
 image = "tamayuz-2026.webp"
 size = [1203, 820]
 alt = "Mawhiba certificate of completion in English and Arabic: Yusof Jalal completed the Mawhiba Program for Elite Universities, Preparation for Tamayuz, 56 hours, 2026."
-note = "My middle names are covered."
 
 [[entry]]
 id = "enrichment"
+wall = 4
 kind = "program"
 name = "Academic Enrichment"
 result = "Data science and AI"
@@ -167,7 +168,6 @@ resume = true
 image = "enrichment-2025.webp"
 size = [1286, 909]
 alt = "Mawhiba certificate in English and Arabic: Yusof Jalal completed the Mawhiba Academic Enrichment Program at Umm Al-Qura University, in the Data Science and Artificial Intelligence unit, 75 hours, 2025."
-note = "My middle names and the signature are covered."
 
 [[entry]]
 id = "aptitude"
@@ -177,7 +177,7 @@ result = "1677 at Level 3"
 when = "2025"
 year = 2025
 org = "Mawhiba Multiple Cognitive Aptitude Test"
-line = "Mawhiba uses it to identify gifted students. I scored 1677 at Level 3."
+line = "The test Mawhiba uses to identify gifted students."
 source = "Published portfolio record."
 resume = false
 

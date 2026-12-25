@@ -1,5 +1,8 @@
 // Pages are plain HTML at real URLs. This keeps the devices alive while you move between them.
 import { createView, load, W, H } from './scene.js';
+import { createGlobe } from './globe.js';
+import { createBench, createStreet } from './living.js';
+import { createSplit } from './split.js';
 import { calm, debugging, noGL } from './prefs.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -17,6 +20,8 @@ const speak = () => {
   const put = (sel, text) => $$(sel).forEach(n => { if (n.textContent !== text) n.textContent = text; });
   put('[data-name=other]', where.HOMES[where.other].name);
   put('[data-clock=other]', time(where.other));
+  for (const id in where.HOMES) put(`[data-clock=${id}]`, time(id));
+  $$('[data-pin]').forEach(n => n.setAttribute('aria-pressed', String(n.dataset.pin === where.home)));
   $$('.slot[data-act=swap]').forEach(n => { n.dataset.tip = `Go to ${where.HOMES[where.other].name}`; });
   put('[data-gap]', `${NUMBER[gap()]} hours`);
   const night = where.light(where.home) === 'night';
@@ -44,7 +49,17 @@ there.onframe = () => {
   ink.shadowBlur = 0;
   stage?.picture();
 };
+let globe = null, split = null, alive = [];
 const hang = () => {
+  globe?.close(); split?.close(); alive.forEach(a => a.close()); globe = split = null;
+  const world = $('[data-globe]');
+  if (world) globe = createGlobe(world, { calm });
+  if (debugging) window.globe = globe;
+  const outing = $('[data-split]');
+  if (outing) split = createSplit(outing, { calm, tell: say });
+  const street = $('.street'), bench = $('.bench');
+  alive = [street && createStreet(street, { calm, tell: say }), bench && createBench(bench, { calm, tell: say })].filter(Boolean);
+  if (debugging) window.alive = alive;
   const top = $$('main .view canvas'), foot = $('.foot canvas');
   seen.disconnect();
   here.targets = top; there.targets = [foot, small];
@@ -71,7 +86,7 @@ addEventListener('scroll', brush, { passive: true });
 const repaint = async () => {
   const cut = { cut: calm.matches };
   await Promise.all([here.show(where.scene(where.home), cut), there.show(where.scene(where.other), cut), stage?.dress(where.scene(where.home))]);
-  speak(); brush();
+  speak(); brush(); alive.forEach(a => a.dress());
 };
 let busy = false;
 const change = async to => {
@@ -93,6 +108,13 @@ const acts = {
   swap: async b => {
     const foot = b.closest('.foot');
     if (foot) scrollTo({ top: 0, behavior: 'instant' });
+    await change('home');
+    say(`Now in ${where.HOMES[where.home].name}.`);
+  },
+  pin: async b => {
+    const to = b.dataset.pin;
+    globe?.look(to);
+    if (to === where.home) return;
     await change('home');
     say(`Now in ${where.HOMES[where.home].name}.`);
   },
@@ -138,6 +160,35 @@ addEventListener('scroll', () => {
   if (Math.abs(y - lastY) > 6) { root.classList.toggle('reading', past && y > lastY); lastY = y; }
 }, { passive: true });
 
+/* ---------- Between pages, the page dissolves in the same pixels as the paintings ---------- */
+const veil = (() => {
+  const canvas = Object.assign(document.createElement('canvas'), { className: 'veil', hidden: true }), g = canvas.getContext('2d');
+  canvas.setAttribute('aria-hidden', 'true'); document.body.append(canvas);
+  const B = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
+  let turn = 0;
+  /** Closes from the bottom up, or opens the same way. */
+  return (close, ms) => {
+    if (calm.matches) return Promise.resolve();
+    const mine = ++turn, dot = Math.max(3, Math.round(innerWidth / 320)), w = canvas.width = Math.ceil(innerWidth / dot), h = canvas.height = Math.ceil(innerHeight / dot);
+    canvas.style.width = `${w * dot}px`; canvas.style.height = `${h * dot}px`; canvas.hidden = false;
+    const n = parseInt(getComputedStyle(root).getPropertyValue('--page').trim().slice(1), 16), color = (255 << 24 | (n & 255) << 16 | (n >> 8 & 255) << 8 | n >> 16) >>> 0, image = g.createImageData(w, h), px = new Uint32Array(image.data.buffer);
+    return new Promise(done => {
+      let start = 0;
+      const step = now => {
+        if (mine !== turn) return done();
+        start ||= now;
+        const p = Math.min(1, (now - start) / ms) * 1.6;
+        for (let y = 0, o = 0; y < h; y++) { const k = (p - (1 - y / h) * 0.6) * 64; for (let x = 0; x < w; x++, o++) px[o] = (B[(y & 7) << 3 | x & 7] < k) === close ? color : 0; }
+        g.putImageData(image, 0, 0);
+        if (p < 1.6) requestAnimationFrame(step); else { if (!close) canvas.hidden = true; done(); }
+      };
+      requestAnimationFrame(step);
+      // A hidden tab stops animating, and the next page shouldn't wait for it.
+      setTimeout(() => { if (mine === turn && !close) canvas.hidden = true; done(); }, ms + 300);
+    });
+  };
+})();
+
 /* ---------- Moving between pages without dropping the devices ---------- */
 history.scrollRestoration = 'manual';
 const keep = () => history.replaceState({ y: scrollY }, '');
@@ -153,7 +204,7 @@ const open = async (url, { y = 0, push = true } = {}) => {
   try {
     const [html] = await Promise.all([
       fetch(url).then(r => { if (!r.ok && r.status !== 404) throw new Error(r.status); return r.text(); }),
-      calm.matches ? 0 : main.animate({ opacity: [1, 0] }, { duration: 160, fill: 'forwards' }).finished,
+      veil(true, 260),
     ]);
     if (n !== visit) return;
     const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -166,7 +217,7 @@ const open = async (url, { y = 0, push = true } = {}) => {
     hang(); speak();
     jump(location.hash, y);
     stage?.settle();
-    if (!calm.matches) fresh.animate({ opacity: [0, 1] }, { duration: 380, easing: 'ease-out' });
+    veil(false, 420);
     const h = $('h1', fresh);
     if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
     brush();

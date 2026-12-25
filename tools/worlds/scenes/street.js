@@ -1,4 +1,5 @@
 // The study community, as a street. Exactly 47 windows are lit, one for each member. The rest are asleep.
+// Two layers: everyone asleep, and what changes when the lights come on, so the page can light them one at a time.
 // Saudi Arabia: apartment blocks with roof tanks, dishes and wooden rawasheen. Halifax: clapboard row houses.
 W = 640; H = 250; N = W * H;
 const LIT = 47, G = 204; // G: where the walls meet the pavement
@@ -7,7 +8,9 @@ const near = (list, c, d) => list.some(p => { const a = lab(...hex(p)), b = lab(
 const under = (cols, lights, keep = [], d = .034) => { const out = keep.map(hex); for (const l of lights) for (const c of cols) { const v = hex(c).map((q, i) => clamp(q * l[i], 0, 255)); if (!near(out, v, d)) out.push(v); } return out; };
 
 const make = (id, night, town, e) => {
-  const L = new Layer(W, H), glow = new Layer(W, H), panes = [], used = new Set();
+  const used = new Set(); let spots, all;
+  const paint = lit => {
+  const L = new Layer(W, H), glow = new Layer(W, H), panes = [];
   L.seam = .45; L.front = new Layer(W, H);
   const p = (x, y, c, crisp = 1) => { used.add(c); L.put(x, y, c, null, crisp); };
   const box = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) p(x + i, y + j, c); };
@@ -22,7 +25,7 @@ const make = (id, night, town, e) => {
   if (awake.size !== LIT) throw new Error(`only ${awake.size} windows free`);
   const bright = new Set();
   panes.forEach(({ x, y, w, h, frame, kind }, i) => {
-    const on = awake.has(i), r = hash(i, 8, 2), warm = night ? ['#ffe9b0', '#ffd27a', '#f2a94e', '#b8703a'] : ['#fff3c4', '#ffe08a', '#f7c35a', '#c98f3f'], cold = night ? ['#7fa9b9', '#5b8798', '#3f6578'] : ['#a9cbd6', '#7fa9b9', '#5b8798'];
+    const on = lit && awake.has(i), r = hash(i, 8, 2), warm = night ? ['#ffe9b0', '#ffd27a', '#f2a94e', '#b8703a'] : ['#fff3c4', '#ffe08a', '#f7c35a', '#c98f3f'], cold = night ? ['#7fa9b9', '#5b8798', '#3f6578'] : ['#a9cbd6', '#7fa9b9', '#5b8798'];
     box(x - 1, y - 1, w + 2, h + 2, frame); box(x - 1, y + h + 1, w + 2, 1, e.sill);
     for (let b = 0; b < h; b++) for (let a = 0; a < w; a++) p(x + a, y + b, on ? (b < 2 ? warm[2] : b < h * .6 ? warm[1] : warm[0]) : (a + b * .7 < w * .6 ? cold[0] : a + b * .7 < w * 1.1 ? cold[1] : cold[2]));
     if (kind === 'sash') { box(x, y + (h >> 1), w, 1, frame); box(x + (w >> 1), y, 1, h >> 1, frame); } else if (w > 5) box(x + (w >> 1), y, 1, h, frame);
@@ -42,10 +45,15 @@ const make = (id, night, town, e) => {
     for (let i = 0; i < N; i++) if (L.a[i] && !bright.has(i)) { const t = e.tint, c = [L.r[i], L.g[i], L.b[i]]; [L.r[i], L.g[i], L.b[i]] = c.map((v, k) => clamp(v * (t[k] + ch[k][0][i] * .8 + ch[k][1][i] * 1.5), 0, 255)); }
   }
   for (let y = H - 34; y < H; y++) for (let x = 0; x < W; x++) if ((y - (H - 34)) / 33 > bayer(x, y)) L.a[y * W + x] = 0;
+  spots = [...awake].map(i => panes[i]).flatMap(q => [q.x, q.y, q.w, q.h]); all = panes.length;
+  return L; };
+  const L = paint(true), off = paint(false);
   const warmth = night ? [e.tint, e.tint.map((t, k) => t + [.30, .22, .10][k]), e.tint.map((t, k) => t + [.62, .45, .2][k])] : [[1, 1, 1]];
-  const n = resolve([L], under([...used], warmth, night ? ['#ffe9b0', '#ffd27a', '#f2a94e', '#b8703a'] : [], night ? .03 : .02), { seam: .6 });
-  save(`${arguments[0]}/street-${id}`, [L]);
-  print(`street-${id}: ${awake.size} of ${panes.length} windows lit, ${n} colours.`);
+  const n = resolve([off, L], under([...used], warmth, night ? ['#ffe9b0', '#ffd27a', '#f2a94e', '#b8703a'] : [], night ? .03 : .02), { seam: .6 });
+  for (let i = 0; i < N; i++) if (L.r[i] === off.r[i] && L.g[i] === off.g[i] && L.b[i] === off.b[i]) L.a[i] = 0;
+  save(`${arguments[0]}/street-${id}`, [off, L]);
+  print(JSON.stringify({ file: `street-${id}.json`, data: spots }));
+  print(`street-${id}: ${spots.length / 4} of ${all} windows lit, ${n} colours.`);
 };
 const pavement = ({ L, p, night, e }, tone, joint) => { for (let y = G; y < H; y++) for (let x = 0; x < W; x++) { const kerb = y - G; p(x, y, kerb < 1 ? tone[0] : kerb < 9 ? ((x + (kerb >> 2) * 9) % 18 === 0 || kerb % 4 === 3 ? tone[2] : tone[1]) : kerb < 12 ? (kerb === 9 ? tone[0] : joint) : hash(x, y, 4) < .07 ? tone[4] : tone[3], 0); } };
 const post = ({ fbox: box, lamp }, x, h, c) => { box(x, G - h, 2, h, c); box(x - 9, G - h, 11, 1, c); box(x - 11, G - h + 1, 6, 2, '#fff0c4'); lamp(x - 11, G - h + 1, 6, 5, '#ffb862'); lamp(x - 22, G - 1, 28, 6, '#a86a30'); };
