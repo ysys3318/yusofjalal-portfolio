@@ -6,10 +6,17 @@ name = "NASA Space Apps"
 result = "Team participant"
 when = "November 2026"
 year = 2026
-org = "Universal Event"
-line = "Four of us entered <a href=\"/projects/#mizan\">Mizan</a>, which tests whether trends in NASA climate data are real."
+org = "2026 NASA Space Apps Challenge, Universal Event"
+line = "Four of us entered Mizan, which tests whether trends in NASA climate data are real."
+more = ["The challenge ran on 14 and 15 November 2026. My certificate is for taking part."]
+links = [["What Mizan does", "/projects/#mizan"]]
 source = "Published portfolio record."
 resume = true
+[entry.proof]
+image = "space-apps-2026.webp"
+size = [1280, 912]
+alt = "2026 NASA Space Apps Challenge certificate, titled Galactic Problem Solver, given to Yusof Jalal for participation, 14 to 15 November 2026."
+note = "The signature is covered."
 
 [[entry]]
 id = "nsmo"
@@ -19,14 +26,19 @@ result = "Finalist"
 when = "2026"
 year = 2026
 org = "National Science and Mathematics Olympiad, informatics"
-line = "I reached the national finals in informatics and attended the first Elite Camp."
+line = "I reached the national finals in informatics and went on to Mawhiba’s Summer Camp."
 more = [
   "The informatics track runs over four stages. It opens with a written stage at school, then moves to competitive programming in C++, judged on Codeforces.",
-  "I reached the finals, then qualified for and attended the first Elite Camp, which was intensive training in C++ and competitive programming.",
+  "Mawhiba nominated me from the finals to its Summer Camp, which was intensive training in C++ and competitive programming.",
 ]
 source = "Published portfolio record."
 resume = true
 home = 1
+[entry.proof]
+image = "nsmo-2026.webp"
+size = [1286, 909]
+alt = "Mawhiba certificate in English and Arabic: Yusof Jalal was nominated from the finals of the National Science and Mathematics Olympiad to the Summer Camp in informatics, 2026."
+note = "My middle names and the signature are covered."
 
 [[entry]]
 id = "bebras"
@@ -36,9 +48,21 @@ result = "Participant"
 when = "2022 to 2025"
 year = 2025
 org = "International challenge on informatics and computational thinking"
-line = "Mawhiba’s computational thinking challenge."
+line = "Mawhiba’s computational thinking challenge. I’ve taken part every year since 2022."
 source = "Published portfolio record."
 resume = true
+
+[[entry]]
+id = "kangaroo"
+kind = "competition"
+name = "Kangaroo"
+result = "Participant"
+when = "2025"
+year = 2025
+org = "Mawhiba’s edition of the international mathematics competition"
+line = "Mawhiba’s edition of the international math competition. I took part in 2020, 2024 and 2025."
+source = "Published portfolio record."
+resume = false
 
 [[entry]]
 id = "athka"
@@ -48,10 +72,10 @@ result = "Bronze medal"
 when = "April 2024"
 year = 2024
 org = "National Olympiad for Programming and Artificial Intelligence"
-line = "Bronze at Saudi Arabia’s national programming and AI olympiad, as one of 298 finalists."
+line = "Bronze at Saudi Arabia’s national programming and AI olympiad. About 260,000 students entered and 298 reached the finals."
 more = [
   "The finals ran in Riyadh from 23 to 27 April 2024. The olympiad is organized by the Saudi Data and AI Authority with Mawhiba and the Ministry of Education.",
-  "I put in more than 250 hours of training for it.",
+  "I put in more than 250 hours of training for it, in Python, C++, algorithms and data structures.",
 ]
 links = [["Results in Arab News", "https://www.arabnews.com/node/2500346/saudi-arabia"]]
 source = "Published portfolio record."
@@ -105,22 +129,33 @@ result = "Accepted"
 when = "In progress"
 year = 2026
 org = "Mawhiba’s program for admission to prestigious universities"
-line = "So far I’ve completed its introductory and SAT preparation activities."
+line = "I finished the 56-hour preparation program and was accepted in 2026."
+more = ["So far I’ve completed its introductory and SAT preparation activities."]
 source = "Published portfolio record."
 resume = true
+[entry.proof]
+image = "tamayuz-2026.webp"
+size = [1203, 820]
+alt = "Mawhiba certificate of completion in English and Arabic: Yusof Jalal completed the Mawhiba Program for Elite Universities, Preparation for Tamayuz, 56 hours, 2026."
+note = "My middle names are covered."
 
 [[entry]]
 id = "enrichment"
 kind = "program"
 name = "Academic Enrichment"
-result = "Artificial intelligence"
-when = "2025"
+result = "Data science and AI"
+when = "Summer 2025"
 year = 2025
 org = "Mawhiba, at Umm Al-Qura University"
-line = "A summer program in AI: Python, data analysis, databases and automation."
-more = ["We used Orange for visual data analysis, with a lot of hands-on practice. I also took part in an enrichment program in 2024."]
+line = "75 hours of data science and AI at Umm Al-Qura University in Makkah."
+more = ["We worked in Python, used Orange for visual data analysis and machine learning, and tried AI models on Hugging Face. Databases and automation tools came up too. I also took part in an enrichment program in 2024."]
 source = "Published portfolio record."
 resume = true
+[entry.proof]
+image = "enrichment-2025.webp"
+size = [1286, 909]
+alt = "Mawhiba certificate in English and Arabic: Yusof Jalal completed the Mawhiba Academic Enrichment Program at Umm Al-Qura University, in the Data Science and Artificial Intelligence unit, 75 hours, 2025."
+note = "My middle names and the signature are covered."
 
 [[entry]]
 id = "aptitude"
