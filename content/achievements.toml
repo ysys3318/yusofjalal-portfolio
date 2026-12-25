@@ -41,30 +41,6 @@ alt = "Mawhiba certificate in English and Arabic: Yusof Jalal was nominated from
 note = "My middle names and the signature are covered."
 
 [[entry]]
-id = "bebras"
-kind = "competition"
-name = "Bebras"
-result = "Participant"
-when = "2022 to 2025"
-year = 2025
-org = "International challenge on informatics and computational thinking"
-line = "Mawhiba’s computational thinking challenge. I’ve taken part every year since 2022."
-source = "Published portfolio record."
-resume = true
-
-[[entry]]
-id = "kangaroo"
-kind = "competition"
-name = "Kangaroo"
-result = "Participant"
-when = "2025"
-year = 2025
-org = "Mawhiba’s edition of the international mathematics competition"
-line = "Mawhiba’s edition of the international math competition. I took part in 2020, 2024 and 2025."
-source = "Published portfolio record."
-resume = false
-
-[[entry]]
 id = "athka"
 kind = "competition"
 name = "ATHKA 2024"
@@ -80,12 +56,49 @@ more = [
 links = [["Results in Arab News", "https://www.arabnews.com/node/2500346/saudi-arabia"]]
 source = "Published portfolio record."
 resume = true
+medal = true
 home = 4
 [entry.proof]
 image = "athka-2024.webp"
 size = [1400, 986]
 alt = "ATHKA 2024 certificate in English and Arabic, awarding Yusof Jalal a bronze medal in the National Olympiad for Programming and Artificial Intelligence, held in Riyadh from 23 to 27 April 2024."
 note = "My middle names and the signature are covered."
+
+[[entry]]
+id = "bebras"
+kind = "competition"
+name = "Bebras"
+result = "Participant"
+when = "2022 to 2025"
+year = 2025
+org = "International challenge on informatics and computational thinking"
+line = "Mawhiba’s edition of the computational thinking challenge. I’ve taken part every year since 2022."
+source = "Published portfolio record."
+resume = false
+
+[[entry]]
+id = "kangaroo"
+kind = "competition"
+name = "Kangaroo"
+result = "Participant"
+when = "2025"
+year = 2025
+org = "Mawhiba’s edition of the international mathematics competition"
+line = "Mawhiba’s edition of the international math competition. I took part in 2020, 2024 and 2025."
+source = "Published portfolio record."
+resume = false
+
+[[entry]]
+id = "elo"
+kind = "competition"
+name = "English Language Olympiad"
+result = "Local bronze, 2025"
+when = "2025 and 2026"
+year = 2026
+org = "English Language Olympiad (ELO)"
+line = "A bronze medal in the local round in 2025. I took part again in 2026."
+source = "Published portfolio record."
+resume = false
 
 # ---------- Certificates ----------
 [[entry]]
@@ -109,8 +122,7 @@ when = "November 2024"
 year = 2024
 org = "HarvardX, CS50’s Introduction to Programming with Python"
 line = "Harvard’s Python course: nine problem sets and a final project."
-more = ["For the final project I built an app that generates and manages passwords."]
-links = [["View online", "https://yusofjalal.com/achievements/#cs50p"]]
+more = ["I finished the course before the ATHKA finals in April 2024. For the final project I built an app that generates and manages passwords."]
 source = "Published portfolio record."
 resume = true
 home = 3
@@ -118,7 +130,7 @@ home = 3
 image = "cs50p-2024.webp"
 size = [1344, 832]
 alt = "HarvardX verified certificate, issued 18 November 2024 to Yusof Jalal for completing CS50P: CS50’s Introduction to Programming with Python."
-note = "The signature is covered."
+note = "My middle name, the certificate number and the signature are covered."
 
 # ---------- Programs ----------
 [[entry]]

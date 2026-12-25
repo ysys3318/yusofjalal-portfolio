@@ -1,4 +1,4 @@
-// The MacBook and the iPhone. One canvas rides along with the page, and empty "slots" in the layout say where each
+// The MacBook, the iPhone and the medal. One canvas rides along with the page, and empty "slots" in the layout say where each
 // device belongs. The page scrolls by itself; this file only reads where it is.
 import {
   CanvasTexture, Color, DataTexture, DirectionalLight, EquirectangularReflectionMapping, FloatType, GLTFLoader, Group, LinearFilter,
@@ -9,7 +9,7 @@ import { load, W, H } from './scene.js';
 import { LIGHT, POSES } from './looks.js';
 import { calm } from './prefs.js';
 
-const EYE = 2500, MAC_W = 0.3126, PHONE_H = 0.1496, OPEN = 112 * Math.PI / 180;
+const EYE = 2500, MAC_W = 0.3126, PHONE_H = 0.1496, MEDAL_W = 0.0705, OPEN = 112 * Math.PI / 180;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -31,6 +31,10 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
   // The campfire, for the phone that lands beside it.
   const ember = new DirectionalLight('#ff8a3a', 0);
   world.add(key, key.target, ember, ember.target);
+  // The medal has its own light, like a display case. Metal needs dark things to reflect as much as bright ones.
+  const shelf = new Scene(), spot = new DirectionalLight(0xffffff, 1);
+  shelf.add(spot, spot.target);
+  renderer.autoClear = false; renderer.info.autoReset = false;
 
   /* ---------- Load ---------- */
   const gltf = new GLTFLoader(), pictures = new TextureLoader();
@@ -47,6 +51,8 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
   };
   const mac = thing('mac', macFile.scene, MAC_W, new Vector3(0, 0.088, -0.045), new Vector3(0, 0, 0));
   const phone = thing('phone', phoneFile.scene, PHONE_H, new Vector3(0, 0, 0), new Vector3(0, -PHONE_H / 2, 0));
+  const medal = Object.assign(thing('medal', new Group(), MEDAL_W, new Vector3(), new Vector3()), { swing: 0, swingV: 0, tilt: 0, ready: false });
+  shelf.add(medal.root);
 
   /* ---------- MacBook ---------- */
   const parts = {};
@@ -94,6 +100,7 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
 
   /* ---------- Shadows, drawn in the painting's own pixels ---------- */
   const cell = { value: 8 }, origin = { value: new Vector2() };
+  const BAYER = 'float bayer(vec2 a) { a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }';
   const shadowOf = (t, half, round, blur) => {
     const m = new Mesh(new PlaneGeometry(half.x * 8, half.y * 8), new ShaderMaterial({
       transparent: true, depthWrite: false,
@@ -102,7 +109,7 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
       fragmentShader: `
         varying vec2 g; uniform vec2 uHalf, uOrigin, uLean; uniform float uRound, uBlur, uCell, uAmount; uniform vec3 uInk;
         float box(vec2 p) { vec2 q = abs(p) - uHalf + uRound; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - uRound; }
-        float bayer(vec2 a) { a = floor(a); return fract(a.x / 2. + a.y * a.y * .75); }
+        ${BAYER}
         void main() {
           vec2 id = floor((gl_FragCoord.xy - uOrigin) / uCell), off = (id + .5) * uCell + uOrigin - gl_FragCoord.xy;
           vec2 p = g + dFdx(g) * off.x + dFdy(g) * off.y;
@@ -122,8 +129,110 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
   shadowOf(phone, new Vector2(0.036, 0.0045), 0.004, 0.014);
   phone.shadow.rotation.x += 0.16; // the phone leans back a little, the ledge doesn't
 
+  /* ---------- The medal ---------- */
+  // It hangs. Turning it winds the ribbon, and the ribbon unwinds it. The top of the ribbon dissolves into the same pixels.
+  const wind = { value: 0 }, span = { value: 0.2 }, edge = { value: new Vector2(1e6, 1) }, width = { value: 1 };
+  const SEAM = 0.0495;
+  const dissolve = `
+    vec2 cellId = floor((gl_FragCoord.xy - uOrigin) / uCell);
+    float there = (uEdge.x - (cellId.y + .5) * uCell - uOrigin.y) / uEdge.y;
+    if (there < bayer(cellId * .25) * .0625 + bayer(cellId * .5) * .25 + bayer(cellId) + .02) discard;`;
+  const dissolves = m => {
+    m.onBeforeCompile = s => {
+      Object.assign(s.uniforms, { uCell: cell, uOrigin: origin, uEdge: edge });
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uCell; uniform vec2 uOrigin, uEdge; ${BAYER}`)
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${dissolve}`);
+      if (m.name !== 'Ribbon') return;
+      const { x, y, z } = m.userData.at, { size } = m.userData;
+      Object.assign(s.uniforms, { uWind: wind, uSpan: span });
+      s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
+        uniform float uWind, uSpan;
+        const vec3 AT = vec3(${[x, y, z].map(n => n.toFixed(6)).join()}); const float SIZE = ${size.toFixed(6)};
+        mat2 wound(float y) { float a = uWind * (1. - smoothstep(${SEAM}, uSpan, y)); return mat2(cos(a), -sin(a), sin(a), cos(a)); }`)
+        .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\nmat2 turned = wound(position.y * SIZE + AT.y); objectNormal.xz = turned * objectNormal.xz;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.xz = (turned * (transformed.xz * SIZE + AT.xz) - AT.xz) / SIZE;');
+    };
+  };
+  const metal = new Group();
+  let fetching = null;
+  /** The medal is further down the page, so it loads after everything else is up. */
+  const loadMedal = () => fetching ||= gltf.loadAsync('/models/medal.glb').then(async file => {
+    for (const m of [...file.scene.children]) {
+      const ribbon = m.material.name === 'Ribbon';
+      if (ribbon) m.material.userData = { at: m.position, size: m.scale.x };
+      for (const t of [m.material.map, m.material.normalMap]) if (t) t.anisotropy = 8;
+      dissolves(m.material);
+      m.frustumCulled = false;
+      (ribbon ? medal.model : metal).add(m);
+    }
+    medal.model.add(metal);
+    await renderer.compileAsync(medal.root, camera, shelf);
+    medal.ready = true; dirty = true; wake();
+  }).catch(e => { fetching = null; console.warn('The medal did not load.', e); });
+  {
+    const shade = new Mesh(new PlaneGeometry(0.2, 0.5).translate(0, 0.18, 0), new ShaderMaterial({
+      transparent: true, depthWrite: false,
+      uniforms: { uCell: cell, uOrigin: origin, uEdge: edge, uWidth: width, uLean: { value: new Vector2() }, uInk: { value: new Color() } },
+      // The wall is always behind the medal, however far it swings.
+      vertexShader: 'varying vec2 g; void main() { g = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); gl_Position.z = gl_Position.w * .9999; }',
+      fragmentShader: `
+        varying vec2 g; uniform vec2 uOrigin, uEdge, uLean; uniform float uCell, uWidth; uniform vec3 uInk;
+        ${BAYER}
+        void main() {
+          ${dissolve}
+          vec2 off = (cellId + .5) * uCell + uOrigin - gl_FragCoord.xy, p = g + dFdx(g) * off.x + dFdy(g) * off.y - uLean;
+          float up = max(0., p.y - ${SEAM}), disc = length(vec2(p.x / uWidth, p.y)) - .035;
+          float loop = max(abs(p.x) / uWidth - .025, max(p.y - .042, -p.y));
+          float strap = max(abs(p.x) / mix(uWidth, 1., smoothstep(${SEAM}, .12, p.y)) - .0196 - up * .064, .037 - p.y);
+          float d = 1. - smoothstep(-.005, .0055, min(min(disc, loop), strap));
+          if (d * .8 < bayer(cellId * .25) * .0625 + bayer(cellId * .5) * .25 + bayer(cellId) + .02) discard;
+          gl_FragColor = vec4(uInk, .34);
+          #include <colorspace_fragment>
+        }`,
+    }));
+    shade.renderOrder = -1; shade.position.z = -0.012; medal.spin.add(shade); medal.shadow = shade;
+  }
+  const hang = (t, p, goal, y, now, dt) => {
+    const free = calm.matches ? 0 : 1, scale = p.size / MEDAL_W, reach = p.tall / scale, time = now / 1000;
+    const top = p.y - p.tall - y + over - ch / 2;
+    t.root.visible = t.ready && top < ch / 2 && top + p.tall > -ch / 2;
+    if (!t.root.visible) return false;
+    // A pendulum, pushed by your hand and by the page moving under it.
+    t.swingV += (-t.swing * 15 - t.swingV * 1.5) * dt; t.swing += t.swingV * dt * free;
+    t.tilt = lerp(t.tilt, clamp(speed * 0.5, -0.3, 0.3) * free, 1 - Math.exp(-dt * 5));
+    const drop = reach - MEDAL_W * 0.52; // from where the ribbon starts to the middle of the metal
+    t.root.scale.setScalar(scale);
+    t.root.position.set(p.x, -top, 0);
+    t.spin.rotation.set(p.rx + t.tilt, 0, p.rz + t.swing + Math.sin(time * 0.9) * 0.012 * free);
+    t.model.position.y = -drop;
+    const a = p.ry + t.turn + t.look.x * 0.3 + Math.sin(time * 0.6) * 0.09 * free;
+    metal.rotation.y = a; wind.value = a; span.value = drop;
+    width.value = Math.max(0.09, Math.abs(Math.cos(a)));
+    t.shadow.position.y = -drop;
+    t.shadow.material.uniforms.uLean.value.set(-Math.sign(lamp.from[0]) * 0.0065, -0.0085);
+    const slotTop = goal ? goal.y - goal.tall - y : p.y - p.tall - y;
+    edge.value.set((ch - (slotTop + over)) * dpr, cell.value * 14);
+    return true;
+  };
+
   /* ---------- Light taken from the painting ---------- */
   let lamp = LIGHT.jeddah;
+  /** Soft boxes, placed by angle: az 90 is towards the visitor, -90 is the horizon, 0 is right. */
+  const lit = (boxes, az, el, r, g, b) => {
+    for (const s of boxes) {
+      let da = Math.abs(az * 57.2958 - s.az); da = Math.min(da, 360 - da);
+      const v = (1 - smooth(s.w * 0.55, s.w, da)) * (1 - smooth(s.h * 0.55, s.h, Math.abs(el * 57.2958 - s.el))) * s.power;
+      r += s.c.r * v; g += s.c.g * v; b += s.c.b * v;
+    }
+    return [r, g, b, 1];
+  };
+  const mirror = (data, w, h) => {
+    const t = new DataTexture(data, w, h, RGBAFormat, FloatType);
+    Object.assign(t, { mapping: EquirectangularReflectionMapping, minFilter: LinearFilter, magFilter: LinearFilter, needsUpdate: true });
+    const made = pmrem.fromEquirectangular(t).texture;
+    t.dispose();
+    return made;
+  };
   const airs = new Map();
   const air = async id => {
     if (airs.has(id)) return airs.get(id);
@@ -145,20 +254,28 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
           const f = 0.35 + 0.65 * (1 + el / 1.57);
           [r, g, b] = [ground.r * f, ground.g * f, ground.b * f];
         }
-        // Soft boxes, placed by angle: az 90 is towards the visitor, -90 is the horizon, 0 is right.
-        for (const s of boxes) {
-          let da = Math.abs(az * 57.2958 - s.az); da = Math.min(da, 360 - da);
-          const v = (1 - smooth(s.w * 0.55, s.w, da)) * (1 - smooth(s.h * 0.55, s.h, Math.abs(el * 57.2958 - s.el))) * s.power;
-          r += s.c.r * v; g += s.c.g * v; b += s.c.b * v;
-        }
-        data.set([r, g, b, 1], o);
+        data.set(lit(boxes, az, el, r, g, b), o);
       }
     }
-    const t = new DataTexture(data, EW, EH, RGBAFormat, FloatType);
-    Object.assign(t, { mapping: EquirectangularReflectionMapping, minFilter: LinearFilter, magFilter: LinearFilter, needsUpdate: true });
-    const made = pmrem.fromEquirectangular(t).texture;
-    t.dispose();
+    const made = mirror(data, EW, EH);
     airs.set(id, made);
+    return made;
+  };
+  /** A dark room around the medal, with this place's own lamps in it. */
+  const cases = new Map();
+  const display = id => {
+    if (cases.has(id)) return cases.get(id);
+    const L = LIGHT[id], EW = 256, EH = 128, data = new Float32Array(EW * EH * 4), ground = new Color(L.ground), side = Math.sign(L.from[0]), near = L.night ? 1 : 1.12;
+    const boxes = [
+      { az: 90 - 62 * side, el: 48, w: 44, h: 34, power: 4 * near, color: L.key }, { az: 90 + 74 * side, el: 12, w: 13, h: 62, power: 3.2, color: L.boxes[1].color },
+      { az: 90 - 12 * side, el: 26, w: 80, h: 34, power: 1.5 * near, color: '#fff6ee' }, { az: 90 - 40 * side, el: -44, w: 34, h: 12, power: 0.7, color: L.boxes[0].color },
+    ].map(b => ({ ...b, c: new Color(b.color) }));
+    for (let j = 0; j < EH; j++) for (let i = 0; i < EW; i++) {
+      const el = ((j + 0.5) / EH - 0.5) * Math.PI, az = ((i + 0.5) / EW - 0.5) * 2 * Math.PI, up = smooth(-0.5, 0.9, el);
+      data.set(lit(boxes, az, el, 0.10 + 0.2 * up + ground.r * 0.06, 0.095 + 0.2 * up + ground.g * 0.06, 0.09 + 0.2 * up + ground.b * 0.06), (j * EW + i) * 4);
+    }
+    const made = mirror(data, EW, EH);
+    cases.set(id, made);
     return made;
   };
   let dirty = true;
@@ -168,10 +285,12 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
     world.environment = map;
     world.environmentIntensity = lamp.air;
     key.color.set(lamp.key); key.intensity = lamp.power;
+    shelf.environment = display(id);
+    spot.color.set(lamp.key); spot.intensity = lamp.night ? 0.9 : 1.15; spot.position.set(lamp.from[0] * 0.9, 0.7, 0.9);
     renderer.toneMappingExposure = lamp.exposure;
     phoneGlass.emissiveIntensity = lamp.screen;
     finish(lamp.night);
-    for (const t of [mac, phone]) t.shadow.material.uniforms.uInk.value.set(lamp.shade);
+    for (const t of [mac, phone, medal]) t.shadow.material.uniforms.uInk.value.set(lamp.shade);
     dirty = true;
   };
 
@@ -189,11 +308,12 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
       camera.aspect = vw / ch; camera.fov = 2 * Math.atan(ch / 2 / EYE) * 180 / Math.PI;
       camera.position.set(0, 0, EYE); camera.updateProjectionMatrix();
     }
+    // checkVisibility: a folded entry still has a place in the layout, but nothing should hang there.
     for (const t of Object.values(things)) {
-      t.slots = [...document.querySelectorAll(`main [data-object=${t.name}]`)].filter(e => e.offsetParent).map(e => {
+      t.slots = [...document.querySelectorAll(`main [data-object=${t.name}]`)].filter(e => e.offsetParent && (e.checkVisibility?.() ?? true)).map(e => {
         const r = e.getBoundingClientRect(), pose = { ...POSES[t.name][e.dataset.pose], ...(vw <= 760 ? POSES[t.name][`${e.dataset.pose}Small`] : null) };
-        const y = pose.stand ? r.bottom + scrollY : (r.top + r.bottom) / 2 + scrollY;
-        return { e, pose, x: r.left + r.width / 2 - vw / 2, y, mid: (r.top + r.bottom) / 2 + scrollY, size: t.name === 'mac' ? r.width : r.height, travel: e.hasAttribute('data-travel'), turns: +(e.dataset.turns || 0), screen: +(e.dataset.screen || 0) };
+        const y = pose.stand || pose.hang ? r.bottom + scrollY : (r.top + r.bottom) / 2 + scrollY;
+        return { e, pose, x: r.left + r.width / 2 - vw / 2, y, mid: (r.top + r.bottom) / 2 + scrollY, size: t.name === 'phone' ? r.height : r.width, tall: r.height, travel: e.hasAttribute('data-travel'), turns: +(e.dataset.turns || 0), screen: +(e.dataset.screen || 0) };
       }).sort((a, b) => a.mid - b.mid);
     }
     const top = document.querySelector('.ledge');
@@ -215,7 +335,7 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
     // On a phone there's no room to cross the page beside the words, so it turns away here and back there.
     let away = 0;
     if (narrow) { const at = clamp((ref - a.mid) / (b.mid - a.mid)); away = at < 0.5 ? smooth(0.26, 0.48, at) : -1 + smooth(0.52, 0.74, at); k = at < 0.5 ? 0 : 1; }
-    for (const n of ['x', 'y', 'size']) p[n] = lerp(a[n], c[n], k);
+    for (const n of ['x', 'y', 'size', 'tall']) p[n] = lerp(a[n], c[n], k);
     for (const n of ['rx', 'ry', 'rz', 'lid', 'stand', 'warm']) p[n] = lerp(a.pose[n] ?? still[n], c.pose[n] ?? still[n], k);
     if (narrow) { p.ry += away * 1.5; p.size *= Math.max(0.001, 1 - Math.abs(away)); } else if (b?.travel && !calm.matches) {
       p.ry += b.turns * 2 * Math.PI * k;
@@ -238,7 +358,7 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
   /** Pick where a turning device comes to rest, once, so a hard throw can't feed itself. */
   const release = t => {
     if (calm.matches) t.turn = t.turnV = 0;
-    t.rest = Math.round((t.turn + t.turnV * 0.3) / TURN) * TURN;
+    t.rest = t === medal ? 0 : Math.round((t.turn + t.turnV * 0.3) / TURN) * TURN;
   };
   document.addEventListener('pointerdown', e => {
     const slot = e.target.closest?.('[data-object]');
@@ -252,6 +372,7 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
     const dx = e.clientX - drag.x;
     const gone = Math.max((e.timeStamp - drag.at) / 1000, 0.008);
     drag.x = e.clientX; drag.at = e.timeStamp; drag.far += Math.abs(dx);
+    if (drag.t === medal) medal.swingV += dx * 0.006;
     drag.t.turn += dx * 0.0085; drag.t.turnV = lerp(drag.t.turnV, clamp(dx * 0.0085 / gone, -13, 13), 0.6);
     wake();
   });
@@ -289,6 +410,9 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
 
     for (const t of Object.values(things)) {
       const goal = aim(t);
+      // It drops in from above, on its ribbon, once it has loaded and there's somewhere to hang.
+      if (t === medal && goal && t.ready && !t.now && !t.from && !calm.matches) { t.from = { ...goal, y: goal.y - goal.tall, scroll: y, at: now, ry: -1.6 }; t.swingV = 0.9; }
+      if (t === medal && !t.ready) { if (goal && Math.abs(goal.y - y - vh / 2) < vh * 1.6) loadMedal(); continue; }
       // No place for it on this page: it slides off to the side.
       if (!goal && t.now) t.from = { ...t.now, leave: true, at: now };
       if (!goal) t.now = null;
@@ -296,7 +420,7 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
       if (t.from) {
         const k = clamp((now - t.from.at) / (t.from.leave ? 460 : 900)), e = ease(k), f = t.from;
         busy = true;
-        if (f.leave && !goal) p = { ...f, x: f.x + k * k * vw * 0.95, y: f.y - f.scroll + y, stand: f.stand * (1 - k) };
+        if (f.leave && !goal) p = t === medal ? { ...f, y: f.y - f.scroll + y - k * k * vh } : { ...f, x: f.x + k * k * vw * 0.95, y: f.y - f.scroll + y, stand: f.stand * (1 - k) };
         else if (goal) {
           p = { ...goal };
           for (const n of ['x', 'size', 'rx', 'ry', 'rz', 'stand', 'lid']) p[n] = lerp(f[n], goal[n], e);
@@ -308,7 +432,8 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
 
       // Springs: a throw keeps turning, then settles facing the visitor again.
       if (drag?.t !== t && (t.turn || t.turnV)) {
-        t.turnV += ((t.rest - t.turn) * 26 - t.turnV * 7.5) * dt; t.turn += t.turnV * dt; busy = true;
+        const [pull, rub] = t === medal ? [11, 1.9] : [26, 7.5];
+        t.turnV += ((t.rest - t.turn) * pull - t.turnV * rub) * dt; t.turn += t.turnV * dt; busy = true;
         if (Math.abs(t.rest - t.turn) < 0.0008 && Math.abs(t.turnV) < 0.004) t.turn = t.turnV = t.rest = 0;
       }
       const reach = calm.matches ? 0 : 1, soft = 1 - Math.exp(-dt * 6);
@@ -316,6 +441,12 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
       if (Math.abs(lx - t.look.x) + Math.abs(ly - t.look.y) > 0.001) busy = true;
       t.look.x = lerp(t.look.x, lx, soft); t.look.y = lerp(t.look.y, ly, soft);
 
+      if (t === medal) {
+        const shows = hang(t, p, goal, y, now, dt);
+        seen ||= shows; busy ||= shows && !calm.matches;
+        if (goal) t.now = { ...p, scroll: y };
+        continue;
+      }
       const top = p.y - y + over - ch / 2, half = p.size * (t === mac ? 0.75 : 0.65);
       const visible = top > -ch / 2 - half - (p.stand ? 0 : half) && top < ch / 2 + half * 1.6;
       t.root.visible = visible;
@@ -360,7 +491,9 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
       const under = document.querySelector((phone.now?.warm || 0) > 0.5 ? '.outing' : '.ledge');
       if (under) origin.value.set(vw / 2 * dpr, (ch - (under.getBoundingClientRect().bottom + over)) * dpr);
       const began = performance.now();
+      renderer.info.reset(); renderer.clear();
       renderer.render(world, camera);
+      if (medal.root.visible) renderer.render(shelf, camera);
       frame.cost = lerp(frame.cost || 4, performance.now() - began, 0.05);
       frame.count = (frame.count || 0) + 1;
     }
@@ -389,12 +522,13 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
       const now = performance.now();
       for (const t of Object.values(things)) {
         t.picked = null;
-        if (first || calm.matches) { t.from = null; continue; }
+        if (first || calm.matches || t === medal) { t.from = null; if (t === medal) t.now = null; continue; }
         const goal = aim(t);
         if (goal && t.now) t.from = { ...t.now, at: now };
         else if (goal) t.from = { ...goal, y: goal.y + vh, scroll: scrollY, ry: goal.ry - 1.4, at: now };
       }
       watch.disconnect(); watch.observe(document.querySelector('main'));
+      if (document.querySelector('main [data-object=medal]')) setTimeout(loadMedal, first ? 1800 : 500);
       if (first && !opened) { opened = true; lidHold = calm.matches ? 1 : 0; }
       wake();
     },
@@ -407,6 +541,8 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
       wake();
       return phone.picked.screen;
     },
+    /** A push. The ribbon winds up, then brings it back. */
+    turn() { if (calm.matches) return; medal.turnV += 13; medal.swingV += 0.5; wake(); },
     /** One full turn. */
     spin(name) { if (!calm.matches) things[name].rest += TURN; if (things[name].rest) things[name].turnV += 0.01; wake(); },
     stats: () => ({ cost: frame.cost, frames: frame.count, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, quality, dpr, running }),

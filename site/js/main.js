@@ -96,6 +96,7 @@ const acts = {
     await change('home');
     say(`Now in ${where.HOMES[where.home].name}.`);
   },
+  turn: () => stage?.turn(),
   tap: () => { if (stage) say(['Talatna: hangouts', 'Talatna: purchases', 'Talatna: who pays who'][stage.tap()]); },
 };
 const status = Object.assign(document.createElement('p'), { className: 'hidden' });

@@ -55,4 +55,7 @@ export const POSES = {
     campSmall: { ry: -0.2 },
     back: { rx: 0.08, ry: 2.68, rz: 0.05, stand: 0 },
   },
+  medal: {
+    hang: { rx: 0.02, ry: -0.24, stand: 0, hang: true },
+  },
 };

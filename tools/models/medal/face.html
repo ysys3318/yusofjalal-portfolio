@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The face of the ATHKA 2024 medal</title>
+<!-- Traced from photos of the real medal, straightened to 1200 x 1200 with the rim 560 from the middle.
+     Open this in Chrome and save the canvas as face.png if the lettering ever needs changing. build.py does the rest.
+     Red is lettering and green is the stars. Both are raised. -->
+<body style="margin:0;background:#000"><canvas id="face" width="2048" height="2048"></canvas>
+<script>
+const g = face.getContext('2d'), K = 2048 / 1200, C = [600, 597];
+g.fillStyle = '#000'; g.fillRect(0, 0, 2048, 2048);
+const RED = '#f00', GREEN = '#0f0';
+const draw = (d, color = RED) => { g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = color; g.fill(new Path2D(d), 'evenodd'); };
+
+// أذكى, from left to right
+draw('M456 502 L420 510 C409 535 412 560 430 578 C450 598 480 602 505 596 C523 592 539 584 549 571 L549 521 L505 524 L492 561 C478 564 466 562 458 553 C447 542 446 527 456 510 Z');
+draw('M600 389 L641 389 L605 478 L668 478 L694 539 L652 539 L640 514 L556 514 Z');
+draw('M728 476 L740 476 C761 480 774 500 774 522 L772 539 L707 539 C707 528 715 517 729 503 Z');
+draw('M773 447 A21 21 0 1 0 731 447 A21 21 0 1 0 773 447 Z');
+draw('M787 427 L832 427 L830 539 L786 539 Z');
+draw('M778 418 L783 401 L793 398 C795 379 805 368 818 368 C829 368 836 378 838 392 L826 393 C820 387 814 390 813 398 L844 398 L836 418 Z');
+
+// ATHKA
+draw('M376 636 L403 636 L441 752 L406 752 L399 729 L370 729 L362 752 L331 752 Z M386 679 L377 703 L395 703 Z');
+draw('M424 636 L523 636 L523 661 L491 661 L490 752 L456 752 L457 661 L424 661 Z');
+draw('M532 636 L566 636 L566 674 L602 674 L602 636 L636 636 L634 752 L600 752 L600 706 L563 706 L563 752 L531 752 Z');
+draw('M652 636 L687 636 L686 669 L711 636 L749 636 L749 643 L701 690 L752 744 L791 636 L823 636 L861 752 L826 752 L818 730 L788 730 L780 752 L719 752 L685 713 L683 752 L650 752 Z M805 678 L796 703 L814 703 Z');
+
+// 2024
+draw('M418 893 C442 895 467 908 472 930 C475 947 461 956 440 959 L422 962 L449 973 L439 994 L379 969 L385 949 C405 943 425 940 436 931 C441 923 428 915 408 915 Z');
+g.setTransform(K, 0, 0, K, 0, 0); g.fillStyle = RED;
+g.beginPath(); g.ellipse(535, 977, 38, 44, 0.1, 0, 7); g.ellipse(531, 978, 13, 24, 0.1, 0, 7); g.fill('evenodd');
+draw('M607 942 C625 934 650 932 667 940 C681 948 681 965 668 981 L650 1000 L678 996 L681 1001 L680 1019 L613 1027 L609 1021 L610 1008 L638 978 C645 968 640 960 628 962 L611 966 L607 963 Z');
+draw('M725 922 L757 902 L762 904 L772 936 L785 938 L792 958 L781 964 L788 980 L785 986 L766 993 L758 990 L752 976 L728 987 L719 982 L718 965 Z M739 930 L735 959 L754 953 Z');
+
+// Eight stars, each with a point facing outwards
+for (const [x, y] of [[211, 489], [193, 592], [208, 700], [244, 796], [980, 490], [995, 595], [980, 702], [939, 798]]) {
+  const out = Math.atan2(y - C[1], x - C[0]);
+  let d = '';
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 14.5 : 30, a = out + i * Math.PI / 5; d += `${i ? 'L' : 'M'}${x + r * Math.cos(a)} ${y + r * Math.sin(a)}`; }
+  draw(d + 'Z', GREEN);
+}
+
+// الأولمبياد الوطني للبرمجة والذكاء الاصطناعي, bent word by word. Angles run from the top, clockwise.
+const BASE = 390, RISE = 33;
+for (const [word, left, right] of [['الأولمبياد', 37.4, 61.6], ['الوطني', 16.3, 36.1], ['للبرمجة', -6.8, 14.6], ['والذكاء', -28.2, -8], ['الاصطناعي', -61.7, -30]]) {
+  const s = document.createElement('canvas').getContext('2d'); s.canvas.width = 2400; s.canvas.height = 700;
+  const font = '800 300px system-ui';
+  s.font = font; s.direction = 'rtl'; s.textAlign = 'left'; s.fillStyle = '#fff'; s.lineJoin = 'round'; s.strokeStyle = '#fff'; s.lineWidth = 10;
+  const m = s.measureText(word), x0 = 200;
+  s.fillText(word, x0, 420); s.strokeText(word, x0, 420);
+  const a = x0 - m.actualBoundingBoxLeft, b = x0 + m.actualBoundingBoxRight;
+  s.font = font; const tall = s.measureText('ا').actualBoundingBoxAscent;
+  const from = s.getImageData(0, 0, 2400, 700).data, L = left * Math.PI / 180, R = right * Math.PI / 180;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const box = g.getImageData(0, 0, 2048, 1024), to = box.data;
+  for (let y = 0; y < 1024; y++) for (let x = 0; x < 2048; x++) {
+    const dx = x / K - C[0], dy = C[1] - y / K, r = Math.hypot(dx, dy);
+    if (r < 355 || r > 440) continue;
+    const t = (Math.atan2(dx, dy) - L) / (R - L);
+    if (t < -0.02 || t > 1.02) continue;
+    const sx = Math.round(a + t * (b - a)), sy = Math.round(420 - (r - BASE) / RISE * tall);
+    if (sx < 0 || sx >= 2400 || sy < 0 || sy >= 700) continue;
+    const v = from[(sy * 2400 + sx) * 4 + 3], o = (y * 2048 + x) * 4;
+    if (v > to[o]) to[o] = v;
+  }
+  g.putImageData(box, 0, 0);
+}
+document.title = 'ready';
+</script>

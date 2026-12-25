@@ -1,4 +1,4 @@
-Both models are licensed under Creative Commons Attribution 4.0 International.
+macbook.glb and iphone.glb are licensed under Creative Commons Attribution 4.0 International.
 https://creativecommons.org/licenses/by/4.0/
 
 macbook.glb
@@ -13,3 +13,7 @@ iphone.glb
   removed, scaled to real size. The site puts Talatna on the screen.
 
 MacBook Pro and iPhone are trademarks of Apple Inc. Neither the models nor this site are connected with Apple.
+
+medal.glb, medal.webp
+The ATHKA 2024 medal. Made for this site from Yusof Jalal's photos of his own medal.
+The logos on the ribbon belong to the olympiad and its organizers.

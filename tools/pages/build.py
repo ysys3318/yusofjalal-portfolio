@@ -67,6 +67,11 @@ def paragraphs(lines):
 
 
 # ---------- Lists the pages can ask for ----------
+# Where the 3D medal hangs. stage.js finds it by data-object.
+HANGING = ('<div class="hanging"><button class="slot medal" type="button" data-object="medal" data-pose="hang" data-act="turn" data-tip="Give it a spin">Spin the ATHKA 2024 medal</button>'
+           '<p class="fine">My ATHKA medal, modeled from photos of the real one.</p></div>')
+
+
 def entry(e):
     """One line you can read at a glance. It opens if there's more to say."""
     head = f'<span class="when">{e["when"]}</span><h3>{e["name"]}<small>{e.get("result", "")}</small></h3><span class="line">{e["line"]}</span>'
@@ -79,10 +84,13 @@ def entry(e):
         thumb = small(pathlib.Path(p["image"])).name
         more += (f'<figure class="proof"><a href="/proof/{p["image"]}" data-proof data-w="{w}" data-h="{h}"><img src="/proof/{thumb}" width="560" height="{round(560 * h / w)}" loading="lazy" alt="{html.escape(p["alt"])}">'
                  f'<span>Look closer</span></a><figcaption>{p.get("note", "")}</figcaption></figure>')
+    if e.get("medal"):
+        more = f'<div>{more}</div>{HANGING}'
     if not more:
         return f'<li class="entry" id="{e["id"]}"><div class="head">{head}</div></li>'
+    org = f'<p class="org">{e["org"]}</p>'
     return (f'<li class="entry" id="{e["id"]}"><details><summary class="head">{head}</summary>'
-            f'<div class="more"><p class="org">{e["org"]}</p>{more}</div></details></li>')
+            f'<div class="more{" beside" if e.get("medal") else ""}">{more.replace("<div>", "<div>" + org, 1) if e.get("medal") else org + more}</div></details></li>')
 
 
 def entry_list(kind):
@@ -117,8 +125,8 @@ def skills():
 def lists():
     c = activities["community"]
     return {
-        **{f"entries:{k}": entry_list(k) for k in KINDS}, "home-awards": home_awards(), "project-list": project_list(), "jobs": jobs(), "skills": skills(),
-        "name": person["name"], "name-ar": person["name_ar"], "lead": person["lead"], "members": str(c["members"]), "community-note": c["note"], "community-line": c["line"],
+        **{f"entries:{k}": entry_list(k) for k in KINDS}, "home-awards": home_awards(), "medal": HANGING, "project-list": project_list(), "jobs": jobs(), "skills": skills(),
+        "name": person["name"], "email": person["email"], "name-ar": person["name_ar"], "lead": person["lead"], "members": str(c["members"]), "community-note": c["note"], "community-line": c["line"],
     }
 
 
@@ -162,7 +170,7 @@ def build():
 def resume():
     """The same facts as a plain document. A starting point for a designed PDF later."""
     plain = lambda t: html.unescape(re.sub(r"<[^>]+>", "", t))
-    out = [f"# {person['name']}", "", person["summary"], "", f"{person['site']} · {person['github']}", "", "## Projects", ""]
+    out = [f"# {person['name']}", "", person["summary"], "", f"{person['site']} · {person['email']} · {person['github']}", "", "## Projects", ""]
     out += [f"**{p['name']}**, {p['role'].lower()} ({p['when']}). {plain(p['line'])} {plain(' '.join(p['body']))}\n" for p in projects if p.get("resume")]
     for kind, title in (("competition", "Competitions"), ("certificate", "Certificates"), ("program", "Programs"), ("school", "School")):
         out += [f"## {title}", ""] + [f"- **{e['name']}{': ' + e['result'] if 'result' in e else ''}** ({e['when']}). {e['org']}. {plain(e['line'])}" for e in entries if e["kind"] == kind and e.get("resume")] + [""]
