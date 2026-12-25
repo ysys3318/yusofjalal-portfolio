@@ -44,7 +44,7 @@ export const POSES = {
     ledgeSmall: { ry: -0.24 },
     story: { rx: 0.24, ry: 0.42, lid: 1, stand: 0, opens: true },
     storySmall: { ry: 0.3 },
-    side: { rx: 0.2, ry: 0.4, lid: 1, stand: 0, opens: true },
+    desk: { rx: 0.13, ry: 0.34, lid: 1, stand: 1 },
   },
   phone: {
     ledge: { rx: 0.06, ry: -0.2, stand: 1 },

@@ -3,18 +3,19 @@
 
 /* Places are pixels. Words and devices are smooth.
    Each place brings its own page color, so the content looks like the front of the wall you're leaning on. */
-[data-scene=jeddah], [data-next=jeddah] .foot { --art: url(/worlds/jeddah-flat.png); --ledge: url(/worlds/jeddah-ledge.png); --outing: url(/worlds/outing-jeddah.png); --clouds: url(/worlds/clouds-jeddah.png); --focus: 330; --low: 66; --page: #e8f1f2; --ink: #062a3c; --soft: #33596b; --accent: #07607f; --on: #fff; --rule: #a9c4cc; --top: #2f8ed6; color-scheme: light; }
-[data-scene=gardens], [data-next=gardens] .foot { --art: url(/worlds/gardens-flat.png); --ledge: url(/worlds/gardens-ledge.png); --outing: url(/worlds/outing-gardens.png); --clouds: url(/worlds/clouds-gardens.png); --focus: 262; --low: 52; --page: #eef3e6; --ink: #10301f; --soft: #42614c; --accent: #9c2347; --on: #fff; --rule: #bccbab; --top: #5aa6de; color-scheme: light; }
-[data-scene=makkah], [data-next=makkah] .foot { --art: url(/worlds/makkah-flat.png); --ledge: url(/worlds/makkah-ledge.png); --outing: url(/worlds/outing-makkah.png); --clouds: url(/worlds/clouds-makkah.png); --focus: 329; --low: 92; --page: #071b28; --ink: #f7f0e0; --soft: #a8c0c4; --accent: #f0c67c; --on: #13212a; --rule: #24485a; --top: #040a15; color-scheme: dark; }
-[data-scene=harbour], [data-next=harbour] .foot { --art: url(/worlds/harbour-flat.png); --ledge: url(/worlds/harbour-ledge.png); --outing: url(/worlds/outing-harbour.png); --clouds: url(/worlds/clouds-harbour.png); --focus: 400; --low: 40; --page: #080f20; --ink: #eef3ff; --soft: #a7b6d6; --accent: #aecbff; --on: #0a1530; --rule: #26385f; --top: #050b1a; color-scheme: dark; }
+[data-scene=jeddah], [data-next=jeddah] .foot { --art: url(/worlds/jeddah-flat.png); --ledge: url(/worlds/jeddah-ledge.png); --outing: url(/worlds/outing-jeddah.png); --street: url(/worlds/street-jeddah.png); --desk: url(/worlds/desk-jeddah.png); --clouds: url(/worlds/clouds-jeddah.png); --focus: 330; --low: 66; --page: #e8f1f2; --ink: #062a3c; --soft: #33596b; --accent: #07607f; --on: #fff; --rule: #a9c4cc; --top: #2f8ed6; color-scheme: light; }
+[data-scene=gardens], [data-next=gardens] .foot { --art: url(/worlds/gardens-flat.png); --ledge: url(/worlds/gardens-ledge.png); --outing: url(/worlds/outing-gardens.png); --street: url(/worlds/street-gardens.png); --desk: url(/worlds/desk-gardens.png); --clouds: url(/worlds/clouds-gardens.png); --focus: 262; --low: 52; --page: #eef3e6; --ink: #10301f; --soft: #42614c; --accent: #9c2347; --on: #fff; --rule: #bccbab; --top: #5aa6de; color-scheme: light; }
+[data-scene=makkah], [data-next=makkah] .foot { --art: url(/worlds/makkah-flat.png); --ledge: url(/worlds/makkah-ledge.png); --outing: url(/worlds/outing-makkah.png); --street: url(/worlds/street-makkah.png); --desk: url(/worlds/desk-makkah.png); --clouds: url(/worlds/clouds-makkah.png); --focus: 329; --low: 92; --page: #071b28; --ink: #f7f0e0; --soft: #a8c0c4; --accent: #f0c67c; --on: #13212a; --rule: #24485a; --top: #040a15; color-scheme: dark; }
+[data-scene=harbour], [data-next=harbour] .foot { --art: url(/worlds/harbour-flat.png); --ledge: url(/worlds/harbour-ledge.png); --outing: url(/worlds/outing-harbour.png); --street: url(/worlds/street-harbour.png); --desk: url(/worlds/desk-harbour.png); --clouds: url(/worlds/clouds-harbour.png); --focus: 400; --low: 40; --page: #080f20; --ink: #eef3ff; --soft: #a7b6d6; --accent: #aecbff; --on: #0a1530; --rule: #26385f; --top: #050b1a; color-scheme: dark; }
 
 :root {
   --edge: max(clamp(20px, 5.4vw, 88px), (100vw - 1560px) / 2); --view: 100svh; --px: max(100vw / 640, var(--view) / 360); --notch: 4px;
   --pixel: polygon(0 var(--notch), var(--notch) var(--notch), var(--notch) 0, calc(100% - var(--notch)) 0, calc(100% - var(--notch)) var(--notch), 100% var(--notch), 100% calc(100% - var(--notch)), calc(100% - var(--notch)) calc(100% - var(--notch)), calc(100% - var(--notch)) 100%, var(--notch) 100%, var(--notch) calc(100% - var(--notch)), 0 calc(100% - var(--notch)));
   font: 420 clamp(17px, 0.45vw + 12.5px, 20px)/1.55 "Mona Sans", -apple-system, "Segoe UI", sans-serif;
   background: var(--page); color: var(--ink); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;
-  transition: background-color .6s, color .6s;
 }
+/* Colors fade when you change homes, never while the page is first appearing. */
+.painted { transition: background-color .6s, color .6s; }
 /* Art pixels come in even sizes: whole or alternating screen pixels, never a mix that makes dithering shimmer.
    Width is always covered. If the height falls a little short, the sky's own top color carries on above it. */
 @supports (width: round(up, 1px, 1px)) {
@@ -36,11 +37,15 @@ html:not(.js) :is(.needs-js, .slot[data-object=mac]) { display: none; }
 html:not(.js) .slot { pointer-events: none; }
 html:not(.js) .bar { position: absolute; }
 
-h1, h2, h3 { font-weight: 720; font-stretch: 108%; line-height: 1; letter-spacing: -.032em; text-wrap: balance; }
-h1 { font-size: clamp(52px, 7vw, 120px); line-height: .94; font-weight: 780; letter-spacing: -.042em; }
-h2 { font-size: clamp(36px, 4.3vw, 68px); }
+/* Headings run as wide as Mona Sans goes, so they hold their own next to the paintings. */
+h1, h2, h3 { font-weight: 800; font-stretch: 125%; line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
+h1 { font-size: clamp(48px, 6.7vw, 116px); line-height: .94; font-weight: 860; letter-spacing: -.055em; }
+h2 { font-size: clamp(33px, 4.1vw, 66px); }
 h3 { font-size: clamp(34px, 4vw, 64px); line-height: 1.02; }
 :lang(ar) { font-family: "SF Arabic", "Geeza Pro", "Segoe UI", sans-serif; font-weight: 600; letter-spacing: 0; opacity: .72; margin-inline-start: .18em; white-space: nowrap; }
+h1 :lang(ar) { display: block; width: fit-content; margin: .34em 0 0; font-size: .46em; line-height: 1.1; opacity: 1; }
+/* Handjet, the pixel face, is for places, clocks and dates. */
+.when { font: 560 clamp(24px, 1.9vw, 32px)/1 "Handjet", ui-monospace, monospace; letter-spacing: 0; white-space: nowrap; }
 .lead { font-size: clamp(20px, 1.6vw, 27px); line-height: 1.36; letter-spacing: -.014em; font-weight: 480; text-wrap: pretty; }
 .fine, .words .fine { font-size: .86em; color: var(--soft); }
 .go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
@@ -67,7 +72,6 @@ h3 { font-size: clamp(34px, 4vw, 64px); line-height: 1.02; }
 /* ---------- The view: a painting, a ledge, and what's standing on it ---------- */
 .view { position: relative; height: var(--view); min-height: 520px; --lift: 0; }
 .view.low { --view: 66svh; --lift: var(--low); min-height: 440px; }
-[data-page=talatna][data-scene=makkah] .view.low { --focus: 286; }
 @media (min-width: 761px) { [data-scene=jeddah] .view.low { --lift: 74; } }
 .art { position: absolute; inset: 0; overflow: clip; background: var(--top); }
 .art canvas { position: absolute; left: clamp(100vw - 640 * var(--px), 50vw - var(--focus) * var(--px), 0px); bottom: calc(var(--lift) * -1 * var(--px)); width: calc(640 * var(--px)); height: calc(360 * var(--px)); image-rendering: pixelated; background: var(--art) 0 0 / 100% 100%; }
@@ -78,10 +82,11 @@ h3 { font-size: clamp(34px, 4vw, 64px); line-height: 1.02; }
 .view .wrap { position: relative; height: 100%; }
 .wrap { padding-inline: var(--edge); }
 .intro { position: absolute; z-index: 2; left: var(--edge); top: clamp(104px, 15.5%, 170px); max-width: 46%; }
-.intro .lead { margin-top: .7em; max-width: 14em; font-weight: 560; text-wrap: balance; }
+.intro .lead { margin-top: .7em; max-width: 19em; font-weight: 560; text-wrap: balance; }
 .intro .go { margin-top: 1.5em; }
 .low .intro { max-width: 70%; top: clamp(92px, 19%, 150px); }
-.low h1 { font-size: clamp(46px, 6.2vw, 100px); }
+/* Short enough to stop before Makkah's clock tower. */
+.low h1 { font-size: clamp(42px, 5.25vw, 92px); }
 
 /* Slots: empty boxes that tell the 3D where to be. Real buttons, so keyboards and screen readers reach them. */
 .slot { position: relative; z-index: 2; display: block; font-size: 0; color: transparent; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
@@ -115,19 +120,85 @@ main > .wrap, main > .band { position: relative; }
 .rows b, .project h2 a { width: fit-content; background: linear-gradient(currentColor, currentColor) 0 100% / 0 3px no-repeat; transition: background-size .3s steps(8); }
 .rows a:is(:hover, :focus-visible) b, .project h2 a:hover { background-size: 100% 3px; }
 .rows span { color: var(--soft); max-width: 34em; text-wrap: pretty; }
-.rows.big b { font-size: clamp(30px, 3.3vw, 52px); font-weight: 700; }
+.rows.big b { font-size: clamp(30px, 3.3vw, 52px); font-weight: 760; font-stretch: 118%; }
 
-/* Two lists side by side, once there's room for both. */
-.pair { padding-block: clamp(64px, 8vw, 130px) clamp(30px, 4vw, 70px); }
-.pair .block { padding-block: 0; }
-.pair .rows > li, .pair .rows > li > a { grid-template-columns: minmax(0, 1fr); }
-.pair .rows b { font-size: clamp(27px, 2.7vw, 44px); font-weight: 700; }
-.pair .rows > li { padding-block: clamp(20px, 2vw, 32px); }
-@media (min-width: 900px) {
-  .pair { display: grid; grid-template-columns: 7fr 5fr; gap: clamp(48px, 8vw, 150px); }
-  .pair .block + .block { margin-top: clamp(80px, 13vw, 220px); }
-}
-@media (max-width: 899px) { .pair .block + .block { margin-top: 72px; } }
+/* ---------- What happened, in one paragraph ---------- */
+.summary { padding-top: clamp(96px, 9vw, 150px); }
+.summary p { max-width: 25em; font-size: clamp(23px, 2.35vw, 38px); line-height: 1.34; letter-spacing: -.022em; font-weight: 520; text-wrap: pretty; }
+.summary a { font-weight: 700; text-decoration-thickness: 2px; }
+.summary a:hover { color: var(--accent); }
+
+/* ---------- Achievements ---------- */
+.entries > li, .years > li { position: relative; scroll-margin-top: 90px; }
+.entries > li::before, .years > li::before, .things > li::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--rule) 0 4px, transparent 4px 8px); }
+.entry { --when: max(9.6rem, 17%); --gap: clamp(20px, 2.6vw, 46px); }
+.entry .head { display: grid; grid-template-columns: var(--when) minmax(0, 4fr) minmax(0, 5fr) 26px; gap: 6px var(--gap); align-items: baseline; padding-block: clamp(22px, 2vw, 32px); }
+.entry h3, .years b { font-size: clamp(25px, 2.15vw, 35px); font-weight: 760; font-stretch: 116%; line-height: 1.08; letter-spacing: -.035em; }
+.entry small, .years small { display: block; margin-top: .42em; font-size: 17px; font-size: max(16px, .54em); font-weight: 600; font-stretch: 100%; letter-spacing: -.01em; line-height: 1.3; color: var(--accent); }
+.entry .line { max-width: 34em; text-wrap: pretty; }
+.when { color: var(--soft); }
+summary { cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+.entry summary::after { content: ""; align-self: center; width: 18px; height: 18px; background: linear-gradient(currentColor, currentColor) 50% / 100% 4px no-repeat, linear-gradient(currentColor, currentColor) 50% / 4px 100% no-repeat; transition: rotate .2s steps(4); }
+.entry details[open] summary::after { background-size: 100% 4px, 4px 0; }
+.entry summary:hover h3 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .16em; }
+.entry .more { margin-left: calc(var(--when) + var(--gap)); padding-bottom: clamp(30px, 3.4vw, 54px); max-width: 44rem; }
+.entry .more p + p { margin-top: .9em; }
+.entry .org { color: var(--soft); }
+.entry:has(.org) .more { padding-top: 0; }
+.proof { margin-top: 1.6em; }
+.proof a { position: relative; display: block; width: min(100%, 460px); background: #fff; }
+.proof img { width: 100%; height: auto; }
+.proof span { position: absolute; left: 0; bottom: 0; padding: .5em .9em; background: var(--ink); color: var(--page); font-weight: 640; }
+.proof a:hover span { background: var(--accent); color: var(--on); }
+.proof figcaption { margin-top: .7em; font-size: .86em; color: var(--soft); }
+.viewer { margin: auto; padding: 0; border: 0; width: min(94vw, 1100px, calc(88svh * var(--ratio, 1.4))); max-width: none; max-height: none; background: #fff; overflow: visible; }
+.viewer::backdrop { background: #04101ae0; }
+.viewer img { width: 100%; height: auto; }
+.viewer button { position: absolute; right: 0; bottom: 100%; padding: .55em 1.1em; background: #fff; color: #062a3c; font-weight: 700; }
+.viewer button:focus-visible { outline-color: #062a3c; outline-offset: -6px; }
+
+/* The short list on Home. Dates big enough to read as a path back. */
+.years > li > a { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr); gap: 8px clamp(24px, 4vw, 72px); align-items: baseline; padding-block: clamp(20px, 1.9vw, 30px); text-decoration: none; }
+.years .when { font-size: clamp(34px, 4.6vw, 74px); line-height: .86; color: var(--accent); }
+.years span:last-child { color: var(--soft); text-wrap: pretty; }
+.years a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .16em; }
+
+/* ---------- The street: one lit window for each member of the study community ---------- */
+.community, .desk { position: relative; z-index: 0; }
+.community { --spx: calc(100vw / 640); padding-top: clamp(70px, 8vw, 130px); }
+@supports (width: round(up, 1px, 1px)) { .community, .desk { --spx: round(up, 100vw / 640, var(--dot)); } }
+.community > .wrap { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 24px clamp(24px, 4vw, 72px); }
+.community .words { max-width: 36rem; }
+.community .words p:first-child { margin-top: 0; }
+.community .rows { grid-column: 1 / -1; margin-top: clamp(24px, 3vw, 48px); }
+.community .rows > li { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
+.block > .lead + .entries { margin-top: 2em; }
+.street { overflow-x: clip; }
+.swipe { display: none; }
+.street i { display: block; margin-inline: calc(50vw - 320 * var(--spx)); width: calc(640 * var(--spx)); height: calc(250 * var(--spx)); background: var(--street) 0 0 / 100% 100%; image-rendering: pixelated; }
+[data-page=home] .street { margin-top: calc(-6 * var(--spx)); }
+
+/* ---------- The desk ---------- */
+.desk { padding-top: clamp(70px, 8vw, 130px); }
+.desk > .wrap { position: relative; z-index: 2; }
+.things { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 72px); margin-top: clamp(28px, 3vw, 48px); }
+.things > li { position: relative; }
+.things a { display: block; padding-block: 18px 24px; text-decoration: none; }
+.things b { display: block; font-size: clamp(25px, 2.15vw, 35px); font-weight: 760; font-stretch: 116%; line-height: 1.1; letter-spacing: -.035em; }
+.things span { display: block; margin-top: .45em; max-width: 25em; color: var(--soft); text-wrap: pretty; }
+.things a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .16em; }
+.bench { position: relative; z-index: 0; height: calc(300 * var(--spx)); background: var(--desk) 50% 0 / calc(640 * var(--spx)) 100% no-repeat; image-rendering: pixelated; }
+.mac-on-desk { position: absolute; left: calc(50% - 278 * var(--spx)); bottom: calc(41 * var(--spx)); width: calc(158 * var(--spx)); height: calc(107 * var(--spx)); }
+@media (min-width: 900px) { .desk .bench { margin-top: calc(-46 * var(--spx)); } .desk .things li:nth-child(4) { grid-column: 1; } }
+
+.columns { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 20px clamp(24px, 4vw, 72px); }
+.columns p:not(.lead) { color: var(--soft); text-wrap: pretty; }
+.skills > div { position: relative; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 4px clamp(24px, 4vw, 72px); padding-block: clamp(16px, 1.5vw, 24px); align-items: baseline; }
+.skills > div::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--rule) 0 4px, transparent 4px 8px); }
+.skills dt { font-size: clamp(21px, 1.7vw, 28px); font-weight: 720; font-stretch: 112%; letter-spacing: -.025em; }
+.skills dd { margin: 0; color: var(--soft); max-width: 40em; }
+
 
 /* ---------- Talatna ---------- */
 .talatna { position: relative; padding-top: clamp(120px, 13vw, 200px); }
@@ -138,13 +209,14 @@ main > .wrap, main > .band { position: relative; }
 @keyframes burn { to { background-position-x: 120%; } }
 [data-light=day] .fire { display: none; }
 .prose + .talatna { padding-top: clamp(20px, 3vw, 50px); }
-.open { max-width: 46rem; }
-.open img { width: 76px; height: 76px; border-radius: 17px; margin-bottom: 26px; }
-.open .lead { margin-top: .8em; max-width: 24em; }
+.talatna.one { padding-top: clamp(40px, 6vw, 100px); }
+.talatna .icon { width: 76px; height: 76px; border-radius: 17px; margin-bottom: 24px; }
+.talatna.one .words .lead { max-width: 21em; }
+.talatna.one .words { max-width: 31rem; }
 .step { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: clamp(28px, 6vw, 110px); min-height: min(88svh, 820px); }
 .step .phone { justify-self: center; height: min(70svh, 640px); width: min(34svh, 312px); }
 .step.flip .words { order: 2; }
-.step.camp { align-items: start; min-height: max(100svh, 176 * var(--px) + 400px); padding-block: clamp(30px, 6svh, 90px) calc(52 * var(--px)); }
+.step.camp { align-items: start; min-height: max(100svh, 176 * var(--px) + 540px); padding-block: clamp(30px, 6svh, 90px) calc(52 * var(--px)); }
 .step.camp .phone { align-self: end; justify-self: center; height: min(66svh, 600px); width: min(32svh, 292px); }
 .step h3 { font-size: clamp(38px, 4.8vw, 80px); }
 .words { max-width: 33rem; }
@@ -171,10 +243,18 @@ main > .wrap, main > .band { position: relative; }
 
 .project { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(24px, 4vw, 72px); padding-block: clamp(34px, 4.4vw, 68px); position: relative; scroll-margin-top: 40px; }
 .project + .project::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--rule) 0 4px, transparent 4px 8px); }
-.project img { grid-column: 1; width: 76px; height: 76px; border-radius: 17px; margin-bottom: 22px; }
-.project h2 { grid-column: 1; }
+.project header { grid-column: 1; }
+.project img { width: 76px; height: 76px; border-radius: 17px; margin-bottom: 22px; }
+.project .role { margin-top: .8em; color: var(--soft); }
+.project .role .when { display: block; margin-bottom: .2em; color: var(--accent); }
+.extra { margin-top: 1.3em; }
+.extra summary { width: fit-content; padding: .3em 0; font-weight: 660; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .22em; }
+.extra summary::before { content: "+"; display: inline-block; width: 1.1em; font-weight: 800; }
+.extra[open] summary::before { content: "–"; }
+.extra summary:hover { text-decoration-thickness: 3px; }
+.extra div { padding-top: .8em; }
 .project h2 a { text-decoration: none; }
-.project > div { grid-column: 2; grid-row: 1 / span 2; max-width: 35em; }
+.project > div { grid-column: 2; max-width: 35em; }
 .project p + p { margin-top: 1em; }
 .project p:not(.lead, .go) { color: var(--soft); }
 .project .go { margin-top: 1.5em; }
@@ -232,6 +312,8 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
 
 /* ---------- Smaller screens ---------- */
+/* Between a tablet and a laptop, the tower stands in the gap between the title and the menu. */
+@media (min-width: 761px) and (max-width: 1180px) { .bar, .bar ul { gap: 18px; } .low h1 { font-size: 4.7vw; } [data-scene=makkah] .view.low { --focus: 342; } }
 @media (max-aspect-ratio: 1/1) {
   /* Words get open sky, with a smaller painting below them. */
   :root { --px: max(100vw / 640, 60svh / 360); }
@@ -249,20 +331,42 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
   .bar nav { order: 3; width: 100%; }
   .bar ul { justify-content: space-between; gap: 10px; font-size: 16px; }
   .bar nav a { padding: 6px 0 9px; background-position: 0 calc(100% - 4px); }
-  h1 { font-size: clamp(46px, 14.6vw, 92px); }
-  .low h1 { font-size: clamp(42px, 12.4vw, 80px); }
-  .intro, .low .intro { max-width: none; right: var(--edge); top: 122px; }
+  h1 { font-size: clamp(42px, 12.9vw, 84px); }
+  .low h1 { font-size: clamp(36px, 10.9vw, 72px); }
+  .intro, .low .intro { max-width: none; right: var(--edge); top: 112px; }
+  h1 :lang(ar) { margin-top: .2em; font-size: .44em; }
+  .intro .lead { margin-top: .5em; }
+  .intro .go { margin-top: 1em; }
+  /* The tower's spire stays clear of the buttons. */
+  [data-scene=makkah] .view:not(.low) .art canvas { bottom: calc(-22 * var(--px)); }
   .view { --mac: min(72vw, 40svh); }
   .view.low { --view: 58svh; --mac: min(56vw, 32svh); }
-  /* The clock tower goes under the title and left of the device. The moon goes between the logo and the button. */
+  /* The clock tower goes under the title and left of the device. */
   [data-scene=makkah] .view.low { --lift: 138; --focus: 400; }
-  [data-scene=harbour] .view.low { --lift: 24; }
+  /* The moon stays out from behind the menu. */
+  [data-scene=harbour] .view.low { --lift: 24; --focus: 236; }
   .mac-on-ledge { right: auto; left: calc(var(--edge) + 2vw); }
   .phone-on-ledge { right: calc(var(--edge) - 2px); }
   .low .mac-on-ledge { left: auto; right: calc(var(--edge) + 8px); }
   .low .phone-on-ledge { right: calc(var(--edge) + 24px); height: 25svh; width: 13svh; bottom: calc(40 * var(--px)); }
-  .rows > li, .rows > li > a, .project, .story { grid-template-columns: minmax(0, 1fr); }
-  .project > div { grid-column: 1; grid-row: auto; margin-top: 16px; }
+  .rows > li, .community .rows > li, .rows > li > a, .project, .story, .years > li > a, .columns, .skills > div, .community > .wrap { grid-template-columns: minmax(0, 1fr); }
+  .entry .head { grid-template-columns: minmax(0, 1fr) 26px; }
+  .entry .head > * { grid-column: 1; }
+  .entry summary::after { grid-column: 2; grid-row: 1 / span 3; align-self: start; margin-top: 4px; }
+  .entry .more { margin-left: 0; }
+  .years .when { font-size: 34px; }
+  .things { grid-template-columns: minmax(0, 1fr); }
+  .things li:nth-child(4) { order: 1; } .things li:nth-child(2), .things li:nth-child(3) { order: 2; }
+  /* On a phone the street is longer than the screen. Swipe along it. */
+  .community, .desk { --spx: 1.5px; }
+  .street { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  .street::-webkit-scrollbar { display: none; }
+  .swipe { display: inline; }
+  .street i { margin-inline: 0; }
+  /* The Mac is a little further down already, so the desk shows the bench and the printer. */
+  .bench { background-position: 78% 0; }
+  .mac-on-desk { display: none; }
+  .project > div { grid-column: 1; margin-top: 16px; }
   .step { grid-template-columns: minmax(0, 1fr); gap: 34px; min-height: 0; padding-block: 44px; }
   .step.flip .words { order: 0; }
   .step .phone, .step.camp .phone { height: min(58svh, 500px); width: min(28svh, 244px); }
@@ -270,6 +374,13 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
   .step h3 { font-size: clamp(38px, 10.6vw, 62px); }
   .story .mac { width: 80%; }
   .foot { height: calc(98svh + 76 * var(--px)); }
+}
+/* Small phones: one name, shorter lines, and nothing written over the clock tower. */
+@media (max-width: 350px), (max-height: 620px) and (max-aspect-ratio: 1/1) {
+  .view:not(.low) .intro { top: 94px; }
+  .view:not(.low) h1 :lang(ar) { display: none; }
+  .view:not(.low) .intro .lead { max-width: none; font-size: 16.5px; }
+  .view:not(.low) .intro .go { margin-top: .5em; }
 }
 @media (max-width: 350px) {
   .bar ul { font-size: 14.5px; gap: 6px; }

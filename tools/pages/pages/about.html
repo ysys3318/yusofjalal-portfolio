@@ -11,29 +11,48 @@ description: From Minecraft mods on my mom’s MacBook Air to an app on the App 
 </section>
 
 <section class="wrap prose">
-  <p class="lead">I grew up in Halifax. Around third grade we moved to Saudi Arabia, and doing school in Arabic was hard at first.</p>
+  <p class="lead">I was born and raised in Halifax, Nova Scotia. Around grade 3 we moved to Saudi Arabia, where I had to learn a new school, a new culture and how to study in Arabic.</p>
 </section>
 
 <section class="wrap story">
   <button class="slot mac" type="button" data-object="mac" data-pose="story" data-act="swap">Go to <span data-name="other">Halifax</span></button>
   <div class="words">
     <h2>My mom’s Mac</h2>
-    <p>I installed Minecraft mods on her MacBook Air and got curious about how the rest of it worked. That led to mazes and games in Scratch.</p>
-    <p>In fifth grade I found a Python course and stayed up late with it. After that came C++ for competitions, and Swift for my first app.</p>
+    <p>It started with her MacBook Air. I was digging through its files, trying to install Minecraft mods, and wanted to know how the rest of it worked.</p>
+    <p>Scratch came first, around grade 3: quizzes, mazes, ping pong and fruit-catching games. Around grade 5 I taught myself Python with a long online course. C++ followed for competitions, then Swift for my first app.</p>
   </div>
 </section>
 
-<section class="wrap block" id="experience">
-  <h2>At school</h2>
-  <ul class="rows">
-    <li><b>Study group</b><span>I started one for my class in 2023 and it grew to both classes, 47 people. I write summaries, merge worksheets and turn practice questions into quizzes you can do on a phone.</span></li>
-    <li><b>Helping out</b><span>I help classmates with programming and robotics.</span></li>
-    <li><b>Morning broadcast</b><span>I take part in the school’s morning program.</span></li>
-  </ul>
+<section class="community" id="community">
+  <div class="wrap">
+    <h2>A study community of {{members}}</h2>
+    <div class="words">
+      <p class="lead">{{community-line}}</p>
+      <p>{{community-note}}</p>
+    </div>
+    {{jobs}}
+  </div>
+  <div class="street" role="img" aria-label="A pixel-art street with {{members}} lit windows, one for each member."><i></i></div>
 </section>
 
-<section class="wrap block">
-  <h2>Off the clock</h2>
-  <p class="lead">I swim, study Japanese, play games and watch anime.</p>
+<section class="wrap block" id="ai">
+  <h2>Building with AI</h2>
+  <div class="columns">
+    <p class="lead">I build with coding agents such as Claude Code and Codex.</p>
+    <p>I plan the features, write the prompts, split work between agents, read what comes back, run the tests and decide what changes. I’ve also explored how the tools work: local models, MCP servers, subagents and generative media.</p>
+  </div>
+</section>
+
+<section class="wrap block" id="skills">
+  <h2>What I work with</h2>
+  {{skills}}
+</section>
+
+<section class="wrap block" id="interests">
+  <h2>Away from the desk</h2>
+  <div class="columns">
+    <p class="lead">I swim, play games, watch anime, and enjoy learning about other countries, cultures and languages.</p>
+    <p>At school I regularly take part in the morning broadcast. I also help my siblings and classmates make sense of programming.</p>
+  </div>
   <p class="go"><a class="solid" href="/projects/">See my projects</a> <a class="plain" href="/contact/">Contact</a></p>
 </section>

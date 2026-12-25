@@ -1,0 +1,27 @@
+name = "Yusof Jalal"
+name_ar = "يوسف جلال"
+site = "https://yusofjalal.com"
+github = "https://github.com/ysys3318"
+lead = "I build apps, compete in C++ and run a study community of 47."
+summary = "Student developer in Saudi Arabia, raised in Halifax, Canada. Released Talatna, an iOS app for splitting group expenses, in July 2026. National informatics olympiad finalist and ATHKA 2024 bronze medalist."
+
+# Shown on About, in this order.
+[[skill]]
+name = "Code"
+text = "Python, C++ and Swift. Scratch came first."
+
+[[skill]]
+name = "AI tools"
+text = "Claude Code, Codex, agents and subagents, MCP servers, local models."
+
+[[skill]]
+name = "Hardware"
+text = "Soldering, screen and joystick replacement, Arduino Uno, micro:bit."
+
+[[skill]]
+name = "Making"
+text = "Tinkercad, slicing and 3D printing, printer repair."
+
+[[skill]]
+name = "Languages"
+text = "English and Arabic. About two years of Japanese, and French at school."

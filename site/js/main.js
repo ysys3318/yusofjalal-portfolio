@@ -112,6 +112,23 @@ document.addEventListener('click', e => {
   }
 });
 
+/* ---------- A closer look at a certificate ---------- */
+const viewer = Object.assign(document.createElement('dialog'), { className: 'viewer' });
+viewer.innerHTML = '<button type="button">Close</button><img>';
+viewer.addEventListener('click', e => { if (e.target !== $('img', viewer)) viewer.close(); });
+viewer.addEventListener('close', () => { $('img', viewer).removeAttribute('src'); });
+document.body.append(viewer);
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('[data-proof]');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  e.preventDefault();
+  const { w, h } = a.dataset, img = $('img', viewer), alt = $('img', a).alt;
+  Object.assign(img, { width: w, height: h, alt, src: a.href });
+  viewer.style.setProperty('--ratio', w / h);
+  viewer.setAttribute('aria-label', 'Certificate');
+  viewer.showModal();
+});
+
 /* ---------- The bar steps aside while you read ---------- */
 let lastY = 0;
 addEventListener('scroll', () => {
@@ -124,8 +141,10 @@ addEventListener('scroll', () => {
 history.scrollRestoration = 'manual';
 const keep = () => history.replaceState({ y: scrollY }, '');
 let visit = 0, shown = location.pathname;
+/** The part of the page a link points at. If it's folded, it opens. */
+const target = hash => { const t = hash ? document.getElementById(decodeURIComponent(hash.slice(1))) : null, d = t?.querySelector(':scope > details'); if (d) d.open = true; return t; };
 const jump = (hash, y = 0) => {
-  const t = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+  const t = target(hash);
   if (t) t.scrollIntoView({ behavior: 'instant' }); else scrollTo({ top: y, behavior: 'instant' });
 };
 const open = async (url, { y = 0, push = true } = {}) => {
@@ -156,6 +175,7 @@ document.addEventListener('click', e => {
   const a = e.target.closest?.('a[href]');
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.origin !== location.origin || /\.\w+$/.test(a.pathname)) return;
   if (a.pathname === location.pathname) {
+    target(a.hash);
     if (!a.hash) { e.preventDefault(); scrollTo({ top: 0, behavior: calm.matches ? 'instant' : 'smooth' }); }
     return;
   }

@@ -1,0 +1,60 @@
+# The order here is the order on the page.
+[[project]]
+id = "talatna"
+name = "Talatna"
+when = "2026"
+role = "Sole developer"
+icon = "/talatna/icon.webp"
+href = "/projects/talatna/"
+line = "An iOS app that works out who owes whom after an outing. It’s my first release."
+body = ["I planned the features, built it with AI coding agents, tested it with about ten people and released it on the App Store in July 2026, in English and Arabic."]
+links = [["How I made it", "/projects/talatna/"], ["App Store", "https://apps.apple.com/sa/app/id6788519612"]]
+source = "Published portfolio record."
+resume = true
+
+[[project]]
+id = "mizan"
+name = "Mizan"
+when = "November 2026"
+role = "Contributor, team of four"
+line = "Is the trend real? Mizan tests changes in NASA climate records before calling them trends."
+body = ["Our team’s entry for the NASA Space Apps Challenge 2026. The idea and the first version came from our team leader. I joined in to investigate issues, test changes and improve the documentation, working with AI coding agents."]
+links = [["Open the app", "https://mizan-trends.streamlit.app"], ["Code on GitHub", "https://github.com/Kuriyeatsuchi/Mizan"]]
+more_title = "What I worked on"
+more = [
+  "A straight line through noisy data is easy to misread. Mizan checks whether a change could be random, whether it’s really one sudden jump, and whether it survives different start and end years. Then it says Robust, Inconclusive or Abrupt shift, and why.",
+  "My largest commit added a check for 2001, when NASA’s sunlight record switched to a different source, moved the test for sudden jumps ahead of the noise test, and added 12 automated tests. I also documented the data sources and updated the team’s slides.",
+  "Across 15 areas of Saudi Arabia, an ordinary trend line called 319 of 525 results significant. Mizan agreed with 207.",
+]
+source = "Published portfolio record."
+resume = true
+
+[[project]]
+id = "jarvis"
+name = "JARVIS"
+when = "In development"
+role = "Personal project"
+line = "A personal AI assistant that brings together voice, intelligent agents and computer interaction."
+body = ["It grew out of my interest in intelligent assistants and science fiction. It’s an ongoing project and isn’t released."]
+source = "Published portfolio record."
+resume = true
+
+[[project]]
+id = "prints"
+name = "3D printing"
+when = "Since grade 9"
+role = "Design, printing and orders"
+line = "I design custom pieces and print them to order, including for returning customers."
+body = ["Names and decorations, keychains, magnets, brooches and pieces with NFC tags inside. I model them in Tinkercad and print on an AnkerMake M5C that I bought in grade 9 with a cash award from Mawhiba. I look after the printer myself, repairs included."]
+source = "Published portfolio record."
+resume = true
+
+[[project]]
+id = "repairs"
+name = "Repairs and electronics"
+when = "Ongoing"
+role = "Hobby"
+line = "Taking devices apart, and getting them working again."
+body = ["I’ve replaced iPad screens and soldered Hall effect joysticks into PS5 controllers, a type of sensor that doesn’t wear down the way the originals do. I’ve also built small circuits with an Arduino Uno and a micro:bit, using LEDs and buzzers."]
+source = "Published portfolio record."
+resume = false
