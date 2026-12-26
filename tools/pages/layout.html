@@ -19,6 +19,7 @@
 <script src="/js/where.js"></script>
 <link rel="stylesheet" href="/css/site.css">
 <script type="module" src="/js/main.js"></script>
+<script type="module" src="/js/sound.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -32,6 +33,13 @@
   </nav>
   <button class="sky needs-js" type="button" data-act="sky" aria-label="Switch to night"><svg width="22" height="22" viewBox="0 0 11 11" aria-hidden="true"><path class="sun" d="M5 0h1v2H5zM5 9h1v2H5zM0 5h2v1H0zM9 5h2v1H9zM1 1h1v1H1zM2 2h1v1H2zM9 1h1v1H9zM8 2h1v1H8zM1 9h1v1H1zM2 8h1v1H2zM9 9h1v1H9zM8 8h1v1H8zM4 3h3v1h1v3H7v1H4V7H3V4h1z"/><path class="moon" d="M4 0h3v1H6v1H5v3h1v1h1v1h3V6h1v2h-1v1H9v1H8v1H4v-1H2V9H1V7H0V4h1V2h1V1h2z"/></svg></button>
 </header>
+<button type="button" class="sound" aria-label="Sound" aria-pressed="false" hidden>
+  <svg width="24" height="22" viewBox="0 0 12 11" aria-hidden="true">
+    <path d="M0 4h2V3h1V2h1V1h1v9H4V9H3V8H2V7H0z"/>
+    <path class="off" d="M7 3h1v1H7zm4 0h1v1h-1zM8 4h1v1H8zm2 0h1v1h-1zM9 5h1v1H9zM8 6h1v1H8zm2 0h1v1h-1zM7 7h1v1H7zm4 0h1v1h-1z"/>
+    <path class="on" d="M7 3h1v1H7zm1 1h1v3H8zM7 7h1v1H7zm2-6h1v1H9zm1 1h1v1h-1zm1 1h1v5h-1zm-1 5h1v1h-1zM9 9h1v1H9z"/>
+  </svg>
+</button>
 <main id="main">
 {{main}}
 </main>

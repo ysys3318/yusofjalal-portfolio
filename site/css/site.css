@@ -92,6 +92,13 @@ h1 :lang(ar) { display: block; width: fit-content; margin: -.02em 0 0; font-size
 .bar nav a:focus-visible { outline-color: var(--ink); outline-offset: -5px; }
 .bar nav a[aria-current]:focus-visible { outline-color: var(--on); }
 .sky { width: 44px; height: 44px; margin-right: -9px; display: grid; place-items: center; }
+/* A sibling of the sliding bar so mute remains one tap away as you read. */
+.bar:has(+ .sound:not([hidden])) .sky { flex: 0 0 44px; margin-right: 35px; }
+.sound:not([hidden]) { display: grid; place-items: center; position: fixed; z-index: 6; right: calc(var(--edge) - 9px); top: calc(3px + .775rem); width: 44px; height: 44px; transition: translate .3s; }
+.sound svg { fill: currentColor; shape-rendering: crispEdges; }
+.sound[aria-pressed=false] .on, .sound[aria-pressed=true] .off { display: none; }
+:is(.reading, .ending) .bar:not(:has(:focus-visible)) + .sound:not(:focus-visible)[aria-pressed=false] { translate: 0 -160%; }
+:is(.reading, .ending) .sound::before { content: ""; position: absolute; inset: 4px; background: var(--page); clip-path: var(--pixel); z-index: -1; }
 .sky svg { width: 22px; height: 22px; fill: currentColor; shape-rendering: crispEdges; }
 [data-light=day] .sun, [data-light=night] .moon { display: none; }
 .past .bar { background: var(--page); }
@@ -530,7 +537,8 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
 @media (min-aspect-ratio: 2/1) and (min-height: 521px) { [data-place=makkah] .view.low { --lift: 142; } }
 /* Between a tablet and a laptop, the tower stands in the gap between the title and the menu. */
 @media (min-width: 761px) and (max-width: 1400px) { .bar nav li:first-child { display: none; } }
-@media (min-width: 761px) and (max-width: 1180px) { .bar { gap: 8px; } .bar nav a { padding: 10px 12px; font-size: 16px; } .spot-on { font-size: 21px; padding: 0 4px; } .low h1 { font-size: 6vw; } [data-place=makkah] .view.low { --focus: 342; } }
+@media (min-width: 761px) and (max-width: 1180px) { .bar { gap: 8px; } .sound:not([hidden]) { top: 14px; } .bar nav a { padding: 10px 12px; font-size: 16px; } .spot-on { font-size: 21px; padding: 0 4px; } .low h1 { font-size: 6vw; } [data-place=makkah] .view.low { --focus: 342; } }
+@media (min-width: 761px) and (max-width: 830px) { .bar:has(+ .sound:not([hidden])) nav a { padding-inline: 7px; } }
 @media (min-width: 761px) and (max-width: 900px) { .spot-on time { display: none; } }
 /* Even when it's open, the atlas doesn't reach the clock tower. On phones there's no room beside it, so that painting steps out for a moment. */
 @media (min-width: 761px) { [data-place=makkah] .atlas { width: min(478px, 50vw - var(--edge) - 36 * var(--px)); } }
@@ -555,6 +563,8 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
   .bar ul { font-size: clamp(12.8px, 3.85vw, 15.5px); }
   .bar nav a { padding: 8px clamp(2px, 1vw, 8px) 9px; text-align: center; }
   .spot-on { font-size: 23px; }
+  .sound:not([hidden]) { top: 6px; }
+  .bar:has(+ .sound:not([hidden])) .spot-on { padding-inline: 0; gap: 6px; margin-left: 0; }
   .atlas { inset: 100px var(--edge) auto; width: auto; max-height: calc(100dvh - 116px); padding: 18px; }
   .atlas ul { gap: 9px; }
   .lab .also { grid-template-columns: minmax(0, 1fr); }
@@ -639,6 +649,9 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
   .foot .place { font-size: 30px; }
 }
 /* A long place name and the time would push the sky button onto a line of its own, and the menu over the title. */
+@media (min-width: 390px) and (max-width: 411px) {
+  .bar:has(+ .sound:not([hidden])) .spot-on { font-size: 21px; }
+}
 @media (max-width: 389px) { .spot-on time { display: none; } }
 /* Narrow phones keep both buttons on one line. */
 @media (max-width: 380px) {
@@ -681,6 +694,7 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
 }
 @media (max-height: 520px) and (min-width: 761px) {
   .bar { padding-block: 4px; }
+  .sound:not([hidden]) { top: 4px; }
   .view, .view.low { --view: 100svh; min-height: 0; }
   .intro, .low .intro { top: 62px; }
   h1 { font-size: 64px; }

@@ -16,7 +16,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const linear = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const ease = t => 1 - (1 - t) ** 3;
 
-export async function createStage({ canvas, clip, screens, macPicture, onlabel }) {
+export async function createStage({ canvas, clip, screens, macPicture, onlabel, cue }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
@@ -392,6 +392,7 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel }
     if (!drag || e.pointerId !== drag.id) return;
     if (drag.far > 6) { drag.slot.dataset.dragged = '1'; const s = drag.slot; setTimeout(() => delete s.dataset.dragged, 0); }
     if (e.timeStamp - drag.at > 90) drag.t.turnV = 0;
+    if (drag.t === medal && drag.far > 6 && e.type === 'pointerup') cue('medal');
     release(drag.t); drag = null; wake();
   };
   document.addEventListener('pointerup', drop); document.addEventListener('pointercancel', drop);

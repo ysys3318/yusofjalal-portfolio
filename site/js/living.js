@@ -16,7 +16,7 @@ const whileSeen = (box, frame, { calm, near }) => {
 };
 
 /* ---------- The street ---------- */
-export const createStreet = (box, { calm, tell }) => {
+export const createStreet = (box, { calm, tell, cue }) => {
   const H = 250, place = box.querySelector('i'), canvas = document.createElement('canvas'), g = canvas.getContext('2d'), button = document.querySelector('[data-lights]'), count = document.querySelector('[data-awake]');
   canvas.width = W; canvas.height = H; canvas.setAttribute('aria-hidden', 'true');
   let art = null, lit = [], due = [], begun = false, dirty = true, showing = '', all = 47;
@@ -67,9 +67,10 @@ export const createStreet = (box, { calm, tell }) => {
     const b = canvas.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.height * H;
     let best = 18, hit = -1; art.windows.forEach((q, n) => { const d = Math.hypot(Math.max(0, Math.abs(q.cx - x) - q.w / 2), Math.max(0, Math.abs(q.cy - y) - q.h / 2)); if (d < best) { best = d; hit = n; } });
     if (hit < 0) return;
+    cue('window');
     due = due.filter(d => d.n !== hit); lit[hit] = !lit[hit]; dirty = true; loop.wake();
   });
-  if (button) button.onclick = () => { if (!art) return; const to = lit.filter(Boolean).length <= all / 2; button.textContent = to ? 'Lights out' : 'Wake them up'; wave(to); tell(to ? `All ${all} windows are lit.` : 'The street is asleep.'); };
+  if (button) button.onclick = () => { if (!art) return; const to = lit.filter(Boolean).length <= all / 2; button.textContent = to ? 'Lights out' : 'Wake them up'; wave(to); cue('window'); tell(to ? `All ${all} windows are lit.` : 'The street is asleep.'); };
   return { dress: () => showing && dress(), close: () => { loop.close(); if (count) count.textContent = all; }, get state() { return { lit: lit.filter(Boolean).length, due: due.length }; } };
 };
 

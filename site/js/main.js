@@ -12,6 +12,8 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const root = document.documentElement, where = window.where;
 const tip = Object.assign(document.createElement('div'), { className: 'tip', hidden: true, for: null });
 tip.append(''); tip.setAttribute('aria-hidden', 'true'); document.body.append(tip);
+// A failed or unsupported audio module must never hold up navigation.
+const cue = detail => document.dispatchEvent(new CustomEvent('sound-cue', { detail }));
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- Words that depend on where you are ---------- */
@@ -68,7 +70,7 @@ const hang = () => {
   const outing = $('[data-split]');
   if (outing) split = createSplit(outing, { calm, tell: say });
   const street = $('.street'), bench = $('.bench'), board = $('[data-board]'), trend = $('[data-trend]');
-  alive = [street && createStreet(street, { calm, tell: say }), bench && createBench(bench, { calm, tell: say }), board && createBoard(board, { calm }), trend && createTrend(trend, { calm, tell: say })].filter(Boolean);
+  alive = [street && createStreet(street, { calm, tell: say, cue }), bench && createBench(bench, { calm, tell: say }), board && createBoard(board, { calm }), trend && createTrend(trend, { calm, tell: say })].filter(Boolean);
   if (debugging) window.alive = alive;
   const top = $$('main .view canvas'), foot = $('.foot canvas');
   seen.disconnect();
@@ -103,6 +105,7 @@ let busy = false;
 const change = async (next, step, { lid = true } = {}) => {
   if (busy) return;
   busy = true;
+  if (next.split('-')[0] !== where.place(where.home)) cue('place');
   try {
     await Promise.all([load(next), stage?.preload(next)]);
     const shut = lid && stage?.macSeen;
@@ -156,7 +159,7 @@ const acts = {
     if (to === where.home) return;
     await swap();
   },
-  turn: () => stage?.turn(),
+  turn: () => { if (stage) { stage.turn(); cue('medal'); } },
   tap: () => { if (stage) say(['Talatna: hangouts', 'Talatna: purchases', 'Talatna: who pays who'][stage.tap()]); },
 };
 /* ---------- A device says what it does ---------- */
@@ -320,6 +323,7 @@ document.addEventListener('click', e => {
     if (!a.hash) { e.preventDefault(); scrollTo({ top: 0, behavior: calm.matches ? 'instant' : 'smooth' }); }
     return;
   }
+  if (a.matches('[data-board] .to')) cue('board');
   e.preventDefault(); keep(); open(a.href);
 });
 addEventListener('popstate', e => { if (location.pathname !== shown) open(location.href, { y: e.state?.y || 0, push: false }); else { stay(); jump(location.hash, e.state?.y || 0); } });
@@ -331,7 +335,7 @@ const flat = () => root.classList.add('flat');
 speak(); hang();
 jump(location.hash, history.state?.y || 0);
 Promise.all([here.show(where.scene(where.home), { cut: true }), there.show(where.scene(where.other), { cut: true })]).then(() => { root.classList.add('painted'); brush(); });
-setInterval(() => { speak(); tour(); if (here.id && where.scene(where.home) !== here.id && !busy) { where.dress(); repaint(); } }, 4000);
+setInterval(() => { speak(); tour(); if (here.id && (where.scene(where.home) !== here.id || where.scene(where.other) !== there.id) && !busy) { where.dress(); repaint(); } }, 4000);
 document.fonts.load('560 66px Handjet').then(() => there.draw(performance.now(), true));
 (async () => {
   if (noGL) return flat();
@@ -339,7 +343,7 @@ document.fonts.load('560 66px Handjet').then(() => there.draw(performance.now(),
     const { createStage } = await import('./stage.js');
     const clip = Object.assign(document.createElement('div'), { id: 'stage' }), canvas = document.createElement('canvas');
     clip.setAttribute('aria-hidden', 'true');
-    const s = await createStage({ canvas, clip, macPicture: picture, onlabel: label, screens: ['/talatna/home.webp', '/talatna/purchases.webp', '/talatna/fair-share.webp'] });
+    const s = await createStage({ canvas, clip, macPicture: picture, onlabel: label, cue, screens: ['/talatna/home.webp', '/talatna/purchases.webp', '/talatna/fair-share.webp'] });
     await s.dress(where.scene(where.home));
     document.body.append(clip);
     stage = s;
