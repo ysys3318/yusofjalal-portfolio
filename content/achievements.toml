@@ -8,14 +8,14 @@ result = "National bronze medal"
 when = "April 2024"
 year = 2024
 org = "National Olympiad for Programming and Artificial Intelligence"
-line = "A national bronze medal in programming and artificial intelligence, in an olympiad that drew about {students} students."
-home_line = "ATHKA 2024, the National Olympiad for Programming and Artificial Intelligence. About {students} students took part and {finalists} reached the finals."
+line = "I won bronze in programming and artificial intelligence. About {students} students registered nationwide."
+home_line = "ATHKA 2024, the National Olympiad for Programming and Artificial Intelligence. About {students} students registered and {finalists} reached the finals."
 home_title = "National bronze medal"
 more = [
-  "About {students} students took part across Saudi Arabia, and {finalists} of them reached the finals in Riyadh, held from 23 to 27 April 2024. I was one of {bronze} students awarded bronze. The olympiad is organized by the Saudi Data and AI Authority with Mawhiba and the Ministry of Education.",
+  "About {students} students registered across Saudi Arabia, and {finalists} of them reached the finals in Riyadh, held from 23 to 27 April 2024. I was one of {bronze} students awarded bronze. The olympiad is organized by the Saudi Data and AI Authority with Mawhiba and the Ministry of Education.",
   "I prepared with more than {training} hours of training in Python, C++, algorithms and data structures.",
 ]
-links = [["Results in Arab News", "https://www.arabnews.com/node/2500346/saudi-arabia"]]
+links = [["Saudi Press Agency report", "https://www.spa.gov.sa/en/N2148740"], ["Results in Arab News", "https://www.arabnews.com/saudi-arabia/70-saudi-students-win-medals-at-tech-olympiad-2500346"]]
 source = "Published portfolio record."
 resume = true
 home = 1
@@ -182,28 +182,26 @@ alt = "Mawhiba certificate in English and Arabic: Yusof Jalal completed the Mawh
 id = "aptitude"
 kind = "program"
 name = "Mawhiba aptitude test"
-result = "{score} at Level {level}"
+result = "Level {level}, {score} (scale {scale})"
 when = "2025"
 year = 2025
 org = "Mawhiba Multiple Cognitive Aptitude Test"
-line = "Level {level} of the national assessment Mawhiba uses to identify gifted students."
-facts = { score = "1677", level = "3" }
+line = "Mawhiba uses this national assessment to identify gifted students."
+facts = { score = "1,677", level = "3", scale = "1,000–2,000" }
 source = "Published portfolio record."
-resume = false
+resume = true
 
 # ---------- School ----------
 [[entry]]
 id = "first"
 kind = "school"
-name = "First in my grade"
+name = "First in my grade’s International Section"
 result = "Two consecutive years"
 when = "Grades 9 and 10"
 year = 2026
 org = "International section"
-line = "The highest annual average in my grade’s international section, above {average} in both years."
+line = "My annual average exceeded {average} in both years."
 facts = { average = "99%" }
-home_line = "The highest annual average in my grade’s international section for two consecutive years, above {average} each time."
-home_title = "First in my grade"
 more = ["The school recognized the results with academic excellence certificates and a custom trophy."]
 source = "Published portfolio record."
 resume = true
@@ -218,6 +216,6 @@ when = "Before December 2026"
 year = 2026
 org = "Education and Training Evaluation Commission (ETEC)"
 line = "Saudi Arabia’s national aptitude test for university admission."
-facts = { score = "98", top = "5%", from = "81" }
+facts = { score = "98" }
 source = "Published portfolio record."
 site = false # for the CV only

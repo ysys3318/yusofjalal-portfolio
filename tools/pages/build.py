@@ -172,7 +172,9 @@ def cv():
 
 def lists():
     c = activities["community"]
+    talatna = next(p for p in projects if p["id"] == "talatna")
     return {
+        **{f"talatna-{key}": value for key, value in talatna["facts"].items()},
         **{f"entries:{k}": entry_list(k) for k in KINDS}, "home-awards": home_awards(), "board": board(), "wall": wall(), "medal": HANGING, "project-list": project_list(), "jobs": jobs(), "skills": skills(),
         **cv(), "name": person["name"], "site": person["site"], "email": person["email"], "github": person["github"], "linkedin": person["linkedin"], "name-ar": person["name_ar"], "lead": person["lead"], "members": str(c["members"]), "community-note": c["note"], "community-line": c["line"], "community-about": c["about"], "community-name": c["name"], "community-role": c["role"], "community-when": c["when"],
     }

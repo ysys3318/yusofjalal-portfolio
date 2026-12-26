@@ -349,8 +349,8 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel }
     // The phone lies on the rug until you get there. Then it's picked up, wakes, and shows who owes whom.
     if (near.pose.rises && !calm.matches) {
       // The words set the time, not the phone's feet. Those are most of a window lower, so waiting for them is always late.
-      // It's up when the heading is `by` from the top, or once four fifths of it would show if the words are too far above.
-      const foot = (near.y - scrollY) / vh, done = Math.min(near.pose.by + (near.y - near.reads) / vh, 1 + near.tall / vh * 0.2);
+      // Below stacked text, start sooner so the screen appears while the heading is still in view.
+      const foot = (near.y - scrollY) / vh, done = Math.min(near.pose.by + (near.y - near.reads) / vh, 1 + near.tall / vh * (1 - near.pose.reveal));
       const up = smooth(done + near.pose.over, done, foot), on = smooth(0.3, 0.8, up), off = smooth(0.4, 0.02, foot);
       p.lie = 1 - up; p.glow = lerp(0.1, 1, on);
       p.ry = lerp(near.pose.lying, p.ry, up) + off * 0.42; p.rz += Math.sin(up * Math.PI) * 0.05;

@@ -19,19 +19,19 @@ source = "Published portfolio record."
 # Shown on About, in this order. `cv` is the line on the CV: one without it is left off.
 [[skill]]
 name = "Programming"
-text = "Python, C++ and Swift, with a foundation in algorithms and data structures from competitive programming."
-cv = "Python, C++, algorithms and data structures; foundational Swift"
+text = "Python and C++, algorithms and data structures from competitive programming, and a foundation in Swift."
+cv = "Python, C++, Swift (foundational), algorithms and data structures"
 
 [[skill]]
 name = "AI engineering tools"
 text = "Claude Code, Codex, agents and subagents, MCP servers and locally run models."
 cv_name = "AI development"
-cv = "Claude Code, Codex, coding agents and subagents, MCP servers, locally run models"
+cv = "Claude Code, Codex, MCP servers and locally run models"
 
 [[skill]]
 name = "Data"
 text = "Python for data analysis, visual machine learning workflows in Orange, and AI models on Hugging Face."
-cv = "Analysis in Python, visual machine learning in Orange, Hugging Face models"
+cv = "Python data analysis, machine learning with Orange, Hugging Face models"
 
 [[skill]]
 name = "Electronics and repair"
@@ -45,5 +45,5 @@ text = "3D modeling in Tinkercad, slicing, 3D printing and printer maintenance."
 
 [[skill]]
 name = "Languages"
-text = "English and Arabic, about two years of Japanese, and French at school."
-cv = "English and Arabic (principal), Japanese (beginner conversational), French (foundational)"
+text = "Fluent in English and Arabic, with beginner conversational Japanese and foundational French."
+cv = "English and Arabic (fluent), Japanese (beginner conversational), French (foundational)"

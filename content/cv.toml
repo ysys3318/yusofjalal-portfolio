@@ -9,7 +9,7 @@
 # A new record with `resume = true` joins the CV without being listed here. Then run: python3 tools/cv/build.py
 
 pages = 1 # the build stops rather than run over this
-line = "High school student focused on computer science and artificial intelligence. Creator of a published iOS app, national olympiad medalist and founder of a {members}-student academic support network."
+line = "High school student and national bronze medalist in programming and artificial intelligence. Published Talatna, a bilingual iOS app, and founded an academic support network serving {members} students."
 
 [[section]]
 title = "Education"
@@ -19,8 +19,9 @@ title = "{name}"
 detail = "{section}, {place}"
 date = "Expected graduation: {graduates}"
 points = [
-  { from = "first", text = "Ranked first in the grade’s International Section in {when}, with annual averages above {average}." },
-  { from = "gat", text = "General Aptitude Test (GAT), the national university-admission test: {result} (the top {top} begins at {from})." },
+  { from = "first", text = "Ranked first across the International Section in {when}, with annual averages above {average}." },
+  { from = "gat", text = "Saudi {name} (GAT) for university admission: {result}." },
+  { from = "aptitude", text = "{org} (Level {level}): {score} on a {scale} scale." },
 ]
 
 [[section]]
@@ -31,15 +32,15 @@ from = "athka"
 title = "{result}"
 detail = "{org} (ATHKA)"
 points = [
-  "One of {bronze} bronze medalists among {finalists} finalists, from about {students} participants across Saudi Arabia.",
-  { text = "Prepared with more than {training} hours of training in Python, C++, algorithms and data structures.", give = 3 },
+  "One of {bronze} bronze medalists among {finalists} finalists. About {students} students registered nationwide.",
+  { text = "Completed over {training} hours of training in Python, C++, algorithms and data structures.", give = 3 },
 ]
 [[section.item]]
 from = "nsmo"
 title = "National finalist in informatics"
 detail = "National Science and Mathematics Olympiad (NSMO)"
 points = [
-  "Advanced through a four-stage national competition, then qualified for and attended the first Elite Camp (Summer Camp) in algorithmic problem-solving, run by Mawhiba, the national giftedness foundation.",
+  "Advanced to Mawhiba’s Summer Camp for training in C++ and algorithmic problem-solving.",
 ]
 
 [[section]]
@@ -47,35 +48,35 @@ title = "Technical Projects"
 takes = ["project"]
 [[section.item]]
 from = "talatna"
-title = "{name}, bilingual iOS app for shared expenses"
-detail = "Creator, independent project"
+title = "{name}, iOS app for splitting expenses"
+detail = "{role}"
 date = "{when} – present"
-url = "https://apps.apple.com/sa/app/id6788519612"
+url = "{store}"
 points = [
-  "Published on the App Store in English and Arabic for iPhone, iPad and Apple Watch.",
-  "Own the product from research and feature planning to testing, release and maintenance, informed by feedback from about {asked} people and a beta with about {testers} testers.",
-  "Direct AI coding agents feature by feature, test each result and decide what is ready to ship.",
+  "Published the app for iPhone, iPad and Apple Watch. Users can switch between Arabic and English.",
+  "Planned features using feedback from about {asked} people and ran a beta with about {testers} testers.",
+  "Direct AI coding agents, test features and manage App Store releases and updates.",
   { text = "Registered the app’s copyright in Saudi Arabia.", give = 3 },
 ]
 [[section.item]]
 from = "mizan"
-title = "{name}, trend testing for NASA climate records"
-detail = "Contributor, team of four"
-url = "https://github.com/Kuriyeatsuchi/Mizan"
+title = "{name}, statistical analysis of NASA climate data"
+detail = "{role}"
+url = "{repo}"
 points = [
-  "Contributed data validation, {tests} automated tests and documentation to a statistical tool that tells genuine trends from noise, built for the NASA Space Apps Challenge with AI coding agents.",
+  "Added a check for the {check} change in NASA’s solar data source, wrote {tests} automated tests and documented the data for our NASA Space Apps Challenge entry with AI assistance.",
 ]
 [[section.item]]
 from = "jarvis"
-title = "{name}, personal AI assistant"
+title = "{name}, personal AI assistant for macOS"
 detail = "Independent project"
-points = ["Developing an assistant that combines voice, AI agents and computer interaction in one system."]
+points = ["Building a voice interface for directing AI agents to perform tasks on a Mac."]
 [[section.item]]
 from = "portfolio"
 title = "{name}"
 detail = "{role}"
-url = "https://yusofjalal.com"
-points = ["Directed the design and AI-assisted development of an interactive 3D site that also generates this CV."]
+url = "{website}"
+points = ["Directed AI-assisted development of a JavaScript and WebGL portfolio with automated CV generation."]
 give = 1
 
 [[section]]
@@ -85,18 +86,18 @@ from = "community"
 title = "{role}"
 detail = "{name}"
 points = [
-  "Run a peer support network serving {members} students across two classes, with two backup administrators.",
-  "Coordinate with teachers to confirm requirements and resolve errors for both classes.",
-  "Produce revision packs, study guides and interactive practice exams that explain every answer.",
-  "Mentor classmates individually in programming, robotics and other subjects, especially before exams.",
+  "Independently manage a peer study network serving {members} students across two classes.",
+  "Confirm course requirements with teachers and organize class materials into study guides.",
+  "Develop interactive practice exams with detailed explanations for each answer.",
+  "Mentor classmates one-on-one in programming, robotics and exam preparation.",
 ]
 [[section.item]]
 from = "prints"
-title = "Custom 3D fabrication and device repair"
-detail = "Independent"
+title = "Custom 3D printing and electronics repair"
+date = ""
 points = [
-  "Design, price and produce 3D-printed pieces to order, including for returning customers.",
-  { from = "repairs", text = "Repair consumer electronics, from iPad screens to soldered controller joysticks.", give = 2 },
+  "Design and price custom 3D prints, fulfill repeat orders and embed NFC tags in selected pieces.",
+  { from = "repairs", text = "Troubleshoot electronics, replace iPad screens and solder new joysticks onto game controllers.", give = 2 },
 ]
 
 [[section]]
@@ -116,7 +117,7 @@ done = "verified certificate"
 [[section.item]]
 from = "tamayuz"
 title = "Mawhiba Program for Elite Universities (Tamayuz)"
-detail = "selected after its {hours}-hour preparation"
+detail = "selected after {hours} hours of preparation"
 [[section.item]]
 from = "enrichment"
 title = "Mawhiba Academic Enrichment"
@@ -132,5 +133,4 @@ space-apps = "Shown as Mizan, under projects. The certificate is for participati
 repairs = "Part of the fabrication entry."
 bebras = "Participation only."
 kangaroo = "Participation only."
-aptitude = "1677 says little to a reader who doesn’t know the scale. Add it once his score report confirms the scale."
 elo = "A local round, outside the CV's focus."

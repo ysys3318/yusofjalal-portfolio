@@ -119,8 +119,8 @@ export const POSES = {
     ledgeSmall: { ry: -0.12 },
     right: { rx: 0.05, ry: -0.42, rz: 0.03, stand: 0 },
     left: { rx: 0.05, ry: 0.42, rz: -0.03, stand: 0 },
-    camp: { rx: 0.05, ry: -0.34, stand: 1, warm: 1, rises: true, lying: 0.24, by: 0.25, over: 0.32 },
-    campSmall: { ry: -0.2, lying: 0.2 },
+    camp: { rx: 0.05, ry: -0.34, stand: 1, warm: 1, rises: true, lying: 0.24, by: 0.25, over: 0.32, reveal: 0.8 },
+    campSmall: { ry: -0.2, lying: 0.2, reveal: 0.35 },
     back: { rx: 0.08, ry: 2.68, rz: 0.05, stand: 0 },
   },
   medal: {

@@ -642,6 +642,8 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
 @media (max-width: 389px) { .spot-on time { display: none; } }
 /* Narrow phones keep both buttons on one line. */
 @media (max-width: 380px) {
+  .camp .words .go { gap: 12px; font-size: 16px; }
+  .camp .solid { padding-inline: 14px; }
   .intro .go { flex-wrap: nowrap; gap: 10px; font-size: 15.5px; }
   .intro .go .solid, .intro .plain { padding-inline: 14px; white-space: nowrap; }
 }
@@ -652,12 +654,21 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
 .tiny .view:not(.low) .intro .lead { max-width: none; font-size: 16.5px; }
 .tiny .view:not(.low) .intro .go { margin-top: .6em; }
 @media (max-width: 350px) {
+  .camp .words p { margin-top: .7em; }
   .spot-on { font-size: 20px; }
   .bills li { column-gap: 12px; }
   .payer { width: 4.3em; font-size: 16px; }
   .shares { gap: 4px; } .shares button { width: 42px; }
   .intro .go { gap: 8px; font-size: 14.5px; }
   .intro .go .solid, .intro .plain { padding-inline: 12px; }
+}
+/* Short landscape windows need the phone beside the copy and the campsite clear of the words. */
+@media (min-width: 560px) and (max-height: 520px) and (orientation: landscape) {
+  .step.camp { min-height: 0; grid-template-columns: minmax(0, 3fr) 2fr; gap: 20px; }
+  .camp .words p { margin-top: .7em; }
+  .camp .words .go { gap: 12px; font-size: 16px; }
+  .camp .solid { padding-inline: 14px; }
+  .talatna.one .outing { mask-image: linear-gradient(to right, transparent 0%, #0002 54%, black 69%); }
 }
 /* A phone on its side: titles and lines stop before the middle, where the tower stands. */
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {

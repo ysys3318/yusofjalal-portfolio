@@ -4,6 +4,7 @@
     python3 tools/cv/test.py
 """
 import copy
+import io
 
 import build
 import facts
@@ -88,6 +89,25 @@ def test_two_pages_work():
 
 def test_a_word_wider_than_the_page_stops_the_build():
     stops(lambda k, c: item(c, "jarvis")["points"].append("w" * 160), "too wide")
+
+
+def test_unbreakable_intro_contacts_and_dates_stop_the_build():
+    stops(lambda k, c: c.update(line="w" * 160), "too wide")
+    stops(lambda k, c: k["person"].update(linkedin="https://example.org/" + "w" * 150), "too wide")
+    stops(lambda k, c: item(c, "school").update(date="a long date " * 20), "too wide")
+
+
+def test_project_links_follow_their_sources():
+    known = copy.deepcopy(KNOWN)
+    known["person"]["site"] = "https://example.org"
+    out = build.make(known, CV)
+    _, pypdf = build.tools()
+    pdf = pypdf.PdfReader(io.BytesIO(out["data"]))
+    urls = [a.get_object()["/A"]["/URI"] for page in pdf.pages for a in page["/Annots"]]
+    assert urls.count(known["person"]["site"]) == 2  # contact and portfolio, even though site = false
+    for name in ("talatna", "mizan"):
+        assert record(known, name)["links"][-1][1] in urls
+    stops(lambda k, c: item(c, "portfolio").update(url="False"), "absolute HTTPS")
 
 
 def test_mistakes_stop_the_build():

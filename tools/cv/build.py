@@ -18,6 +18,7 @@ import pathlib
 import re
 import subprocess
 import sys
+from urllib.parse import urlsplit
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -54,7 +55,7 @@ def plan(known=None, cv=None):
     """Every section, item and line, in order, with its facts filled in."""
     known, cv = known or facts.load(), cv or facts.read("cv")
     person, community = known["person"], known["activities"]["community"]
-    shared = {"members": community["members"], "ever": community["ever"]}
+    shared = {"website": person["site"], "members": community["members"], "ever": community["ever"]}
     records = {r["id"]: r for r in known["projects"] + known["entries"]}
     records |= {"school": person["school"], "community": community}
 
@@ -88,7 +89,10 @@ def plan(known=None, cv=None):
             p = {"text": p} if isinstance(p, str) else p
             points.append({"text": say(p["text"], record(p["from"]) if "from" in p else r, name), "give": p.get("give")})
         date = going(r) or say(i.get("date", "{when}"), r, name)
-        return {"id": name, "title": say(i["title"], r, name), "detail": detail, "date": re.sub(r"(?<=\d) to (?=present|\d)", " – ", date), "url": i.get("url"), "points": points, "give": i.get("give")}
+        url = facts.fill(i.get("url"), {**shared, **r.get("facts", {})}, name)
+        if url and (urlsplit(url).scheme != "https" or not urlsplit(url).hostname or re.search(r"\s", url)):
+            raise Wrong(f"cv.toml, {name}: expected an absolute HTTPS link")
+        return {"id": name, "title": say(i["title"], r, name), "detail": detail, "date": re.sub(r"(?<=\d) to (?=present|\d)", " – ", date), "url": url, "points": points, "give": i.get("give")}
 
     used, sections = set(), []
     for s in cv["section"]:
@@ -188,10 +192,10 @@ def check(pypdf, data, cv, pages, person):
             say(f"missing or out of order: {words[:70]}")
         else:
             at = found + len(words)
-    links = {a.get_object()["/A"]["/URI"] for p in pdf.pages for a in p.get("/Annots") or [] if "/A" in a.get_object()}
-    asked = {c["url"] for c in cv["contacts"] if c["url"]} | {i["url"] for s in cv["sections"] for i in s["items"] if i["url"]}
-    if links != asked:
-        say(f"links differ: {links ^ asked}")
+    links = [a.get_object()["/A"]["/URI"] for p in pdf.pages for a in p.get("/Annots") or [] if "/A" in a.get_object()]
+    asked = [c["url"] for c in cv["contacts"] if c["url"]] + [i["url"] for s in cv["sections"] for i in s["items"] if i["url"]]
+    if sorted(links) != sorted(asked):
+        say("link destinations or counts differ")
     if not (pdf.trailer["/Root"].get("/MarkInfo") or {}).get("/Marked") or pdf.trailer["/Root"].get("/Lang") != "en":
         say("it isn't tagged for screen readers")
     meta = {k: str(v) for k, v in (pdf.metadata or {}).items()}

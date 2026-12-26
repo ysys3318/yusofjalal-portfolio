@@ -3,7 +3,7 @@
 id = "talatna"
 name = "Talatna"
 when = "2026"
-role = "Creator and sole developer"
+role = "Creator and Developer"
 icon = "/talatna/icon.webp"
 href = "/projects/talatna/"
 line = "An iOS app that works out who owes whom after a shared outing, published on the App Store in July 2026."
@@ -11,9 +11,9 @@ body = [
   "I own the product from end to end. I defined its features, gathered feedback from about {asked} people, ran a beta with about {testers} testers, localized it in English and Arabic, and maintain it through new versions.",
   "Development was AI-assisted. I directed coding agents feature by feature, tested what they produced and decided what was ready to ship.",
 ]
-links = [["Explore Talatna", "/projects/talatna/"], ["View on the App Store", "https://apps.apple.com/sa/app/id6788519612"]]
+links = [["Explore Talatna", "/projects/talatna/"], ["View on the App Store", "{store}"]]
 source = "Published portfolio record."
-facts = { asked = "30", testers = "ten" }
+facts = { asked = "30", testers = "ten", store = "https://apps.apple.com/sa/app/id6788519612" }
 resume = true
 
 [[project]]
@@ -23,7 +23,7 @@ when = "November 2026"
 role = "Contributor, team of four"
 line = "A statistical tool that tests whether changes in NASA climate records are genuine trends or noise."
 body = ["Our team’s entry for the 2026 NASA Space Apps Challenge. The concept and first version came from our team leader. I contributed data validation, automated tests, issue investigation and documentation, working with AI coding agents."]
-links = [["Open the app", "https://mizan-trends.streamlit.app"], ["Code on GitHub", "https://github.com/Kuriyeatsuchi/Mizan"]]
+links = [["Open the app", "https://mizan-trends.streamlit.app"], ["Code on GitHub", "{repo}"]]
 more_title = "My technical contributions"
 more = [
   "A straight line through noisy data is easy to misread. Mizan checks whether a change could be random, whether it is really a single sudden jump, and whether it survives different start and end years. It then reports Robust, Inconclusive or Abrupt shift, and explains why.",
@@ -31,7 +31,7 @@ more = [
   "Across 15 areas of Saudi Arabia, an ordinary trend line called 319 of 525 results significant. Mizan agreed with 207.",
 ]
 source = "Published portfolio record."
-facts = { tests = "12", check = "2001" }
+facts = { tests = "12", check = "2001", repo = "https://github.com/Kuriyeatsuchi/Mizan" }
 resume = true
 
 [[project]]
@@ -39,7 +39,7 @@ id = "jarvis"
 name = "JARVIS"
 when = "In development"
 role = "Personal AI project"
-line = "My most ambitious ongoing project: a personal AI assistant that unites voice, intelligent agents and computer interaction."
+line = "My most ambitious ongoing project: a personal AI assistant for macOS that unites voice, intelligent agents and computer interaction."
 body = ["JARVIS grew out of an interest in intelligent assistants and science fiction. It has become the place where I explore how those technologies can work together as one system. It’s in active development and hasn’t been released."]
 source = "Published portfolio record."
 resume = true
@@ -47,7 +47,7 @@ resume = true
 [[project]]
 id = "prints"
 name = "3D printing and custom fabrication"
-when = "Since grade 9"
+when = "Ongoing"
 role = "Independent design and production"
 line = "I design and manufacture custom pieces to order, including for customers who come back."
 body = [

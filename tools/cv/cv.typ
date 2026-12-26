@@ -4,7 +4,7 @@
 #let soft = rgb("#4a535b")
 #let accent = rgb("#0b4a5a") // the deep water of the paintings; prints as a dark grey
 #let line-grey = rgb("#b9c2c8")
-#let size = 9.7pt
+#let size = 10pt
 
 #set document(title: cv.name + " – Curriculum Vitae", author: cv.name, description: "Curriculum vitae of " + cv.name, date: datetime(..cv.date))
 #set page(
@@ -21,6 +21,11 @@
 #set par(leading: lead, spacing: lead, justify: false, linebreaks: "optimized")
 #set list(marker: text(fill: soft, "•"), indent: 0pt, body-indent: 0.62em, spacing: lead)
 
+// Boxed contacts and dates cannot wrap, even at spaces.
+#let guard-box(value) = context {
+  if measure(value).width > page.width - 36mm { panic("too wide for the page: " + value) }
+}
+
 // A word wider than the line would run off the page without a sound. Stop instead.
 #let guard(words) = context {
   let room = page.width - 36mm - 12pt
@@ -29,7 +34,7 @@
 
 #show heading.where(level: 1): it => block(above: 0pt, below: 11pt, text(26pt, weight: 700, tracking: -0.02em, it.body))
 #show heading.where(level: 2): it => block(above: 15pt, below: 7.6pt, sticky: true, width: 100%, {
-  text(9.7pt, weight: 700, fill: accent, it.body)
+  text(size, weight: 700, fill: accent, it.body)
   box(width: 1fr, inset: (left: 7pt, bottom: 0.27em), line(length: 100%, stroke: 0.5pt + line-grey))
 })
 
@@ -38,7 +43,11 @@
   to(item.url, strong(item.title))
   if item.detail != "" [, #text(fill: soft, item.detail)]
   // The space keeps the date a separate word when the text is copied.
-  [ #h(1fr) #box(text(fill: soft, item.date))]
+  if item.date != "" {
+    set text(9.5pt, fill: soft)
+    guard-box(item.date)
+    [ #h(1fr) #box(item.date)]
+  }
 }
 #set strong(delta: 200)
 
@@ -47,10 +56,12 @@
   set text(8.9pt)
   for (k, c) in cv.contacts.enumerate() {
     if k > 0 { h(0.55em, weak: true); text(fill: line-grey, "|"); h(0.55em, weak: true) }
+    guard-box(c.text)
     box(if c.url == none { c.text } else { link(c.url, c.text) })
   }
 })
 
+#guard(cv.line)
 #block(above: 0pt, below: 0pt, cv.line)
 
 #for part in cv.sections {
