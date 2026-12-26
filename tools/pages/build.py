@@ -1,25 +1,30 @@
 #!/usr/bin/env python3
 """Write every page of the site from content/ (the facts) and tools/pages/pages/ (the layout).
 
-    python3 tools/pages/build.py             the site
-    python3 tools/pages/build.py --resume    also a plain résumé draft, in private/resume-draft.md
+    python3 tools/pages/build.py
+
+The CV is made from the same facts by tools/cv/build.py.
 
 Each page starts with a few "name: value" lines, then a blank line, then the page itself. {{name}} is replaced by a
 value from the page, or by one of the lists made below. Plain Python 3.11 or newer, nothing to install.
 """
+import datetime
 import html
+import json
 import pathlib
 import re
 import sys
-import tomllib
 
 HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+import facts
+
 ROOT = HERE.parent.parent
 SITE = ROOT / "site"
-NAV = [("/", "Home"), ("/projects/", "Projects"), ("/achievements/", "Achievements"), ("/about/", "About"), ("/contact/", "Contact")]
+NAV = [("/", "Home"), ("/projects/", "Projects"), ("/achievements/", "Achievements"), ("/about/", "About"), ("/cv/", "CV"), ("/contact/", "Contact")]
 WHERE = {
     "home": "index.html", "projects": "projects/index.html", "talatna": "projects/talatna/index.html", "achievements": "achievements/index.html",
-    "about": "about/index.html", "contact": "contact/index.html", "credits": "credits/index.html", "404": "404.html",
+    "about": "about/index.html", "cv": "cv/index.html", "contact": "contact/index.html", "credits": "credits/index.html", "404": "404.html",
 }
 KINDS = ["competition", "certificate", "program", "school"]
 # The departures board that closes Home. Each destination, what's there, its name in Arabic, and stops worth knowing about.
@@ -29,18 +34,15 @@ BOARD = [
     ("/achievements/", "Achievements", "الإنجازات", "Olympiads, certificates and academic awards",
      [("Certificate wall", "/achievements/#wall"), ("Competitions", "/achievements/#competitions"), ("Mawhiba", "/achievements/#programs")]),
     ("/about/", "About", "عني", "My story, from Halifax to Saudi Arabia",
-     [("Leading the study network", "/about/#community"), ("Skills", "/about/#skills")]),
+     [("Leading the study network", "/about/#community"), ("Skills", "/about/#skills"), ("CV", "/cv/")]),
     ("/contact/", "Contact", "تواصل", "The best ways to reach me", []),
 ]
 
 
-def read(name):
-    return tomllib.loads((ROOT / "content" / f"{name}.toml").read_text())
-
-
-person, activities = read("person"), read("activities")
-projects = [p for p in read("projects")["project"] if not p.get("draft")]
-entries = [e for e in read("achievements")["entry"] if not e.get("draft")]
+known = facts.load()
+person, activities = known["person"], known["activities"]
+# Some records are for the CV only.
+projects, entries = ([i for i in known[k] if i.get("site", True)] for k in ("projects", "entries"))
 
 
 def check():
@@ -160,11 +162,19 @@ def onward(text):
     return f'<section class="wrap onward">\n  <a href="{to}"><span class="when">Next stop</span><b>{name}</b><span>{line}</span></a>\n</section>'
 
 
+def cv():
+    """The finished CV: tools/cv/build.py makes it and notes what it made."""
+    made = json.loads((ROOT / "tools" / "cv" / "made.json").read_text())
+    n, day = made["pages"], datetime.date.fromisoformat(made["date"])
+    sheets = "".join(f'<li><a href="/cv/Yusof-Jalal-CV.pdf" aria-label="Open the CV, page {k}"><img src="/cv/page-{k}.svg" width="595" height="842" alt="Page {k} of the CV. The PDF has the same words as text."></a></li>' for k in range(1, n + 1))
+    return {"cv-sheets": f'<ul class="sheets">{sheets}</ul>', "cv-length": ["one page", "two pages", "three pages"][n - 1], "cv-size": f'{made["bytes"] / 1000:.0f} KB', "cv-date": f"{day.day} {day:%B %Y}"}
+
+
 def lists():
     c = activities["community"]
     return {
         **{f"entries:{k}": entry_list(k) for k in KINDS}, "home-awards": home_awards(), "board": board(), "wall": wall(), "medal": HANGING, "project-list": project_list(), "jobs": jobs(), "skills": skills(),
-        "name": person["name"], "site": person["site"], "email": person["email"], "github": person["github"], "linkedin": person["linkedin"], "name-ar": person["name_ar"], "lead": person["lead"], "members": str(c["members"]), "community-note": c["note"], "community-line": c["line"], "community-about": c["about"], "community-name": c["name"], "community-role": c["role"], "community-when": c["when"],
+        **cv(), "name": person["name"], "site": person["site"], "email": person["email"], "github": person["github"], "linkedin": person["linkedin"], "name-ar": person["name_ar"], "lead": person["lead"], "members": str(c["members"]), "community-note": c["note"], "community-line": c["line"], "community-about": c["about"], "community-name": c["name"], "community-role": c["role"], "community-when": c["when"],
     }
 
 
@@ -182,7 +192,7 @@ def build():
     layout, made = (HERE / "layout.html").read_text(), lists()
     # Names that must never appear. The list itself is private, so it's only checked on Yusof's own computer.
     secret = ROOT / "private" / "never-publish.txt"
-    never = secret.read_text().split("\n") if secret.exists() else []
+    never = (secret.read_text().split("\n") if secret.exists() else []) + [person["school"]["name"]]
     pages = {}
     for name, path in WHERE.items():
         head, body = (HERE / "pages" / f"{name}.html").read_text().split("\n\n", 1)
@@ -197,7 +207,7 @@ def build():
             raise SystemExit(f"{name}: nothing to put in {left}")
         found = [w for w in never if w and re.search(rf"\b{re.escape(w)}\b", page)]
         if found:
-            raise SystemExit(f"{name}: contains something from private/never-publish.txt ({len(found)})")
+            raise SystemExit(f"{name}: contains a name that never goes on a page ({len(found)}). See private/never-publish.txt and [school] in person.toml")
         pages[path] = page + "\n"
     for path, page in pages.items():
         out = SITE / path
@@ -206,22 +216,5 @@ def build():
         print(f"{'/' + path.removesuffix('index.html'):22}{len(page) / 1024:5.1f} KB")
 
 
-def resume():
-    """The same facts as a plain document. A starting point for a designed PDF later."""
-    plain = lambda t: html.unescape(re.sub(r"<[^>]+>", "", t))
-    out = [f"# {person['name']}", "", person["summary"], "", f"{person['site']} · {person['email']} · {person['github']} · {person['linkedin']}", "", "## Projects", ""]
-    out += [f"**{p['name']}**, {p['role'].lower()} ({p['when']}). {plain(p['line'])} {plain(' '.join(p['body']))}\n" for p in projects if p.get("resume")]
-    for kind, title in (("competition", "Competitions"), ("certificate", "Certificates"), ("program", "Programs"), ("school", "School")):
-        out += [f"## {title}", ""] + [f"- **{e['name']}{': ' + e['result'] if 'result' in e else ''}** ({e['when']}). {e['org']}. {plain(e['line'])}" for e in entries if e["kind"] == kind and e.get("resume")] + [""]
-    c = activities["community"]
-    out += ["## Leadership", "", f"**{c['role']}**, {c['name']} ({c['when']}). {c['line']} {c['about']}", ""] + [f"- **{a}.** {b}" for a, b in c["jobs"]] + ["", c["note"], "", "## Skills", ""] + [f"- **{s['name']}:** {s['text']}" for s in person["skill"]]
-    to = ROOT / "private" / "resume-draft.md"
-    to.parent.mkdir(exist_ok=True)
-    to.write_text("\n".join(out) + "\n")
-    print("private/resume-draft.md")
-
-
 if __name__ == "__main__":
     build()
-    if "--resume" in sys.argv:
-        resume()

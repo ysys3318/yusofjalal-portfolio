@@ -105,7 +105,7 @@ const LIGHT = {
 /** A place that hasn't been tuned yet borrows the light of one that has. */
 export const lightOf = id => LIGHT[id] || LIGHT[id.endsWith('night') ? 'harbour-night' : 'jeddah-day'];
 
-/** Angles in radians. stand: 1 rests on the ground, 0 floats. warm: how close to the campfire. opens/shuts: the lid follows the scroll. rises: it lies flat, turned by lying, and stands up as you reach it. */
+/** Angles in radians. stand: 1 rests on the ground, 0 floats. warm: how close to the campfire. opens/shuts: the lid follows the scroll. rises: it lies flat, turned by lying, and stands up as you reach it. by: where the heading is when it's up, in windows from the top. over: how much scrolling that takes. */
 export const POSES = {
   mac: {
     ledge: { rx: 0.15, ry: -0.3, lid: 1, stand: 1, shuts: true },
@@ -119,7 +119,7 @@ export const POSES = {
     ledgeSmall: { ry: -0.12 },
     right: { rx: 0.05, ry: -0.42, rz: 0.03, stand: 0 },
     left: { rx: 0.05, ry: 0.42, rz: -0.03, stand: 0 },
-    camp: { rx: 0.05, ry: -0.34, stand: 1, warm: 1, rises: true, lying: 0.24 },
+    camp: { rx: 0.05, ry: -0.34, stand: 1, warm: 1, rises: true, lying: 0.24, by: 0.25, over: 0.32 },
     campSmall: { ry: -0.2, lying: 0.2 },
     back: { rx: 0.08, ry: 2.68, rz: 0.05, stand: 0 },
   },

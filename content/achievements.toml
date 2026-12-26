@@ -8,17 +8,18 @@ result = "National bronze medal"
 when = "April 2024"
 year = 2024
 org = "National Olympiad for Programming and Artificial Intelligence"
-line = "A national bronze medal in programming and artificial intelligence, in an olympiad that drew about 260,000 students."
-home_line = "ATHKA 2024, the National Olympiad for Programming and Artificial Intelligence. About 260,000 students took part and 298 reached the finals."
+line = "A national bronze medal in programming and artificial intelligence, in an olympiad that drew about {students} students."
+home_line = "ATHKA 2024, the National Olympiad for Programming and Artificial Intelligence. About {students} students took part and {finalists} reached the finals."
 home_title = "National bronze medal"
 more = [
-  "About 260,000 students took part across Saudi Arabia, and 298 of them reached the finals in Riyadh, held from 23 to 27 April 2024. I was one of 39 students awarded bronze. The olympiad is organized by the Saudi Data and AI Authority with Mawhiba and the Ministry of Education.",
-  "I prepared with more than 250 hours of training in Python, C++, algorithms and data structures.",
+  "About {students} students took part across Saudi Arabia, and {finalists} of them reached the finals in Riyadh, held from 23 to 27 April 2024. I was one of {bronze} students awarded bronze. The olympiad is organized by the Saudi Data and AI Authority with Mawhiba and the Ministry of Education.",
+  "I prepared with more than {training} hours of training in Python, C++, algorithms and data structures.",
 ]
 links = [["Results in Arab News", "https://www.arabnews.com/node/2500346/saudi-arabia"]]
 source = "Published portfolio record."
 resume = true
 home = 1
+facts = { students = "260,000", finalists = "298", bronze = "39", training = "250" }
 [entry.proof]
 image = "athka-2024.webp"
 size = [1400, 986]
@@ -148,7 +149,8 @@ result = "Accepted, 2026"
 when = "In progress"
 year = 2026
 org = "Mawhiba’s program for admission to prestigious universities"
-line = "Selected for Mawhiba’s program for admission to leading universities, after completing its 56-hour preparation."
+line = "Selected for Mawhiba’s program for admission to leading universities, after completing its {hours}-hour preparation."
+facts = { hours = "56" }
 more = ["I’ve completed the introductory and SAT preparation activities so far."]
 source = "Published portfolio record."
 resume = true
@@ -166,7 +168,8 @@ result = "Data science and AI"
 when = "Summer 2025"
 year = 2025
 org = "Mawhiba, at Umm Al-Qura University"
-line = "75 hours of data science and artificial intelligence at Umm Al-Qura University in Makkah."
+line = "{hours} hours of data science and artificial intelligence at Umm Al-Qura University in Makkah."
+facts = { hours = "75" }
 more = ["The program covered data analysis in Python, visual machine learning in Orange and working with AI models on Hugging Face, along with databases and automation tools. I also took part in a Mawhiba enrichment program in 2024."]
 source = "Published portfolio record."
 resume = true
@@ -179,11 +182,12 @@ alt = "Mawhiba certificate in English and Arabic: Yusof Jalal completed the Mawh
 id = "aptitude"
 kind = "program"
 name = "Mawhiba aptitude test"
-result = "1677 at Level 3"
+result = "{score} at Level {level}"
 when = "2025"
 year = 2025
 org = "Mawhiba Multiple Cognitive Aptitude Test"
-line = "Level 3 of the national assessment Mawhiba uses to identify gifted students."
+line = "Level {level} of the national assessment Mawhiba uses to identify gifted students."
+facts = { score = "1677", level = "3" }
 source = "Published portfolio record."
 resume = false
 
@@ -196,10 +200,24 @@ result = "Two consecutive years"
 when = "Grades 9 and 10"
 year = 2026
 org = "International section"
-line = "The highest annual average in my grade’s international section, above 99% in both years."
-home_line = "The highest annual average in my grade’s international section for two consecutive years, above 99% each time."
+line = "The highest annual average in my grade’s international section, above {average} in both years."
+facts = { average = "99%" }
+home_line = "The highest annual average in my grade’s international section for two consecutive years, above {average} each time."
 home_title = "First in my grade"
 more = ["The school recognized the results with academic excellence certificates and a custom trophy."]
 source = "Published portfolio record."
 resume = true
 home = 3
+
+[[entry]]
+id = "gat"
+kind = "school"
+name = "General Aptitude Test"
+result = "{score} out of 100"
+when = "Before December 2026"
+year = 2026
+org = "Education and Training Evaluation Commission (ETEC)"
+line = "Saudi Arabia’s national aptitude test for university admission."
+facts = { score = "98", top = "5%", from = "81" }
+source = "Published portfolio record."
+site = false # for the CV only

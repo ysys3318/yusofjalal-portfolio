@@ -4,7 +4,8 @@ name = "Independent Student Academic Support Initiative"
 role = "Founder and lead coordinator"
 when = "2023 to present"
 members = 47
-line = "I founded and independently manage a student-led academic support network serving 47 students across two classes."
+ever = 55
+line = "I founded and independently manage a student-led academic support network serving {members} students across two classes."
 about = "It gives both classes one reliable place for academic information, study material and help, and it has run through every school year since 2023."
 jobs = [
   ["Academic communication", "I coordinate directly with teachers to confirm requirements, resolve gaps and errors, and keep both classes working from accurate, timely information."],
@@ -13,7 +14,7 @@ jobs = [
   ["Peer mentorship", "I mentor classmates individually in programming, robotics and other subjects, with the most demand around exams."],
   ["Administration", "I run the network across three WhatsApp groups, with two backup administrators who step in when I’m unavailable."],
 ]
-note = "This is an independent initiative that I started and run myself, separate from any school-appointed role. About 55 students have been part of it so far."
+note = "This is an independent initiative that I started and run myself, separate from any school-appointed role. About {ever} students have been part of it so far."
 source = "Published portfolio record."
 resume = true
 

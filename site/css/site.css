@@ -230,6 +230,15 @@ summary::-webkit-details-marker { display: none; }
 .viewer button { position: absolute; right: 0; bottom: 100%; padding: .55em 1.1em; background: #fff; color: #062a3c; font-weight: 700; }
 .viewer button:focus-visible { outline-color: #062a3c; outline-offset: -6px; }
 
+/* The CV. The sheets are drawn by the same program as the PDF, so they always match it. */
+.paper { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 40px clamp(28px, 5vw, 90px); align-items: start; }
+.view + .paper { padding-top: clamp(44px, 5vw, 90px); }
+.paper .words { position: sticky; top: 110px; }
+.sheets { display: grid; gap: 36px; justify-items: center; }
+.sheets li, .sheets a { display: block; width: 100%; max-width: 860px; }
+.sheets a { background: #fff; box-shadow: 0 0 0 1px #0002, 10px 12px 0 #0002; }
+.sheets img { width: 100%; height: auto; }
+
 /* The short list on Home. What was earned comes first. */
 .years > li > a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 10px clamp(24px, 3vw, 54px); align-items: baseline; padding-block: clamp(22px, 2.2vw, 36px); text-decoration: none; }
 .years b { font-size: clamp(27px, 2.5vw, 42px); text-wrap: balance; }
@@ -515,6 +524,8 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
 @media (min-width: 761px) and (max-width: 900px) { .payer { width: 4.3em; } .shares button { width: 36px; } }
 /* On a wide screen the tower stands a little left of the middle, clear of the menu. */
 @media (min-width: 1181px) { [data-place=makkah] .view { --focus: 343; } }
+/* The word on the clock tower is 53 rows down the painting. On inner pages it stays below the menu, however wide the menu gets. */
+@media (min-width: 761px) { [data-place=makkah] .view.low .art canvas { bottom: min(var(--lift) * -1 * var(--px), max(var(--view), 440px) - 307 * var(--px) - 74px); } }
 /* Very wide windows crop the painting to a strip. This keeps the clock in it. */
 @media (min-aspect-ratio: 2/1) and (min-height: 521px) { [data-place=makkah] .view.low { --lift: 142; } }
 /* Between a tablet and a laptop, the tower stands in the gap between the title and the menu. */
@@ -532,8 +543,8 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
   .art canvas { -webkit-mask: url(/worlds/dither.png) 50% 0 / calc(8 * var(--px)) calc(32 * var(--px)) repeat-x, linear-gradient(#000, #000) 0 calc(32 * var(--px)) / 100% 100% no-repeat; mask: url(/worlds/dither.png) 50% 0 / calc(8 * var(--px)) calc(32 * var(--px)) repeat-x, linear-gradient(#000, #000) 0 calc(32 * var(--px)) / 100% 100% no-repeat; }
   /* Dither would cut through the tower, and that sky already ends in the right color. */
   [data-place=makkah] .view .art canvas, .art canvas + canvas { -webkit-mask: none; mask: none; }
-  /* The extra sky borrows its stars, or its thin cloud, from the outing further down. */
-  .view .art { background: var(--outing) 50% calc(-110 * var(--px)) / calc(640 * var(--px)) auto no-repeat var(--top); image-rendering: pixelated; }
+  /* The extra sky borrows its stars, or its thin cloud, from the outing further down. Twenty columns over, or phones show just the tip of another cloud. */
+  .view .art { background: var(--outing) calc(50% - 20 * var(--px)) calc(-110 * var(--px)) / calc(640 * var(--px)) auto no-repeat var(--top); image-rendering: pixelated; }
   .view { --mac: min(62vw, 46svh); }
 }
 @media (max-width: 760px) {
@@ -541,8 +552,8 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
   .bar nav { order: 3; width: 100%; }
   .bar nav li:first-child { display: none; }
   .bar nav li { flex: auto; }
-  .bar ul { font-size: 15.5px; }
-  .bar nav a { padding: 8px 6px 9px; text-align: center; }
+  .bar ul { font-size: clamp(12.8px, 3.85vw, 15.5px); }
+  .bar nav a { padding: 8px clamp(2px, 1vw, 8px) 9px; text-align: center; }
   .spot-on { font-size: 23px; }
   .atlas { inset: 100px var(--edge) auto; width: auto; max-height: calc(100dvh - 116px); padding: 18px; }
   .atlas ul { gap: 9px; }
@@ -586,7 +597,8 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
   .phone-on-ledge { right: calc(var(--edge) - 2px); }
   .low .mac-on-ledge { left: auto; right: calc(var(--edge) + 8px); }
   .low .phone-on-ledge { right: calc(var(--edge) + 24px); height: 25svh; width: 13svh; bottom: calc(40 * var(--px)); }
-  .rows > li, .community .rows > li, .rows > li > a, .project, .story, .homes, .split, .years > li > a, .columns, .skills > div, .community > .wrap, .lab { grid-template-columns: minmax(0, 1fr); }
+  .paper, .rows > li, .community .rows > li, .rows > li > a, .project, .story, .homes, .split, .years > li > a, .columns, .skills > div, .community > .wrap, .lab { grid-template-columns: minmax(0, 1fr); }
+  .paper .words { position: relative; top: 0; }
   .entry .head { grid-template-columns: minmax(0, 1fr) 26px; }
   .entry .head > * { grid-column: 1; }
   .entry summary::after { grid-column: 2; grid-row: 1 / span 3; align-self: start; margin-top: 4px; }
@@ -622,9 +634,12 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
 /* On phones the page links go along the bottom, so nothing is written over the tower. */
 @media (max-width: 760px), (max-height: 520px) {
   .foot .wrap { position: static; }
-  .foot .links { position: absolute; inset: auto 0 0; max-width: none; margin: 0; padding: 8px var(--edge) max(8px, env(safe-area-inset-bottom)); justify-content: space-between; gap: 0 8px; font-size: 14px; background: var(--page); }
+  .foot .wide { display: none; } /* it's in the menu, and six links don't fit on one line */
+  .foot .links { position: absolute; inset: auto 0 0; max-width: none; margin: 0; padding: 8px var(--edge) max(8px, env(safe-area-inset-bottom)); justify-content: space-between; gap: 0 4px; font-size: clamp(12px, 3.5vw, 14px); background: var(--page); }
   .foot .place { font-size: 30px; }
 }
+/* A long place name and the time would push the sky button onto a line of its own, and the menu over the title. */
+@media (max-width: 389px) { .spot-on time { display: none; } }
 /* Narrow phones keep both buttons on one line. */
 @media (max-width: 380px) {
   .intro .go { flex-wrap: nowrap; gap: 10px; font-size: 15.5px; }
@@ -637,7 +652,7 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
 .tiny .view:not(.low) .intro .lead { max-width: none; font-size: 16.5px; }
 .tiny .view:not(.low) .intro .go { margin-top: .6em; }
 @media (max-width: 350px) {
-  .bar ul { font-size: 14px; } .bar nav a { padding-inline: 3px; } .spot-on { font-size: 20px; }
+  .spot-on { font-size: 20px; }
   .bills li { column-gap: 12px; }
   .payer { width: 4.3em; font-size: 16px; }
   .shares { gap: 4px; } .shares button { width: 42px; }

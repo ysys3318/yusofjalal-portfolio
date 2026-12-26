@@ -8,11 +8,12 @@ icon = "/talatna/icon.webp"
 href = "/projects/talatna/"
 line = "An iOS app that works out who owes whom after a shared outing, published on the App Store in July 2026."
 body = [
-  "I own the product from end to end. I defined its features, gathered feedback from about 30 people, ran a beta with about ten testers, localized it in English and Arabic, and maintain it through new versions.",
+  "I own the product from end to end. I defined its features, gathered feedback from about {asked} people, ran a beta with about {testers} testers, localized it in English and Arabic, and maintain it through new versions.",
   "Development was AI-assisted. I directed coding agents feature by feature, tested what they produced and decided what was ready to ship.",
 ]
 links = [["Explore Talatna", "/projects/talatna/"], ["View on the App Store", "https://apps.apple.com/sa/app/id6788519612"]]
 source = "Published portfolio record."
+facts = { asked = "30", testers = "ten" }
 resume = true
 
 [[project]]
@@ -26,10 +27,11 @@ links = [["Open the app", "https://mizan-trends.streamlit.app"], ["Code on GitHu
 more_title = "My technical contributions"
 more = [
   "A straight line through noisy data is easy to misread. Mizan checks whether a change could be random, whether it is really a single sudden jump, and whether it survives different start and end years. It then reports Robust, Inconclusive or Abrupt shift, and explains why.",
-  "My largest commit added a check for 2001, when NASA’s sunlight record switched to a different source. It also moved the test for sudden jumps ahead of the noise test and added 12 automated tests. I documented the data sources and updated the team’s presentation as well.",
+  "My largest commit added a check for {check}, when NASA’s sunlight record switched to a different source. It also moved the test for sudden jumps ahead of the noise test and added {tests} automated tests. I documented the data sources and updated the team’s presentation as well.",
   "Across 15 areas of Saudi Arabia, an ordinary trend line called 319 of 525 results significant. Mizan agreed with 207.",
 ]
 source = "Published portfolio record."
+facts = { tests = "12", check = "2001" }
 resume = true
 
 [[project]]
@@ -67,3 +69,14 @@ body = [
 ]
 source = "Published portfolio record."
 resume = true
+
+[[project]]
+id = "portfolio"
+name = "yusofjalal.com"
+when = "2026"
+role = "Portfolio website"
+line = "An interactive 3D portfolio in plain JavaScript and WebGL, which also typesets my CV from the same content files."
+body = ["I directed its design and development with AI coding agents."]
+source = "Published portfolio record."
+resume = true
+site = false # for the CV only

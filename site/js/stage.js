@@ -312,7 +312,7 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel }
       t.slots = [...document.querySelectorAll(`main [data-object=${t.name}]`)].filter(e => e.offsetParent && (e.checkVisibility?.() ?? true)).map(e => {
         const r = e.getBoundingClientRect(), pose = { ...POSES[t.name][e.dataset.pose], ...(vw <= 760 ? POSES[t.name][`${e.dataset.pose}Small`] : null) };
         const y = pose.stand || pose.hang ? r.bottom + scrollY : (r.top + r.bottom) / 2 + scrollY;
-        return { e, pose, x: r.left + r.width / 2 - vw / 2, y, mid: (r.top + r.bottom) / 2 + scrollY, top: r.top + scrollY, low: r.bottom + scrollY, size: t.name === 'phone' ? r.height : r.width, tall: r.height, travel: e.hasAttribute('data-travel'), turns: +(e.dataset.turns || 0), screen: +(e.dataset.screen || 0) };
+        return { e, pose, x: r.left + r.width / 2 - vw / 2, y, mid: (r.top + r.bottom) / 2 + scrollY, top: r.top + scrollY, low: r.bottom + scrollY, size: t.name === 'phone' ? r.height : r.width, tall: r.height, reads: scrollY + (e.closest('.step')?.querySelector('h2') || e).getBoundingClientRect().top, travel: e.hasAttribute('data-travel'), turns: +(e.dataset.turns || 0), screen: +(e.dataset.screen || 0) };
       }).sort((a, b) => a.mid - b.mid);
     }
     const top = document.querySelector('.ledge');
@@ -348,7 +348,10 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel }
     p.screen = near.screen;
     // The phone lies on the rug until you get there. Then it's picked up, wakes, and shows who owes whom.
     if (near.pose.rises && !calm.matches) {
-      const foot = (near.y - scrollY) / vh, up = smooth(0.99, 0.68, foot), on = smooth(0.3, 0.8, up), off = smooth(0.4, 0.02, foot);
+      // The words set the time, not the phone's feet. Those are most of a window lower, so waiting for them is always late.
+      // It's up when the heading is `by` from the top, or once four fifths of it would show if the words are too far above.
+      const foot = (near.y - scrollY) / vh, done = Math.min(near.pose.by + (near.y - near.reads) / vh, 1 + near.tall / vh * 0.2);
+      const up = smooth(done + near.pose.over, done, foot), on = smooth(0.3, 0.8, up), off = smooth(0.4, 0.02, foot);
       p.lie = 1 - up; p.glow = lerp(0.1, 1, on);
       p.ry = lerp(near.pose.lying, p.ry, up) + off * 0.42; p.rz += Math.sin(up * Math.PI) * 0.05;
       p.y -= Math.sin(up * Math.PI) * p.size * 0.035;
