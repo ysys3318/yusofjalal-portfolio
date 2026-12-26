@@ -70,5 +70,13 @@
   for (const name of ['there', 'place']) { const place = asked.get(name); if (!PLACES[place]) continue; const home = w.homeOf(place); picks[home] = null; shift[home] = HOMES[home].places.indexOf(place) - turn(home) + shift[home]; if (name === 'place') w.home = home; }
   if (['day', 'night'].includes(asked.get('sky'))) w.sky = asked.get('sky');
   root.classList.replace('flat', 'js');
+  // How much of the screen the browser's own bars leave. Measured once, because it changes while you scroll.
+  const measure = () => {
+    const ruler = root.appendChild(document.createElement('i')); ruler.style.cssText = 'position:absolute;visibility:hidden;height:100svh';
+    const h = ruler.offsetHeight || innerHeight; ruler.remove();
+    root.classList.toggle('short', innerWidth <= 760 && h > innerWidth && h < 840); root.classList.toggle('tiny', innerWidth <= 350 || h > innerWidth && h < 690 && innerWidth <= 760);
+  };
+  let across = innerWidth; measure();
+  addEventListener('resize', () => { if (innerWidth !== across) { across = innerWidth; measure(); } });
   w.dress();
 })();

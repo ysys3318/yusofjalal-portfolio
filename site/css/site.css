@@ -21,7 +21,7 @@
   background: var(--page); color: var(--ink); -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;
 }
 /* Colors fade when you change homes, never while the page is first appearing. */
-.painted { transition: background-color .6s, color .6s; }
+.painted, .painted body { transition: background-color .6s, color .6s; }
 /* Art pixels come in even sizes: whole or alternating screen pixels, never a mix that makes dithering shimmer.
    Width is always covered. If the height falls a little short, the sky's own top color carries on above it. */
 @supports (width: round(up, 1px, 1px)) {
@@ -29,7 +29,13 @@
   @media (min-resolution: 2.5dppx) { :root { --dot: calc(1px / 6); } }
 }
 * { box-sizing: border-box; margin: 0; }
-body { position: relative; overflow-x: clip; }
+/* Links into a page stop below the bar. */
+html { scroll-padding-top: 84px; }
+@media (max-width: 760px) { html { scroll-padding-top: 100px; } }
+body { position: relative; overflow-x: clip; background: var(--page); }
+main { background: var(--page); }
+/* Safari colors the strip behind the clock and battery like the body. At the top of a page, that's the sky. */
+:root:not(.past) body { background: var(--top); }
 a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1.5px; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
 img { display: block; }
@@ -62,10 +68,10 @@ h1 :lang(ar) { display: block; width: fit-content; margin: -.02em 0 0; font-size
 .community > .wrap > .fine { grid-column: 1 / -1; max-width: 44em; }
 .go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
 .solid { display: inline-block; padding: .74em 1.25em; background: var(--accent); color: var(--on); font-weight: 640; text-decoration: none; clip-path: var(--pixel); transition: background-color .15s, color .15s; }
-.solid:hover { background: var(--ink); color: var(--page); }
+@media (hover: hover) { .solid:hover { background: var(--ink); color: var(--page); } }
 .solid:focus-visible { outline-color: var(--on); outline-offset: -8px; }
 .plain { font-weight: 600; padding: .4em 0; }
-.plain:hover { text-decoration-thickness: 3px; }
+@media (hover: hover) { .plain:hover { text-decoration-thickness: 3px; } }
 
 /* ---------- Bar ---------- */
 /* Who and where on the left, the pages on the right. The pages stand on a plate of their own, so they never sink into a painting. */
@@ -77,10 +83,11 @@ h1 :lang(ar) { display: block; width: fit-content; margin: -.02em 0 0; font-size
 .spot-on b { font-weight: 640; }
 .spot-on svg { width: 14px; height: 18px; fill: currentColor; shape-rendering: crispEdges; }
 .spot-on b, .spot-on time { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .28s steps(7); }
-.spot-on:is(:hover, [aria-expanded=true]) b { background-size: 100% 2px; }
+.spot-on[aria-expanded=true] b { background-size: 100% 2px; }
+@media (hover: hover) { .spot-on:hover b { background-size: 100% 2px; } }
 .bar ul { display: flex; background: var(--page); clip-path: var(--pixel); transition: background-color .3s; }
 .bar nav a { display: block; padding: 11px 14px; transition: background-color .12s, color .12s; }
-.bar nav a:hover { background: var(--ink); color: var(--page); }
+@media (hover: hover) { .bar nav a:hover { background: var(--ink); color: var(--page); } }
 .bar nav a[aria-current] { background: var(--accent); color: var(--on); }
 .bar nav a:focus-visible { outline-color: var(--ink); outline-offset: -5px; }
 .bar nav a[aria-current]:focus-visible { outline-color: var(--on); }
@@ -88,7 +95,7 @@ h1 :lang(ar) { display: block; width: fit-content; margin: -.02em 0 0; font-size
 .sky svg { width: 22px; height: 22px; fill: currentColor; shape-rendering: crispEdges; }
 [data-light=day] .sun, [data-light=night] .moon { display: none; }
 .past .bar { background: var(--page); }
-.reading .bar:not(:focus-within), .ending .bar:not(:focus-within) { translate: 0 -100%; }
+.reading .bar:not(:has(:focus-visible)), .ending .bar:not(:has(:focus-visible)) { translate: 0 -100%; }
 
 /* ---------- The atlas: which place, and in what light ---------- */
 .atlas { position: fixed; z-index: 6; inset: 72px auto auto var(--edge); margin: 0; width: min(478px, calc(100vw - 2 * var(--edge))); max-height: calc(100dvh - 88px); overflow: auto; padding: 22px 24px 20px; border: 0; background: var(--page); color: var(--ink); clip-path: var(--pixel); }
@@ -101,7 +108,7 @@ h1 :lang(ar) { display: block; width: fit-content; margin: -.02em 0 0; font-size
 /* Postcards: one sheet, six places across, day above night. */
 .atlas i { display: block; height: 84px; background: url(/worlds/cards.png) calc(50% + (62px - var(--card) * 132px)) calc(var(--night, 0) * -84px) / 792px 168px; background-position-x: calc(-132px * var(--card) - (132px - 100cqw) / 2); image-rendering: pixelated; box-shadow: inset 0 0 0 2px #0003; }
 .atlas li { container-type: inline-size; }
-.atlas li button:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+@media (hover: hover) { .atlas li button:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; } }
 .atlas li [aria-pressed=true] i { box-shadow: inset 0 0 0 4px var(--accent), inset 0 0 0 6px var(--page); }
 .atlas li [aria-pressed=true] b { color: var(--accent); }
 .mood, .auto { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; margin-top: 20px; }
@@ -110,7 +117,7 @@ h1 :lang(ar) { display: block; width: fit-content; margin: -.02em 0 0; font-size
 .mood p { font-weight: 620; font-size: 16px; line-height: 1.25; }
 .mood div { display: flex; }
 .atlas :is(.mood button, [data-auto]) { min-height: 40px; padding: 0 15px; font-size: 16px; font-weight: 640; background: color-mix(in srgb, var(--rule) 55%, var(--page)); }
-.atlas :is(.mood button, [data-auto]):hover { background: var(--ink); color: var(--page); }
+@media (hover: hover) { .atlas :is(.mood button, [data-auto]):hover { background: var(--ink); color: var(--page); } }
 .atlas :is(.mood button, [data-auto])[aria-pressed=true] { background: var(--accent); color: var(--on); }
 .auto { margin-top: 12px; justify-content: flex-start; }
 .auto button { flex: none; clip-path: var(--pixel); }
@@ -133,7 +140,7 @@ h1 :lang(ar) { display: block; width: fit-content; margin: -.02em 0 0; font-size
 .intro .go { margin-top: 1.2em; gap: 14px; }
 /* Out here the background is a city, so the second button gets a wall of its own. */
 .intro .plain { padding: .74em 1.25em; background: var(--page); text-decoration: none; clip-path: var(--pixel); transition: background-color .15s, color .15s; }
-.intro .plain:hover { background: var(--ink); color: var(--page); }
+@media (hover: hover) { .intro .plain:hover { background: var(--ink); color: var(--page); } }
 .intro .plain:focus-visible { outline-color: var(--ink); outline-offset: -8px; }
 .low .intro { max-width: 70%; top: clamp(92px, 19%, 150px); }
 /* Short enough to stop before Makkah's clock tower. */
@@ -167,7 +174,8 @@ main > .wrap, main > .band { position: relative; }
 .rows > li::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--rule) 0 4px, transparent 4px 8px); }
 .rows b { font-size: clamp(23px, 1.9vw, 31px); font-weight: 660; font-stretch: 104%; line-height: 1.16; letter-spacing: -.022em; }
 .rows b, .project h2 a { width: fit-content; background: linear-gradient(currentColor, currentColor) 0 100% / 0 3px no-repeat; transition: background-size .3s steps(8); }
-.rows a:is(:hover, :focus-visible) b, .project h2 a:hover { background-size: 100% 3px; }
+.rows a:focus-visible b, .project h2 a:focus-visible { background-size: 100% 3px; }
+@media (hover: hover) { .rows a:hover b, .project h2 a:hover { background-size: 100% 3px; } }
 .rows span { color: var(--soft); max-width: 34em; text-wrap: pretty; }
 .rows.big b { font-size: clamp(30px, 3.3vw, 52px); font-weight: 760; font-stretch: 118%; }
 
@@ -175,10 +183,10 @@ main > .wrap, main > .band { position: relative; }
 .summary { padding-top: clamp(96px, 9vw, 150px); }
 .summary p { max-width: 21em; font-size: clamp(23px, 2.35vw, 38px); line-height: 1.34; letter-spacing: -.022em; font-weight: 520; text-wrap: pretty; }
 .summary a { font-weight: 700; text-decoration-thickness: 2px; }
-.summary a:hover { color: var(--accent); }
+@media (hover: hover) { .summary a:hover { color: var(--accent); } }
 
 /* ---------- Achievements ---------- */
-.entries > li, .years > li { position: relative; scroll-margin-top: 90px; }
+.entries > li, .years > li { position: relative; }
 .entries > li::before, .years > li::before, .things > li::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--rule) 0 4px, transparent 4px 8px); }
 .entry { --when: max(9.6rem, 17%); --gap: clamp(20px, 2.6vw, 46px); }
 .entry .head { display: grid; grid-template-columns: var(--when) minmax(0, 4fr) minmax(0, 5fr) 26px; gap: 6px var(--gap); align-items: baseline; padding-block: clamp(22px, 2vw, 32px); }
@@ -190,7 +198,7 @@ summary { cursor: pointer; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 .entry summary::after { content: ""; align-self: center; width: 18px; height: 18px; background: linear-gradient(currentColor, currentColor) 50% / 100% 4px no-repeat, linear-gradient(currentColor, currentColor) 50% / 4px 100% no-repeat; transition: rotate .2s steps(4); }
 .entry details[open] summary::after { background-size: 100% 4px, 4px 0; }
-.entry summary:hover h3 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .16em; }
+@media (hover: hover) { .entry summary:hover h3 { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .16em; } }
 .entry .more { margin-left: calc(var(--when) + var(--gap)); padding-bottom: clamp(30px, 3.4vw, 54px); max-width: 44rem; }
 .entry .more p + p { margin-top: .9em; }
 .entry .org { color: var(--soft); }
@@ -199,7 +207,7 @@ summary::-webkit-details-marker { display: none; }
 .proof a { position: relative; display: block; width: min(100%, 460px); background: #fff; }
 .proof img { width: 100%; height: auto; }
 .proof span { position: absolute; left: 0; bottom: 0; padding: .5em .9em; background: var(--ink); color: var(--page); font-weight: 640; }
-.proof a:hover span { background: var(--accent); color: var(--on); }
+@media (hover: hover) { .proof a:hover span { background: var(--accent); color: var(--on); } }
 .proof figcaption { margin-top: .7em; font-size: .86em; color: var(--soft); }
 /* The wall. Frames hang from a nail and sway when you touch them. */
 .wall { display: grid; grid-template-columns: minmax(0, 1fr) clamp(170px, 17vw, 270px); gap: 0 clamp(28px, 4vw, 70px); }
@@ -210,7 +218,8 @@ summary::-webkit-details-marker { display: none; }
 .frame { position: relative; display: block; border: 9px solid; border-color: #a5734e #6b452e #4a2f20 #8a5c3d; background: #fff; box-shadow: 0 0 0 2px #2e1c12, 8px 10px 0 2px #0002; transform-origin: 50% -18px; }
 .frame::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 2px #d8b13f, inset 0 5px 0 #0002; pointer-events: none; }
 .frame img { width: 100%; height: auto; aspect-ratio: 1.42; object-fit: contain; }
-.frame:is(:hover, :focus-visible) { animation: sway 1.5s steps(14); }
+.frame:focus-visible { animation: sway 1.5s steps(14); }
+@media (hover: hover) { .frame:hover { animation: sway 1.5s steps(14); } }
 .frames p { margin-top: 18px; line-height: 1.3; }
 .frames b { font-weight: 680; } .frames span { color: var(--soft); }
 @keyframes sway { 0%, 100% { rotate: 0deg; } 16% { rotate: 1.8deg; } 38% { rotate: -1.3deg; } 60% { rotate: .8deg; } 80% { rotate: -.4deg; } }
@@ -238,7 +247,7 @@ summary::-webkit-details-marker { display: none; }
   .awards .hanging { order: -1; width: min(44vw, 240px); margin: -86px auto 48px; }
   .awards .hanging .fine { width: 80vw; margin-left: calc(50% - 40vw); }
 }
-.years a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .16em; }
+@media (hover: hover) { .years a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .16em; } }
 
 /* ---------- Is the trend real? ---------- */
 .lab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(36px, 4vw, 64px) clamp(28px, 6vw, 110px); align-items: center; padding-block: clamp(60px, 8vw, 130px) clamp(40px, 5vw, 80px); }
@@ -282,7 +291,7 @@ summary::-webkit-details-marker { display: none; }
 .things a { display: block; padding-block: 18px 24px; text-decoration: none; }
 .things b { display: block; font-size: clamp(25px, 2.15vw, 35px); font-weight: 760; font-stretch: 116%; line-height: 1.1; letter-spacing: -.035em; }
 .things span { display: block; margin-top: .45em; max-width: 25em; color: var(--soft); text-wrap: pretty; }
-.things a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .16em; }
+@media (hover: hover) { .things a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .16em; } }
 .bench { position: relative; z-index: 0; height: calc(300 * var(--spx)); --at: 50%; overflow-x: clip; background: var(--desk) var(--at) 100% / calc(640 * var(--spx)) 200% no-repeat, var(--desk) var(--at) 0 / calc(640 * var(--spx)) 200% no-repeat; image-rendering: pixelated; }
 .bench.live { background: var(--desk) var(--at) 0 / calc(640 * var(--spx)) 200% no-repeat; }
 .bench canvas, .spot { --x: 0; --y: 0; --w: 640; --h: 300; position: absolute; left: calc((100% - 640 * var(--spx)) * var(--share, .5) + var(--x) * var(--spx)); top: calc(var(--y) * var(--spx)); width: calc(var(--w) * var(--spx)); height: calc(var(--h) * var(--spx)); }
@@ -344,7 +353,7 @@ summary::-webkit-details-marker { display: none; }
 .shares { display: flex; gap: 6px; }
 .shares button { width: 44px; }
 .shares button[aria-pressed=false] { background: var(--rule); color: var(--soft); }
-.payer:hover, .shares button:hover { filter: brightness(1.14); }
+@media (hover: hover) { .payer:hover, .shares button:hover { filter: brightness(1.14); } }
 .split button:focus-visible { outline-color: var(--page); outline-offset: -8px; }
 .friends canvas { display: block; width: calc(264 * var(--px)); max-width: 100%; aspect-ratio: 220 / 112; margin-inline: auto; image-rendering: pixelated; }
 .friends > ul:not(.pays) { display: grid; grid-template-columns: repeat(4, 1fr); width: calc(264 * var(--px)); max-width: 100%; margin: 6px auto 0; text-align: center; }
@@ -360,12 +369,13 @@ summary::-webkit-details-marker { display: none; }
 .pin { position: absolute; left: 0; top: 0; padding: .3em .7em .36em; font: 560 clamp(20px, 1.7vw, 27px)/1.05 "Handjet", ui-monospace, monospace; white-space: nowrap; color: var(--page); background: var(--ink); clip-path: var(--pixel); }
 .pin b { font-weight: 680; }
 .pin[aria-pressed=true] { background: var(--accent); color: var(--on); }
-.pin:is(:hover, :focus-visible) b { text-decoration: underline; text-underline-offset: .16em; }
+.pin:focus-visible b { text-decoration: underline; text-underline-offset: .16em; }
+@media (hover: hover) { .pin:hover b { text-decoration: underline; text-underline-offset: .16em; } }
 .story .mac { width: 88%; justify-self: center; aspect-ratio: 1.42; }
 .story { position: relative; }
 .prose .lead { font-size: clamp(27px, 3vw, 46px); line-height: 1.2; letter-spacing: -.026em; font-weight: 600; max-width: 21em; }
 
-.project { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(24px, 4vw, 72px); padding-block: clamp(34px, 4.4vw, 68px); position: relative; scroll-margin-top: 40px; }
+.project { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: clamp(24px, 4vw, 72px); padding-block: clamp(34px, 4.4vw, 68px); position: relative; }
 .project + .project::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--rule) 0 4px, transparent 4px 8px); }
 .project header { grid-column: 1; }
 .project img { width: 76px; height: 76px; border-radius: 17px; margin-bottom: 22px; }
@@ -375,7 +385,7 @@ summary::-webkit-details-marker { display: none; }
 .extra summary { width: fit-content; padding: .3em 0; font-weight: 660; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .22em; }
 .extra summary::before { content: "+"; display: inline-block; width: 1.1em; font-weight: 800; }
 .extra[open] summary::before { content: "–"; }
-.extra summary:hover { text-decoration-thickness: 3px; }
+@media (hover: hover) { .extra summary:hover { text-decoration-thickness: 3px; } }
 .extra div { padding-top: .8em; }
 .project h2 a { text-decoration: none; }
 .project > div { grid-column: 2; max-width: 35em; }
@@ -392,7 +402,7 @@ summary::-webkit-details-marker { display: none; }
 .icons { display: flex; flex-wrap: wrap; gap: clamp(12px, 3vw, 52px); margin-block: 2.2em 2.6em; }
 .icons button { border-radius: 23%; }
 .icons img { width: clamp(56px, 12.6vw, 208px); height: auto; border-radius: 23%; transition: translate .25s; }
-.icons button:hover img { translate: 0 -6px; }
+@media (hover: hover) { .icons button:hover img { translate: 0 -6px; } }
 .icons [aria-pressed=true] { box-shadow: 0 0 0 4px var(--tint), 0 0 0 8px #fbf4e4; }
 .icons button:focus-visible { outline-color: #fff; outline-offset: 10px; }
 .band .solid { background: #fbf4e4; color: var(--tint); }
@@ -403,7 +413,8 @@ summary::-webkit-details-marker { display: none; }
 .onward a { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4px clamp(24px, 4vw, 72px); align-items: baseline; padding-top: clamp(24px, 2.4vw, 38px); text-decoration: none; }
 .onward .when { grid-column: 1; color: var(--accent); }
 .onward b { grid-column: 1; width: fit-content; font: 400 clamp(46px, 6vw, 104px)/.95 "Lalezar", "Mona Sans", sans-serif; letter-spacing: -.012em; background: linear-gradient(currentColor, currentColor) 0 94% / 0 .06em no-repeat; transition: background-size .35s steps(9); }
-.onward a:is(:hover, :focus-visible) b { background-size: 100% .06em; }
+.onward a:focus-visible b { background-size: 100% .06em; }
+@media (hover: hover) { .onward a:hover b { background-size: 100% .06em; } }
 .onward a > span:last-child { color: var(--soft); max-width: 24em; text-wrap: pretty; }
 
 /* ---------- Departures: where the rest of the site is ---------- */
@@ -429,12 +440,12 @@ summary::-webkit-details-marker { display: none; }
 @keyframes flip { from { transform: scaleY(.35); } } @keyframes flop { from { transform: scaleY(.36); } }
 .to .ar { grid-column: 3; justify-self: end; margin: 0; font-size: clamp(22px, 2vw, 32px); line-height: 1.2; color: #f3efe4; }
 .to .what { grid-column: 2 / -1; font-weight: 520; text-wrap: pretty; }
-.to:hover .what, .to:focus-visible .what { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
-.to:hover .gate { background: #fff; }
+.to:focus-visible .what { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+@media (hover: hover) { .to:hover .gate { background: #fff; } .to:hover .what { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; } }
 .board :focus-visible { outline-color: var(--letter); }
 .via { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 4px 0 0 calc(var(--num) * 1.75 + var(--col)); font-size: .92em; color: #a9b6bf; }
 .via a { padding: 5px 0; color: #dfe6e8; text-decoration-color: #5c6b77; }
-.via a:hover { color: #fff; text-decoration-color: currentColor; }
+@media (hover: hover) { .via a:hover { color: #fff; text-decoration-color: currentColor; } }
 .via span { padding: 5px 0; font: 560 1.2em/1.25 "Handjet", ui-monospace, monospace; }
 /* With room to spare, what's there sits beside the name instead of under it. */
 @media (min-width: 1000px) {
@@ -459,10 +470,11 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
 .foot .there { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; }
 .find { display: flex; flex-wrap: wrap; gap: 0 .42em; font: 400 3.9vw/.95 "Lalezar", "Mona Sans", sans-serif; margin-bottom: .35em; }
 .find a { display: block; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 92% / 0 .07em no-repeat; transition: background-size .3s steps(8); }
-.find a:is(:hover, :focus-visible) { background-size: 100% .07em; }
+.find a:focus-visible { background-size: 100% .07em; }
+@media (hover: hover) { .find a:hover { background-size: 100% .07em; } }
 .links { display: flex; flex-wrap: wrap; gap: 4px clamp(18px, 2.2vw, 34px); margin-top: 22px; font-weight: 600; }
 .links a { display: block; padding: 8px 0; text-decoration-color: transparent; transition: text-decoration-color .15s; }
-.links a:hover { text-decoration-color: currentColor; }
+@media (hover: hover) { .links a:hover { text-decoration-color: currentColor; } }
 
 /* Covers the page while it changes. The bar stays put. */
 .veil { position: fixed; z-index: 4; left: 0; top: 0; image-rendering: pixelated; pointer-events: none; }
@@ -554,10 +566,16 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
   .intro .go { margin-top: 1em; }
   /* The tower stands below the buttons and above the Mac, so nothing covers its clock or its words. */
   [data-place=makkah] .view:not(.low) .art canvas { bottom: calc(-32 * var(--px)); }
+  /* Browser bars take a lot of a phone's height. The tower then stands as low as the Mac allows, and both make room for it. */
+  .short[data-place=makkah] .view:not(.low) { --mac: min(68vw, 34svh); }
+  .short[data-place=makkah] .view:not(.low) .art canvas { bottom: calc(.85 * var(--mac) + 4px - 218 * var(--px)); }
+  .short[data-place=makkah] .view:not(.low) .intro { top: 104px; }
+  .short[data-place=makkah]:not(.tiny) .view:not(.low) h1 { font-size: 15vw; }
   .view { --mac: min(72vw, 40svh); }
   .view.low { --view: 58svh; --mac: min(56vw, 32svh); }
   /* The clock tower goes under the title and left of the device. */
   [data-place=makkah] .view.low { --lift: 138; --focus: 400; }
+  [data-page=talatna][data-place=makkah] .view.low { --lift: 158; }
   /* The lighthouse and Riyadh's spire stop just short of the words above them. */
   [data-place=cove] .view:not(.low) .art canvas { bottom: calc(-18 * var(--px)); }
   [data-place=cove] .view.low { --lift: 102; }
@@ -612,18 +630,12 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
   .intro .go { flex-wrap: nowrap; gap: 10px; font-size: 15.5px; }
   .intro .go .solid, .intro .plain { padding-inline: 14px; white-space: nowrap; }
 }
-/* On short phones the gap for the clock tower is small, so its height is worked out from the top of the Mac. */
-@media (max-width: 760px) and (max-height: 770px) and (max-aspect-ratio: 1/1) {
-  [data-place=makkah] .view:not(.low) .art canvas { bottom: calc(.68 * var(--mac) + 8px - 218 * var(--px)); }
-}
 /* Small phones: both names on one line, and shorter lines. */
-@media (max-width: 350px), (max-height: 700px) and (max-aspect-ratio: 1/1) {
-  .view:not(.low) .intro { top: 104px; }
-  .view:not(.low) h1 { display: flex; align-items: baseline; justify-content: space-between; font-size: 12.7vw; white-space: nowrap; }
-  .view:not(.low) h1 :lang(ar) { margin: 0; font-size: .5em; line-height: 1; }
-  .view:not(.low) .intro .lead { max-width: none; font-size: 16.5px; }
-  .view:not(.low) .intro .go { margin-top: .6em; }
-}
+.tiny .view:not(.low) .intro { top: 104px; }
+.tiny .view:not(.low) h1 { display: flex; align-items: baseline; justify-content: space-between; font-size: 12.7vw; white-space: nowrap; }
+.tiny .view:not(.low) h1 :lang(ar) { margin: 0; font-size: .5em; line-height: 1; }
+.tiny .view:not(.low) .intro .lead { max-width: none; font-size: 16.5px; }
+.tiny .view:not(.low) .intro .go { margin-top: .6em; }
 @media (max-width: 350px) {
   .bar ul { font-size: 14px; } .bar nav a { padding-inline: 3px; } .spot-on { font-size: 20px; }
   .bills li { column-gap: 12px; }
