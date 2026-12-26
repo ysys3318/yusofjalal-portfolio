@@ -149,4 +149,4 @@ datePalm(F, 612, 322, 150, 50, 5, 0, 150); datePalm(F, 566, 326, 98, 36, 6, 0, 1
 for (const [cx, cy, r, s] of [[628, 316, 13, 1], [584, 326, 10, 2], [545, 328, 7, 3]]) for (let k = 0; k < 46; k++) { const a = -Math.PI * hash(k, s, 1), l = r * (.5 + .6 * hash(k, s, 2)); for (let i = 0; i < l; i++) F.put(cx + Math.cos(a) * i * 1.2, cy + Math.sin(a) * i + i * i / l * .22, ramp(FROND, .25 + i / l * .6 + (hash(k, s, 3) - .5) * .4, cx + i, cy, .5), SWAY(Math.round(40 * i / l))); }
 
 print(resolve([S, K, M, F], PALETTE, { seam: .85 }), 'colours');
-save(arguments[0] + '/jeddah', [S, K, M, F]);
+save(arguments[0] + '/jeddah-day', [S, K, M, F]);

@@ -4,26 +4,31 @@ site = "https://yusofjalal.com"
 github = "https://github.com/ysys3318"
 linkedin = "https://www.linkedin.com/in/yusof-jalal"
 email = "portfolio@example.com"
-lead = "I build apps, compete in C++ and run a study community of 47."
-summary = "Student developer in Saudi Arabia, raised in Halifax, Canada. Released Talatna, an iOS app for splitting group expenses, in July 2026. National informatics olympiad finalist and ATHKA 2024 bronze medalist."
+lead = "I build software, compete in national programming olympiads and lead a study network of 47 students."
+# For the résumé and search results.
+summary = "Student developer in Saudi Arabia, raised in Halifax, Canada. Creator of Talatna, an iOS app published on the App Store. National bronze medalist in programming and artificial intelligence (ATHKA 2024), national informatics finalist (NSMO 2026), and founder of an independent academic support network serving 47 students."
 
 # Shown on About, in this order.
 [[skill]]
-name = "Code"
-text = "Python, C++ and Swift. Scratch came first."
+name = "Programming"
+text = "Python, C++ and Swift, with a foundation in algorithms and data structures from competitive programming."
 
 [[skill]]
-name = "AI tools"
-text = "Claude Code, Codex, agents and subagents, MCP servers, local models."
+name = "AI engineering tools"
+text = "Claude Code, Codex, agents and subagents, MCP servers and locally run models."
 
 [[skill]]
-name = "Hardware"
-text = "Soldering, screen and joystick replacement, Arduino Uno, micro:bit."
+name = "Data"
+text = "Python for data analysis, visual machine learning workflows in Orange, and AI models on Hugging Face."
 
 [[skill]]
-name = "Making"
-text = "Tinkercad, slicing and 3D printing, printer repair."
+name = "Electronics and repair"
+text = "Soldering, screen and joystick replacement, Arduino Uno and micro:bit."
+
+[[skill]]
+name = "Design and fabrication"
+text = "3D modeling in Tinkercad, slicing, 3D printing and printer maintenance."
 
 [[skill]]
 name = "Languages"
-text = "English and Arabic. About two years of Japanese, and French at school."
+text = "English and Arabic, about two years of Japanese, and French at school."

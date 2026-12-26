@@ -16,12 +16,22 @@ import tomllib
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 SITE = ROOT / "site"
-NAV = [("/projects/", "Projects"), ("/achievements/", "Achievements"), ("/about/", "About"), ("/contact/", "Contact")]
+NAV = [("/", "Home"), ("/projects/", "Projects"), ("/achievements/", "Achievements"), ("/about/", "About"), ("/contact/", "Contact")]
 WHERE = {
     "home": "index.html", "projects": "projects/index.html", "talatna": "projects/talatna/index.html", "achievements": "achievements/index.html",
     "about": "about/index.html", "contact": "contact/index.html", "credits": "credits/index.html", "404": "404.html",
 }
 KINDS = ["competition", "certificate", "program", "school"]
+# The departures board that closes Home. Each destination, what's there, its name in Arabic, and stops worth knowing about.
+BOARD = [
+    ("/projects/", "Projects", "المشاريع", "Software, data, AI and custom hardware",
+     [("Talatna’s live demo", "/projects/talatna/#try"), ("Mizan", "/projects/#mizan"), ("JARVIS", "/projects/#jarvis"), ("Fabrication", "/projects/#prints")]),
+    ("/achievements/", "Achievements", "الإنجازات", "Olympiads, certificates and academic awards",
+     [("Certificate wall", "/achievements/#wall"), ("Competitions", "/achievements/#competitions"), ("Mawhiba", "/achievements/#programs")]),
+    ("/about/", "About", "عني", "My story, from Halifax to Saudi Arabia",
+     [("Leading the study network", "/about/#community"), ("Skills", "/about/#skills")]),
+    ("/contact/", "Contact", "تواصل", "The best ways to reach me", []),
+]
 
 
 def read(name):
@@ -106,7 +116,8 @@ def entry_list(kind):
 
 
 def home_awards():
-    out = [f'<li><a href="/achievements/#{e["id"]}"><span class="when">{e["when"]}</span><b>{e["name"]}<small>{e.get("result", "")}</small></b><span>{e["line"]}</span></a></li>' for e in sorted((e for e in entries if "home" in e), key=lambda e: e["home"])]
+    """The result comes first, then where it was earned."""
+    out = [f'<li><a href="/achievements/#{e["id"]}"><b>{e.get("home_title", e["name"])}</b><span>{e.get("home_line", e["line"])}</span><span class="when">{e["when"]}</span></a></li>' for e in sorted((e for e in entries if "home" in e), key=lambda e: e["home"])]
     return '<ul class="years">\n    ' + "\n    ".join(out) + "\n  </ul>"
 
 
@@ -130,11 +141,30 @@ def skills():
     return '<dl class="skills">\n    ' + "\n    ".join(f"<div><dt>{s['name']}</dt><dd>{s['text']}</dd></div>" for s in person["skill"]) + "\n  </dl>"
 
 
+def board():
+    """Real links in real text. living.js turns the names into flaps."""
+    out = []
+    for k, (to, name, arabic, what, stops) in enumerate(BOARD):
+        links_to = " ".join(f'<a href="{t}">{n}</a>' for n, t in stops)
+        via = f'<p class="via"><span>Via</span> {links_to}</p>' if stops else ""
+        out.append(f'<li><a class="to" href="{to}"><i class="gate" aria-hidden="true">{k + 1}</i><b data-flap>{name}</b><span class="ar" lang="ar" dir="rtl" aria-hidden="true">{arabic}</span><span class="what">{what}</span></a>{via}</li>')
+    return '<ul class="rows-of">\n      ' + "\n      ".join(out) + "\n    </ul>"
+
+
+def onward(text):
+    """The way to the next page, at the end of each one: "/achievements/ Achievements | one line about it"."""
+    if not text:
+        return ""
+    to, rest = text.split(" ", 1)
+    name, line = rest.split(" | ")
+    return f'<section class="wrap onward">\n  <a href="{to}"><span class="when">Next stop</span><b>{name}</b><span>{line}</span></a>\n</section>'
+
+
 def lists():
     c = activities["community"]
     return {
-        **{f"entries:{k}": entry_list(k) for k in KINDS}, "home-awards": home_awards(), "wall": wall(), "medal": HANGING, "project-list": project_list(), "jobs": jobs(), "skills": skills(),
-        "name": person["name"], "site": person["site"], "email": person["email"], "github": person["github"], "linkedin": person["linkedin"], "name-ar": person["name_ar"], "lead": person["lead"], "members": str(c["members"]), "community-note": c["note"], "community-line": c["line"],
+        **{f"entries:{k}": entry_list(k) for k in KINDS}, "home-awards": home_awards(), "board": board(), "wall": wall(), "medal": HANGING, "project-list": project_list(), "jobs": jobs(), "skills": skills(),
+        "name": person["name"], "site": person["site"], "email": person["email"], "github": person["github"], "linkedin": person["linkedin"], "name-ar": person["name_ar"], "lead": person["lead"], "members": str(c["members"]), "community-note": c["note"], "community-line": c["line"], "community-about": c["about"], "community-name": c["name"], "community-role": c["role"], "community-when": c["when"],
     }
 
 
@@ -142,7 +172,7 @@ def lists():
 def links(url):
     out = []
     for to, name in NAV:
-        here = ' aria-current="page"' if url == to else ' aria-current="true"' if url.startswith(to) else ""
+        here = ' aria-current="page"' if url == to else ' aria-current="true"' if to != "/" and url.startswith(to) else ""
         out.append(f'<li><a href="{to}"{here}>{name}</a></li>')
     return "\n      ".join(out)
 
@@ -159,7 +189,8 @@ def build():
         data = dict(line.split(": ", 1) for line in head.splitlines())
         url = "/" + path.removesuffix("index.html")
         page = layout
-        for k, v in {"main": body.rstrip(), **data, "nav": links(url), "page": name, **made}.items():
+        way = onward(data.pop("next", ""))
+        for k, v in {"main": body.rstrip() + ("\n\n" + way if way else ""), **data, "nav": links(url), "page": name, **made}.items():
             page = page.replace("{{" + k + "}}", v)
         left = re.findall(r"\{\{.*?\}\}", page)
         if left:
@@ -183,7 +214,7 @@ def resume():
     for kind, title in (("competition", "Competitions"), ("certificate", "Certificates"), ("program", "Programs"), ("school", "School")):
         out += [f"## {title}", ""] + [f"- **{e['name']}{': ' + e['result'] if 'result' in e else ''}** ({e['when']}). {e['org']}. {plain(e['line'])}" for e in entries if e["kind"] == kind and e.get("resume")] + [""]
     c = activities["community"]
-    out += ["## Leadership", "", f"**{c['name']}** ({c['when'].lower()}). {c['line']} {c['members']} members. {c['note']}", "", "## Skills", ""] + [f"- **{s['name']}:** {s['text']}" for s in person["skill"]]
+    out += ["## Leadership", "", f"**{c['role']}**, {c['name']} ({c['when']}). {c['line']} {c['about']}", ""] + [f"- **{a}.** {b}" for a, b in c["jobs"]] + ["", c["note"], "", "## Skills", ""] + [f"- **{s['name']}:** {s['text']}" for s in person["skill"]]
     to = ROOT / "private" / "resume-draft.md"
     to.parent.mkdir(exist_ok=True)
     to.write_text("\n".join(out) + "\n")

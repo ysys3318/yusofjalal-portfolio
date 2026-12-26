@@ -3,12 +3,15 @@
 id = "talatna"
 name = "Talatna"
 when = "2026"
-role = "Sole developer"
+role = "Creator and sole developer"
 icon = "/talatna/icon.webp"
 href = "/projects/talatna/"
-line = "An iOS app that works out who owes whom after an outing. It’s my first release."
-body = ["I planned the features, built it with AI coding agents, tested it with about ten people and released it on the App Store in July 2026, in English and Arabic."]
-links = [["How I made it", "/projects/talatna/"], ["App Store", "https://apps.apple.com/sa/app/id6788519612"]]
+line = "An iOS app that works out who owes whom after a shared outing, published on the App Store in July 2026."
+body = [
+  "I own the product from end to end. I defined its features, gathered feedback from about 30 people, ran a beta with about ten testers, localized it in English and Arabic, and maintain it through new versions.",
+  "Development was AI-assisted. I directed coding agents feature by feature, tested what they produced and decided what was ready to ship.",
+]
+links = [["Explore Talatna", "/projects/talatna/"], ["View on the App Store", "https://apps.apple.com/sa/app/id6788519612"]]
 source = "Published portfolio record."
 resume = true
 
@@ -17,13 +20,13 @@ id = "mizan"
 name = "Mizan"
 when = "November 2026"
 role = "Contributor, team of four"
-line = "Is the trend real? Mizan tests changes in NASA climate records before calling them trends."
-body = ["Our team’s entry for the NASA Space Apps Challenge 2026. The idea and the first version came from our team leader. I joined in to investigate issues, test changes and improve the documentation, working with AI coding agents."]
+line = "A statistical tool that tests whether changes in NASA climate records are genuine trends or noise."
+body = ["Our team’s entry for the 2026 NASA Space Apps Challenge. The concept and first version came from our team leader. I contributed data validation, automated tests, issue investigation and documentation, working with AI coding agents."]
 links = [["Open the app", "https://mizan-trends.streamlit.app"], ["Code on GitHub", "https://github.com/Kuriyeatsuchi/Mizan"]]
-more_title = "What I worked on"
+more_title = "My technical contributions"
 more = [
-  "A straight line through noisy data is easy to misread. Mizan checks whether a change could be random, whether it’s really one sudden jump, and whether it survives different start and end years. Then it says Robust, Inconclusive or Abrupt shift, and why.",
-  "My largest commit added a check for 2001, when NASA’s sunlight record switched to a different source, moved the test for sudden jumps ahead of the noise test, and added 12 automated tests. I also documented the data sources and updated the team’s slides.",
+  "A straight line through noisy data is easy to misread. Mizan checks whether a change could be random, whether it is really a single sudden jump, and whether it survives different start and end years. It then reports Robust, Inconclusive or Abrupt shift, and explains why.",
+  "My largest commit added a check for 2001, when NASA’s sunlight record switched to a different source. It also moved the test for sudden jumps ahead of the noise test and added 12 automated tests. I documented the data sources and updated the team’s presentation as well.",
   "Across 15 areas of Saudi Arabia, an ordinary trend line called 319 of 525 results significant. Mizan agreed with 207.",
 ]
 source = "Published portfolio record."
@@ -33,28 +36,34 @@ resume = true
 id = "jarvis"
 name = "JARVIS"
 when = "In development"
-role = "Personal project"
-line = "A personal AI assistant that brings together voice, intelligent agents and computer interaction."
-body = ["It grew out of my interest in intelligent assistants and science fiction. It’s an ongoing project and isn’t released."]
+role = "Personal AI project"
+line = "My most ambitious ongoing project: a personal AI assistant that unites voice, intelligent agents and computer interaction."
+body = ["JARVIS grew out of an interest in intelligent assistants and science fiction. It has become the place where I explore how those technologies can work together as one system. It’s in active development and hasn’t been released."]
 source = "Published portfolio record."
 resume = true
 
 [[project]]
 id = "prints"
-name = "3D printing"
+name = "3D printing and custom fabrication"
 when = "Since grade 9"
-role = "Design, printing and orders"
-line = "I design custom pieces and print them to order, including for returning customers."
-body = ["Names and decorations, keychains, magnets, brooches and pieces with NFC tags inside. I model them in Tinkercad and print on an AnkerMake M5C that I bought in grade 9 with a cash award from Mawhiba. I look after the printer myself, repairs included."]
+role = "Independent design and production"
+line = "I design and manufacture custom pieces to order, including for customers who come back."
+body = [
+  "I manage each order from the first idea to the finished piece: 3D modeling in Tinkercad, pricing, printing and fulfillment. The work ranges from names and decorations to keychains, magnets, brooches and objects with embedded NFC tags.",
+  "I bought the printer, an AnkerMake M5C, with a cash award from Mawhiba, and I handle its maintenance and repairs myself.",
+]
 source = "Published portfolio record."
 resume = true
 
 [[project]]
 id = "repairs"
-name = "Repairs and electronics"
+name = "Device repair and electronics"
 when = "Ongoing"
-role = "Hobby"
-line = "Taking devices apart, and getting them working again."
-body = ["I’ve replaced iPad screens and soldered Hall effect joysticks into PS5 controllers, a type of sensor that doesn’t wear down the way the originals do. I’ve also built small circuits with an Arduino Uno and a micro:bit, using LEDs and buzzers."]
+role = "Hands-on technical work"
+line = "I troubleshoot, repair and upgrade consumer electronics down to the soldered component."
+body = [
+  "My repairs include replacing iPad screens and fitting PS5 controllers with Hall effect joysticks, which sense position magnetically and avoid the wear of the original parts.",
+  "I’ve also built small circuits with an Arduino Uno and a micro:bit, using LEDs and buzzers.",
+]
 source = "Published portfolio record."
-resume = false
+resume = true

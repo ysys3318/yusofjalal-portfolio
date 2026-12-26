@@ -115,4 +115,4 @@ const spruce = (x, y, h, seed, tone = 0) => { // boughs in tiers, each drooping 
 spruce(-4, 318, 176, 1); spruce(56, 306, 104, 2, .03); spruce(20, 312, 214, 3, .02); spruce(88, 318, 66, 4, .05); spruce(118, 330, 44, 6, .06); spruce(632, 312, 96, 5, -.02); spruce(606, 322, 54, 7, .02);
 const br = rng(71); for (let k = 0; k < 70; k++) { const x = br() < .7 ? br(-6, 170) : br(560, W), y = shore(clamp(x, 0, W - 1)) + br(-2, 26), s = br(4, 9); for (let i = 0; i < 26; i++) { const a = br(Math.PI), d = br(s); F.put(x + Math.cos(a) * d * 1.3, y - Math.sin(a) * d, ramp(['#0a1a1a', '#10272a', '#193a38', '#275348', '#3f6f52'], .25 + d / s * .5 + br(-.2, .2), x + i, y, .5), SWAY(20)); } if (br() < .35) { F.put(x + br(-4, 4), y - s * .6, '#d9503f'); F.put(x + br(-4, 4), y - s * .4, '#8e2f2c'); } }
 print(resolve([S, K, M, F], PALETTE, { seam: .8 }), 'colours');
-save(arguments[0] + '/harbour', [S, K, M, F]);
+save(arguments[0] + '/harbour-night', [S, K, M, F]);

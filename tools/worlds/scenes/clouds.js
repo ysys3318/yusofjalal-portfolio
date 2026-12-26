@@ -20,7 +20,7 @@ const paint = (id, cols) => {
   for (let y = 100; y < H; y++) for (let x = 0; x < W; x++) { const w = smooth(W - 80, W, x), h = lerp(hang(x), hang(x - W), w), d = (y - h + (fbm(x * .035, y * .16, 52, 3) - .5) * 44) / 9 + .5; if (d > bayer(x, y)) L.a[y * W + x] = 0; else if (!L.a[y * W + x] || y > 122) L.put(x, y, ramp(cols, .26 - (y - 120) / 160 + (fbm(x * .024, y * .08, 41, 3) - .5) * .4, x, y, .7)); }
   save(`${arguments[0]}/clouds-${id}`, [L]);
 };
-paint('makkah', ['#0a2230', '#0e2c3b', '#143a4a', '#1d4d5b', '#2f6a73', '#558b8d', '#94b8b0']);
-paint('harbour', ['#0b1530', '#101f40', '#182c55', '#24406f', '#37598c', '#5a7fb0', '#a3c0e0']);
-paint('jeddah', ['#a9cddb', '#bfdbe5', '#d3e8ee', '#e6f3f5', '#f7fcfc', '#ffffff', '#ffffff']);
-paint('gardens', ['#a9cbd0', '#bfdad9', '#d3e6e2', '#e6f1ea', '#f8fcf6', '#ffffff', '#ffffff']);
+paint('saudi-night', ['#0a2230', '#0e2c3b', '#143a4a', '#1d4d5b', '#2f6a73', '#558b8d', '#94b8b0']);
+paint('halifax-night', ['#0b1530', '#101f40', '#182c55', '#24406f', '#37598c', '#5a7fb0', '#a3c0e0']);
+paint('saudi-day', ['#a9cddb', '#bfdbe5', '#d3e8ee', '#e6f3f5', '#f7fcfc', '#ffffff', '#ffffff']);
+paint('halifax-day', ['#a9cbd0', '#bfdad9', '#d3e6e2', '#e6f1ea', '#f8fcf6', '#ffffff', '#ffffff']);

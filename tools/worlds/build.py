@@ -89,6 +89,21 @@ def dither():
     im.save(OUT / "dither.png", optimize=True)
 
 
+# The top left corner of each postcard in the atlas. The order is the same as SHEET in site/js/atlas.js.
+CARDS = {"makkah": (263, 26), "jeddah": (232, 40), "riyadh": (322, 62), "harbour": (420, 128), "gardens": (136, 128), "cove": (240, 46)}
+
+
+def cards():
+    """cards.png, a 132 x 84 piece of every place, day above night. Cut from the paintings pixel for pixel."""
+    sheet = Image.new("RGB", (132 * len(CARDS), 168), "#808080")
+    for k, (place, (x, y)) in enumerate(CARDS.items()):
+        for row, light in enumerate(("day", "night")):
+            flat = OUT / f"{place}-{light}-flat.png"
+            if flat.exists():
+                sheet.paste(Image.open(flat).convert("RGB").crop((x, y, x + 132, y + 84)), (132 * k, 84 * row))
+    sheet.quantize(256, dither=0).save(OUT / "cards.png", optimize=True)
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     look = args.pop(args.index("--look") + 1) if "--look" in args else None
@@ -97,3 +112,4 @@ if __name__ == "__main__":
     with concurrent.futures.ThreadPoolExecutor(4) as pool:
         for line in pool.map(lambda n: paint(n, look), names):
             print(line)
+    cards()

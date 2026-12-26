@@ -6,7 +6,7 @@ import {
   Scene, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector2, Vector3, WebGLRenderer, PCFShadowMap,
 } from '/vendor/three.js';
 import { load, W, H } from './scene.js';
-import { LIGHT, POSES } from './looks.js';
+import { lightOf, POSES } from './looks.js';
 import { calm } from './prefs.js';
 
 const EYE = 2500, MAC_W = 0.3126, PHONE_H = 0.1496, MEDAL_W = 0.0705, OPEN = 112 * Math.PI / 180;
@@ -16,7 +16,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const linear = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const ease = t => 1 - (1 - t) ** 3;
 
-export async function createStage({ canvas, clip, screens, macPicture }) {
+export async function createStage({ canvas, clip, screens, macPicture, onlabel }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
@@ -216,7 +216,7 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
   };
 
   /* ---------- Light taken from the painting ---------- */
-  let lamp = LIGHT.jeddah;
+  let lamp = lightOf('jeddah-day');
   /** Soft boxes, placed by angle: az 90 is towards the visitor, -90 is the horizon, 0 is right. */
   const lit = (boxes, az, el, r, g, b) => {
     for (const s of boxes) {
@@ -229,14 +229,17 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
   const mirror = (data, w, h) => {
     const t = new DataTexture(data, w, h, RGBAFormat, FloatType);
     Object.assign(t, { mapping: EquirectangularReflectionMapping, minFilter: LinearFilter, magFilter: LinearFilter, needsUpdate: true });
-    const made = pmrem.fromEquirectangular(t).texture;
+    const made = pmrem.fromEquirectangular(t);
     t.dispose();
     return made;
   };
+  /** The last few places keep their light. The rest give their memory back. */
+  const recall = (kept, id) => { const m = kept.get(id); if (m) { kept.delete(id); kept.set(id, m); } return m?.texture; };
+  const store = (kept, id, made) => { kept.set(id, made); while (kept.size > 4) { const [old, m] = kept.entries().next().value; kept.delete(old); m.dispose(); } return made.texture; };
   const airs = new Map();
   const air = async id => {
-    if (airs.has(id)) return airs.get(id);
-    const w = await load(id), L = LIGHT[id], EW = 256, EH = 128, data = new Float32Array(EW * EH * 4), ground = new Color(L.ground);
+    if (airs.has(id)) return recall(airs, id);
+    const w = await load(id), L = lightOf(id), EW = 256, EH = 128, data = new Float32Array(EW * EH * 4), ground = new Color(L.ground);
     const boxes = L.boxes.map(b => ({ ...b, c: new Color(b.color) }));
     for (let j = 0; j < EH; j++) {
       const el = ((j + 0.5) / EH - 0.5) * Math.PI;
@@ -257,15 +260,13 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
         data.set(lit(boxes, az, el, r, g, b), o);
       }
     }
-    const made = mirror(data, EW, EH);
-    airs.set(id, made);
-    return made;
+    return recall(airs, id) || store(airs, id, mirror(data, EW, EH));
   };
   /** A dark room around the medal, with this place's own lamps in it. */
   const cases = new Map();
   const display = id => {
-    if (cases.has(id)) return cases.get(id);
-    const L = LIGHT[id], EW = 256, EH = 128, data = new Float32Array(EW * EH * 4), ground = new Color(L.ground), side = Math.sign(L.from[0]), near = L.night ? 1 : 1.12;
+    if (cases.has(id)) return recall(cases, id);
+    const L = lightOf(id), EW = 256, EH = 128, data = new Float32Array(EW * EH * 4), ground = new Color(L.ground), side = Math.sign(L.from[0]), near = L.night ? 1 : 1.12;
     const boxes = [
       { az: 90 - 62 * side, el: 48, w: 44, h: 34, power: 4 * near, color: L.key }, { az: 90 + 74 * side, el: 12, w: 13, h: 62, power: 3.2, color: L.boxes[1].color },
       { az: 90 - 12 * side, el: 26, w: 80, h: 34, power: 1.5 * near, color: '#fff6ee' }, { az: 90 - 40 * side, el: -44, w: 34, h: 12, power: 0.7, color: L.boxes[0].color },
@@ -274,14 +275,12 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
       const el = ((j + 0.5) / EH - 0.5) * Math.PI, az = ((i + 0.5) / EW - 0.5) * 2 * Math.PI, up = smooth(-0.5, 0.9, el);
       data.set(lit(boxes, az, el, 0.10 + 0.2 * up + ground.r * 0.06, 0.095 + 0.2 * up + ground.g * 0.06, 0.09 + 0.2 * up + ground.b * 0.06), (j * EW + i) * 4);
     }
-    const made = mirror(data, EW, EH);
-    cases.set(id, made);
-    return made;
+    return store(cases, id, mirror(data, EW, EH));
   };
   let dirty = true;
   const dress = async id => {
     const map = await air(id);
-    lamp = LIGHT[id];
+    lamp = lightOf(id);
     world.environment = map;
     world.environmentIntensity = lamp.air;
     key.color.set(lamp.key); key.intensity = lamp.power;
@@ -313,7 +312,7 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
       t.slots = [...document.querySelectorAll(`main [data-object=${t.name}]`)].filter(e => e.offsetParent && (e.checkVisibility?.() ?? true)).map(e => {
         const r = e.getBoundingClientRect(), pose = { ...POSES[t.name][e.dataset.pose], ...(vw <= 760 ? POSES[t.name][`${e.dataset.pose}Small`] : null) };
         const y = pose.stand || pose.hang ? r.bottom + scrollY : (r.top + r.bottom) / 2 + scrollY;
-        return { e, pose, x: r.left + r.width / 2 - vw / 2, y, mid: (r.top + r.bottom) / 2 + scrollY, size: t.name === 'phone' ? r.height : r.width, tall: r.height, travel: e.hasAttribute('data-travel'), turns: +(e.dataset.turns || 0), screen: +(e.dataset.screen || 0) };
+        return { e, pose, x: r.left + r.width / 2 - vw / 2, y, mid: (r.top + r.bottom) / 2 + scrollY, top: r.top + scrollY, low: r.bottom + scrollY, size: t.name === 'phone' ? r.height : r.width, tall: r.height, travel: e.hasAttribute('data-travel'), turns: +(e.dataset.turns || 0), screen: +(e.dataset.screen || 0) };
       }).sort((a, b) => a.mid - b.mid);
     }
     const top = document.querySelector('.ledge');
@@ -321,7 +320,7 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
     dirty = true;
   };
 
-  const still = { x: 0, y: 0, size: 100, rx: 0, ry: 0, rz: 0, lid: 1, stand: 0, warm: 0 };
+  const still = { x: 0, y: 0, size: 100, rx: 0, ry: 0, rz: 0, lid: 1, stand: 0, warm: 0, lie: 0, glow: 1 };
   /** Pure function of scroll: which slot, or how far between two. */
   const aim = t => {
     const s = t.slots, ref = scrollY + vh * 0.5;
@@ -330,7 +329,8 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
     while (i < s.length - 1 && ref > s[i + 1].mid) i++;
     const a = s[i], b = s[i + 1];
     let k = b && ref > a.mid ? (ref - a.mid) / (b.mid - a.mid) : 0;
-    k = b?.travel && !calm.matches ? smooth(0.16, 0.84, k) : k > 0.5 ? 1 : 0;
+    // Without data-travel it doesn't fly over. It's gone from one spot before it's found at the next.
+    k = b?.travel && !calm.matches ? smooth(0.16, 0.84, k) : b && (a.low < scrollY || (k > 0.5 && b.top < scrollY + vh)) ? 1 : 0;
     const p = { ...still }, c = b || a, narrow = b?.travel && vw <= 760 && !calm.matches;
     // On a phone there's no room to cross the page beside the words, so it turns away here and back there.
     let away = 0;
@@ -345,7 +345,16 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
     const near = k < 0.5 ? a : c;
     if (near.pose.opens && !calm.matches) p.lid = lerp(0.02, near.pose.lid, smooth(0.98, 0.5, (near.mid - scrollY) / vh));
     if (near.pose.shuts && !calm.matches) p.lid = lerp(near.pose.lid, 0.62, smooth(0.62, 0.1, (near.mid - scrollY) / vh));
-    p.screen = near.screen; p.slot = near; p.moving = k > 0.06 && k < 0.94;
+    p.screen = near.screen;
+    // The phone lies on the rug until you get there. Then it's picked up, wakes, and shows who owes whom.
+    if (near.pose.rises && !calm.matches) {
+      const foot = (near.y - scrollY) / vh, up = smooth(0.99, 0.68, foot), on = smooth(0.3, 0.8, up), off = smooth(0.4, 0.02, foot);
+      p.lie = 1 - up; p.glow = lerp(0.1, 1, on);
+      p.ry = lerp(near.pose.lying, p.ry, up) + off * 0.42; p.rz += Math.sin(up * Math.PI) * 0.05;
+      p.y -= Math.sin(up * Math.PI) * p.size * 0.035;
+      if (up < 0.93) p.screen = 1;
+    }
+    p.slot = near; p.moving = k > 0.06 && k < 0.94;
     return p;
   };
 
@@ -423,7 +432,7 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
         if (f.leave && !goal) p = t === medal ? { ...f, y: f.y - f.scroll + y - k * k * vh } : { ...f, x: f.x + k * k * vw * 0.95, y: f.y - f.scroll + y, stand: f.stand * (1 - k) };
         else if (goal) {
           p = { ...goal };
-          for (const n of ['x', 'size', 'rx', 'ry', 'rz', 'stand', 'lid']) p[n] = lerp(f[n], goal[n], e);
+          for (const n of ['x', 'size', 'rx', 'ry', 'rz', 'stand', 'lid', 'lie', 'glow']) p[n] = lerp(f[n], goal[n], e);
           p.y = lerp(f.y - f.scroll + y, goal.y, e);
         }
         if (k === 1) t.from = null;
@@ -464,9 +473,17 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
         p.rz + Math.sin(time * 0.6 + 1) * 0.012 * float, 'XYZ');
       if (p.stand > 0.5) t.spin.rotation.order = 'XYZ';
       v.copy(t.middle).lerp(t.foot, p.stand);
-      t.model.position.copy(v).negate();
       t.shadow.position.set(0, (t === phone ? -PHONE_H / 2 : 0) - v.y + 0.0002, -v.z);
       const su = t.shadow.material.uniforms;
+      if (t === phone) {
+        // Lying back turns it around its lower edge, and its shadow stretches out behind it.
+        const back = Math.sin(p.lie * Math.PI / 2) * PHONE_H / 2, tip = t.shadow.rotation.x;
+        t.model.rotation.x = -1.37 * p.lie; v.applyEuler(t.model.rotation);
+        su.uHalf.value.y = 0.0045 + back * 0.96;
+        t.shadow.position.y += Math.cos(tip) * back; t.shadow.position.z += Math.sin(tip) * back;
+        phoneGlass.emissiveIntensity = lamp.screen * p.glow;
+      }
+      t.model.position.copy(v).negate();
       su.uAmount.value = smooth(0.75, 1, p.stand); t.shadow.visible = su.uAmount.value > 0.01;
       // Keep the light's direction fixed while the device turns.
       const a = -(p.ry + t.turn), c = Math.cos(a), s = Math.sin(a), [lxx, lzz] = lamp.lean, tall = t === phone ? 0.5 : 0.62;
@@ -498,10 +515,22 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
       frame.count = (frame.count || 0) + 1;
     }
     frame.seen = seen;
+    if (named) place();
     // If this machine can't keep up, draw a little smaller.
     slow = busy && seen && dt > 0.026 ? slow + 1 : Math.max(0, slow - 2);
     if (slow > 45 && quality > 0.6) { quality *= 0.8; slow = 0; vh = 0; measure(); }
     if (busy || seen) requestAnimationFrame(frame); else running = false;
+  };
+  /* A label belongs to the device itself, not to the empty box behind it, so it's placed from what was just drawn. */
+  let named = null;
+  let box = null; // three's own box, borrowed from a mesh
+  mac.model.traverse(m => { if (m.isMesh && !box) { m.geometry.computeBoundingBox(); box = m.geometry.boundingBox.clone(); } });
+  const place = () => {
+    const t = named;
+    if (!t.root.visible) return onlabel?.(null);
+    box.setFromObject(t === medal ? metal : t.model);
+    const at = (n, z) => n * EYE / (EYE - z), y = scrollY - over + ch / 2;
+    onlabel?.({ left: vw / 2 + at(box.min.x, box.max.z), right: vw / 2 + at(box.max.x, box.max.z), top: y - at(box.max.y, box.max.z), bottom: y - at(box.min.y, box.max.z) });
   };
   addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', () => { measure(); wake(); });
@@ -512,6 +541,8 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
   clip.append(canvas);
   return {
     dress, wake, preload: air,
+    /** Keep telling onlabel where this device is, or stop (null). */
+    label(name) { named = name ? things[name] : null; if (named) place(); else onlabel?.(null); wake(); },
     get macSeen() { return macSeen; },
     picture() { if (macSeen) { macScreen.needsUpdate = true; dirty = true; wake(); } },
     /** Opens (1) or shuts (0) the Mac. Resolves when it gets there. */
@@ -545,7 +576,7 @@ export async function createStage({ canvas, clip, screens, macPicture }) {
     turn() { if (calm.matches) return; medal.turnV += 13; medal.swingV += 0.5; wake(); },
     /** One full turn. */
     spin(name) { if (!calm.matches) things[name].rest += TURN; if (things[name].rest) things[name].turnV += 0.01; wake(); },
-    stats: () => ({ cost: frame.cost, frames: frame.count, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, quality, dpr, running }),
+    stats: () => ({ airs: airs.size, textures: renderer.info.memory.textures, cost: frame.cost, frames: frame.count, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, quality, dpr, running }),
     debug: { things, renderer, world, key, parts, camera, get lamp() { return lamp; } },
   };
 }

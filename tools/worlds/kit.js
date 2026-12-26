@@ -4,6 +4,7 @@
 // finished picture, one sample per pixel, with windows and trims placed on whole pixels. Then every pixel is resolved
 // into the place's own short palette. No photographs go in.
 var W = 640, H = 360, N = W * H;
+const OUT = arguments[0]; // the folder build.py collects from
 
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -282,4 +283,26 @@ const crown = (L, cx, cy, rx, ry, cols, seed, { n = 90, size = [.16, .30], sun =
       L.putz(x, y, z, ramp(cols, v, x, y, .3), SWAY(sway));
     }
   }
+};
+
+/* ---------- Ledges ---------- */
+/** What the devices stand on, 640 x 112: a level surface in true perspective, its lip, then a front that dissolves into the page. */
+const LEDGE = { h: 112, lip: 64, face: 69 };
+const LC = camera({ f: 640, cx: 320, hy: -74, y: 1 }); // the horizon is well above the top edge: we look down at it
+const LZ = LC.Z(LEDGE.lip, 0); // how far away the lip is
+const offJoint = (v, w) => Math.abs(v - Math.round(v)) * w; // distance to the closest joint, in metres
+/** Does a joint between slabs pass through this pixel? size of a slab, and where one starts. Lines stay unbroken at any slant. */
+const seamAt = (X, z, w, d, shift = 0) => offJoint(X / w + shift, w) < .5 * Math.max(z, Math.abs(X) * z) / LC.f || offJoint((z - LZ) / d, d) < .5 * z * z / LC.f;
+/** surface(X, z, px, py) and front(px, rowsBelowTheLip, t) return colours. lip is five colours, top to bottom. Saves <id>-ledge. */
+const ledge = (id, palette, surface, lip, front) => {
+  W = 640; H = LEDGE.h; N = W * H;
+  const L = new Layer(W, H); L.seam = .5;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (y < LEDGE.lip) { const z = LC.Z(y, 0), X = LC.X(x, z); let c = surface(X, z, x, y); if (y < 1) c = mix(c.c || c, lip[0], .4); L.put(x, y, c.c || c, null, c.crisp || 0); }
+    else if (y < LEDGE.face) L.put(x, y, lip[Math.min(lip.length - 1, y - LEDGE.lip)]);
+    else { const t = (y - LEDGE.face) / (H - LEDGE.face), gone = clamp((t - .30) / .70); if (gone > bayer(x, y) * .98 + .01) continue; L.put(x, y, front(x, y - LEDGE.face, t), null, 0); }
+  }
+  // A soft shade under the lip gives it thickness.
+  for (let x = 0; x < W; x++) for (let j = 0; j < 3; j++) L.tint(x, LEDGE.face + j, lip[lip.length - 1], .6 - j * .2);
+  resolve([L], palette, { seam: .6 }); save(`${OUT}/${id}-ledge`, [L]);
 };

@@ -27,7 +27,7 @@ const pixels = async src => {
   return new Uint32Array(g.getImageData(0, 0, c.width, c.height).data.buffer);
 };
 
-const worlds = new Map();
+const worlds = new Map(), KEEP = 5; // each place holds about 7 MB of pixels, so only the last few stay ready
 /** The pixels of one plane that move, sorted by how. */
 const movers = (px, fx, from = null) => {
   const water = [], light = [], sway = [], spray = [], move = new Uint32Array(N);
@@ -55,16 +55,22 @@ export const load = id => {
       return { id, sky, cloud, cloudy, land, near, far: land.slice(), drift: -1, open: Uint32Array.from(open), front: Uint32Array.from(front), a: movers(land, layer(fx, 2), layer(fx, 0)), b: movers(near, layer(fx, 3)) };
     }));
   }
-  return worlds.get(id);
+  // The one just asked for goes to the back of the line. The front of it is let go.
+  const it = worlds.get(id);
+  worlds.delete(id); worlds.set(id, it);
+  it.catch(() => worlds.delete(id));
+  while (worlds.size > KEEP) worlds.delete(worlds.keys().next().value);
+  return it;
 };
+export const kept = () => [...worlds.keys()];
 
 // The clock tower tells the real time in Makkah.
-const CLOCK = [329, 73], HAND = 0xffffffff;
-const clock = (out, now) => {
+const CLOCK = [329, 73], HAND = { 'makkah-night': 0xffffffff, 'makkah-day': 0xff362a2c };
+const clock = (out, now, hand) => {
   const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Riyadh', hour: '2-digit', minute: '2-digit', hour12: false }).format(now).split(':').map(Number);
   for (const [turn, len] of [[(h % 12 + m / 60) / 12, 4.6], [m / 60, 7.6]]) {
     const dx = Math.sin(turn * 2 * Math.PI), dy = -Math.cos(turn * 2 * Math.PI);
-    for (let k = -1; k <= len; k += 0.5) out[Math.round(CLOCK[1] + dy * k) * W + Math.round(CLOCK[0] + dx * k)] = HAND;
+    for (let k = -1; k <= len; k += 0.5) out[Math.round(CLOCK[1] + dy * k) * W + Math.round(CLOCK[0] + dx * k)] = hand;
   }
 };
 
@@ -99,7 +105,7 @@ const compose = (w, far, near, t) => {
   }
   far.set(w.far); near.set(w.near);
   stir(w, w.land, far, w.a, t); stir(w, w.near, near, w.b, t);
-  if (w.id === 'makkah') clock(far, new Date());
+  if (HAND[w.id]) clock(far, new Date(), HAND[w.id]);
 };
 
 /** One view of one place. It can be drawn into several canvases and dissolves when the place changes.

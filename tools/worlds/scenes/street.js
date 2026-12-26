@@ -146,7 +146,7 @@ const houses = q => {
 };
 
 const LEAF = ['#3c5c3c', '#4f7449', '#6b8f58', '#8dac6d'], TREE = ['#3f6a35', '#5b8a43', '#82ab55', '#b0cc78'];
-make('makkah', true, 'blocks', { seed: 4, sill: '#8d8068', tint: [.20, .33, .42], hill: ['#3b4a4a', '#46585a', '#5b6f70', '#7c9090'], awning: ['#a5463a', '#2f7a72', '#c08a33', '#3f6a94'] });
-make('jeddah', false, 'blocks', { seed: 4, sill: '#a4977c', hill: ['#c9dadb', '#d2e1e1', '#dde9e9', '#c1d4d6'], awning: ['#c4574a', '#3a918a', '#dba145', '#4f82b0'] });
-make('harbour', true, 'houses', { seed: 9, sill: '#8f8c86', tint: [.23, .31, .50], leaf: LEAF, tree: TREE, slate: ['#4a505c', '#5d6472'] });
-make('gardens', false, 'houses', { seed: 9, sill: '#b9b4a6', leaf: ['#a9c79a', '#b7d2a6', '#c5dcb4', '#d3e6c3'], tree: TREE, slate: ['#5d6470', '#737b88'] });
+make('saudi-night', true, 'blocks', { seed: 4, sill: '#8d8068', tint: [.20, .33, .42], hill: ['#3b4a4a', '#46585a', '#5b6f70', '#7c9090'], awning: ['#a5463a', '#2f7a72', '#c08a33', '#3f6a94'] });
+make('saudi-day', false, 'blocks', { seed: 4, sill: '#a4977c', hill: ['#c9dadb', '#d2e1e1', '#dde9e9', '#c1d4d6'], awning: ['#c4574a', '#3a918a', '#dba145', '#4f82b0'] });
+make('halifax-night', true, 'houses', { seed: 9, sill: '#8f8c86', tint: [.23, .31, .50], leaf: LEAF, tree: TREE, slate: ['#4a505c', '#5d6472'] });
+make('halifax-day', false, 'houses', { seed: 9, sill: '#b9b4a6', leaf: ['#a9c79a', '#b7d2a6', '#c5dcb4', '#d3e6c3'], tree: TREE, slate: ['#5d6470', '#737b88'] });

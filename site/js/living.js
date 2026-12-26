@@ -2,7 +2,7 @@
 // Each painting has two halves: how it rests, and what changes. Everything is drawn in the painting's own pixels.
 const W = 640, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const picture = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
-const scene = () => document.documentElement.dataset.scene;
+const scene = () => document.documentElement.dataset.land;
 
 /** Runs a drawing loop only while the thing can be seen, twelve pictures a second. */
 const whileSeen = (box, frame, { calm, near }) => {

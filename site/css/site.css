@@ -6,10 +6,13 @@
 
 /* Places are pixels. Words and devices are smooth.
    Each place brings its own page color, so the content looks like the front of the wall you're leaning on. */
-[data-scene=jeddah], [data-next=jeddah] .foot { --art: url(/worlds/jeddah-flat.png); --ledge: url(/worlds/jeddah-ledge.png); --outing: url(/worlds/outing-jeddah.png); --street: url(/worlds/street-jeddah.png); --desk: url(/worlds/desk-jeddah.png); --clouds: url(/worlds/clouds-jeddah.png); --focus: 330; --low: 66; --page: #e8f1f2; --ink: #062a3c; --soft: #33596b; --accent: #07607f; --on: #fff; --rule: #a9c4cc; --top: #2f8ed6; color-scheme: light; }
-[data-scene=gardens], [data-next=gardens] .foot { --art: url(/worlds/gardens-flat.png); --ledge: url(/worlds/gardens-ledge.png); --outing: url(/worlds/outing-gardens.png); --street: url(/worlds/street-gardens.png); --desk: url(/worlds/desk-gardens.png); --clouds: url(/worlds/clouds-gardens.png); --focus: 262; --low: 52; --page: #eef3e6; --ink: #10301f; --soft: #42614c; --accent: #9c2347; --on: #fff; --rule: #bccbab; --top: #5aa6de; color-scheme: light; }
-[data-scene=makkah], [data-next=makkah] .foot { --art: url(/worlds/makkah-flat.png); --ledge: url(/worlds/makkah-ledge.png); --outing: url(/worlds/outing-makkah.png); --street: url(/worlds/street-makkah.png); --desk: url(/worlds/desk-makkah.png); --clouds: url(/worlds/clouds-makkah.png); --focus: 329; --low: 92; --page: #071b28; --ink: #f7f0e0; --soft: #a8c0c4; --accent: #f0c67c; --on: #13212a; --rule: #24485a; --top: #040a15; color-scheme: dark; }
-[data-scene=harbour], [data-next=harbour] .foot { --art: url(/worlds/harbour-flat.png); --ledge: url(/worlds/harbour-ledge.png); --outing: url(/worlds/outing-harbour.png); --street: url(/worlds/street-harbour.png); --desk: url(/worlds/desk-harbour.png); --clouds: url(/worlds/clouds-harbour.png); --focus: 400; --low: 40; --page: #080f20; --ink: #eef3ff; --soft: #a7b6d6; --accent: #aecbff; --on: #0a1530; --rule: #26385f; --top: #050b1a; color-scheme: dark; }
+[data-land=saudi-day], [data-nextland=saudi-day] .foot { --outing: url(/worlds/outing-saudi-day.png); --street: url(/worlds/street-saudi-day.png); --desk: url(/worlds/desk-saudi-day.png); --clouds: url(/worlds/clouds-saudi-day.png); --hall: url(/worlds/hall-saudi-day.png); --page: #e8f1f2; --ink: #062a3c; --soft: #33596b; --accent: #07607f; --on: #fff; --rule: #a9c4cc; color-scheme: light; }
+[data-land=halifax-day], [data-nextland=halifax-day] .foot { --outing: url(/worlds/outing-halifax-day.png); --street: url(/worlds/street-halifax-day.png); --desk: url(/worlds/desk-halifax-day.png); --clouds: url(/worlds/clouds-halifax-day.png); --hall: url(/worlds/hall-halifax-day.png); --page: #eef3e6; --ink: #10301f; --soft: #42614c; --accent: #9c2347; --on: #fff; --rule: #bccbab; color-scheme: light; }
+[data-land=saudi-night], [data-nextland=saudi-night] .foot { --outing: url(/worlds/outing-saudi-night.png); --street: url(/worlds/street-saudi-night.png); --desk: url(/worlds/desk-saudi-night.png); --clouds: url(/worlds/clouds-saudi-night.png); --hall: url(/worlds/hall-saudi-night.png); --page: #071b28; --ink: #f7f0e0; --soft: #a8c0c4; --accent: #f0c67c; --on: #13212a; --rule: #24485a; color-scheme: dark; }
+[data-land=halifax-night], [data-nextland=halifax-night] .foot { --outing: url(/worlds/outing-halifax-night.png); --street: url(/worlds/street-halifax-night.png); --desk: url(/worlds/desk-halifax-night.png); --clouds: url(/worlds/clouds-halifax-night.png); --hall: url(/worlds/hall-halifax-night.png); --page: #080f20; --ink: #eef3ff; --soft: #a7b6d6; --accent: #aecbff; --on: #0a1530; --rule: #26385f; color-scheme: dark; }
+/* The painting, its ledge and its framing come from where.js. These are for a page without scripts. */
+:root { --art: url(/worlds/jeddah-day-flat.png); --ledge: url(/worlds/jeddah-day-ledge.png); --focus: 330; --low: 74; --top: #2f8ed6; --next-art: url(/worlds/gardens-day-flat.png); --next-ledge: url(/worlds/gardens-day-ledge.png); --next-focus: 262; --next-low: 52; --next-top: #5aa6de; }
+.foot { --art: var(--next-art); --ledge: var(--next-ledge); --focus: var(--next-focus); --low: var(--next-low); --top: var(--next-top); }
 
 :root {
   --edge: max(clamp(20px, 5.4vw, 88px), (100vw - 1560px) / 2); --view: 100svh; --px: max(100vw / 640, var(--view) / 360); --notch: 4px;
@@ -53,6 +56,10 @@ h1 :lang(ar) { display: block; width: fit-content; margin: -.02em 0 0; font-size
 .when { font: 560 clamp(24px, 1.9vw, 32px)/1 "Handjet", ui-monospace, monospace; letter-spacing: 0; white-space: nowrap; }
 .lead { font-size: clamp(20px, 1.6vw, 27px); line-height: 1.36; letter-spacing: -.014em; font-weight: 480; text-wrap: pretty; }
 .fine, .words .fine { font-size: .86em; color: var(--soft); }
+.words .title { margin-bottom: 1em; line-height: 1.35; }
+.words .title b { display: block; font-size: 1.15em; font-weight: 700; color: var(--ink); }
+.words .title .when { display: block; margin-top: .35em; font-size: 26px; color: var(--accent); }
+.community > .wrap > .fine { grid-column: 1 / -1; max-width: 44em; }
 .go { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
 .solid { display: inline-block; padding: .74em 1.25em; background: var(--accent); color: var(--on); font-weight: 640; text-decoration: none; clip-path: var(--pixel); transition: background-color .15s, color .15s; }
 .solid:hover { background: var(--ink); color: var(--page); }
@@ -61,23 +68,58 @@ h1 :lang(ar) { display: block; width: fit-content; margin: -.02em 0 0; font-size
 .plain:hover { text-decoration-thickness: 3px; }
 
 /* ---------- Bar ---------- */
-.bar { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; gap: clamp(18px, 2.4vw, 38px); padding: 16px var(--edge); font-weight: 600; transition: translate .3s, background-color .3s; }
+/* Who and where on the left, the pages on the right. The pages stand on a plate of their own, so they never sink into a painting. */
+.bar { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; align-items: center; gap: 14px; padding: 14px var(--edge); font-weight: 640; transition: translate .3s, background-color .3s; }
 .bar a { text-decoration: none; }
-.mark { margin-right: auto; padding: 10px 0; }
+.mark { padding: 10px 0; }
 .mark svg { display: block; width: 42px; fill: currentColor; }
-.bar ul { display: flex; gap: clamp(18px, 2.4vw, 38px); }
-.bar nav a { display: block; padding: 10px 0; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 6px) / 0 3px no-repeat; transition: background-size .28s steps(7); }
-.bar nav a:hover, .bar nav a[aria-current] { background-size: 100% 3px; }
+.spot-on { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 auto 0 4px; padding: 0 10px; font: 480 24px/1 "Handjet", ui-monospace, monospace; white-space: nowrap; }
+.spot-on b { font-weight: 640; }
+.spot-on svg { width: 14px; height: 18px; fill: currentColor; shape-rendering: crispEdges; }
+.spot-on b, .spot-on time { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .28s steps(7); }
+.spot-on:is(:hover, [aria-expanded=true]) b { background-size: 100% 2px; }
+.bar ul { display: flex; background: var(--page); clip-path: var(--pixel); transition: background-color .3s; }
+.bar nav a { display: block; padding: 11px 14px; transition: background-color .12s, color .12s; }
+.bar nav a:hover { background: var(--ink); color: var(--page); }
+.bar nav a[aria-current] { background: var(--accent); color: var(--on); }
+.bar nav a:focus-visible { outline-color: var(--ink); outline-offset: -5px; }
+.bar nav a[aria-current]:focus-visible { outline-color: var(--on); }
 .sky { width: 44px; height: 44px; margin-right: -9px; display: grid; place-items: center; }
 .sky svg { width: 22px; height: 22px; fill: currentColor; shape-rendering: crispEdges; }
 [data-light=day] .sun, [data-light=night] .moon { display: none; }
 .past .bar { background: var(--page); }
-.reading .bar:not(:focus-within) { translate: 0 -100%; }
+.reading .bar:not(:focus-within), .ending .bar:not(:focus-within) { translate: 0 -100%; }
+
+/* ---------- The atlas: which place, and in what light ---------- */
+.atlas { position: fixed; z-index: 6; inset: 72px auto auto var(--edge); margin: 0; width: min(478px, calc(100vw - 2 * var(--edge))); max-height: calc(100dvh - 88px); overflow: auto; padding: 22px 24px 20px; border: 0; background: var(--page); color: var(--ink); clip-path: var(--pixel); }
+.atlas h2 { display: flex; justify-content: space-between; align-items: baseline; font: 640 25px/1 "Handjet", ui-monospace, monospace; letter-spacing: 0; }
+.atlas time { font-weight: 480; color: var(--soft); }
+.atlas section + section { margin-top: 22px; }
+.atlas ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 11px; }
+.atlas li button { display: block; width: 100%; text-align: left; font-size: 15px; line-height: 1.2; }
+.atlas li b { display: block; margin-top: 8px; font-weight: 620; }
+/* Postcards: one sheet, six places across, day above night. */
+.atlas i { display: block; height: 84px; background: url(/worlds/cards.png) calc(50% + (62px - var(--card) * 132px)) calc(var(--night, 0) * -84px) / 792px 168px; background-position-x: calc(-132px * var(--card) - (132px - 100cqw) / 2); image-rendering: pixelated; box-shadow: inset 0 0 0 2px #0003; }
+.atlas li { container-type: inline-size; }
+.atlas li button:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .2em; }
+.atlas li [aria-pressed=true] i { box-shadow: inset 0 0 0 4px var(--accent), inset 0 0 0 6px var(--page); }
+.atlas li [aria-pressed=true] b { color: var(--accent); }
+.mood, .auto { display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; margin-top: 20px; }
+.mood { padding-top: 18px; position: relative; }
+.mood::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--rule) 0 4px, transparent 4px 8px); }
+.mood p { font-weight: 620; font-size: 16px; line-height: 1.25; }
+.mood div { display: flex; }
+.atlas :is(.mood button, [data-auto]) { min-height: 40px; padding: 0 15px; font-size: 16px; font-weight: 640; background: color-mix(in srgb, var(--rule) 55%, var(--page)); }
+.atlas :is(.mood button, [data-auto]):hover { background: var(--ink); color: var(--page); }
+.atlas :is(.mood button, [data-auto])[aria-pressed=true] { background: var(--accent); color: var(--on); }
+.auto { margin-top: 12px; justify-content: flex-start; }
+.auto button { flex: none; clip-path: var(--pixel); }
+.auto p { font-size: 14.5px; line-height: 1.32; color: var(--soft); text-wrap: pretty; }
+.atlas button:focus-visible { outline-offset: -4px; outline-color: var(--ink); }
 
 /* ---------- The view: a painting, a ledge, and what's standing on it ---------- */
 .view { position: relative; height: var(--view); min-height: 520px; --lift: 0; }
 .view.low { --view: 66svh; --lift: var(--low); min-height: 440px; }
-@media (min-width: 761px) { [data-scene=jeddah] .view.low { --lift: 74; } }
 .art { position: absolute; inset: 0; overflow: clip; background: var(--top); }
 .art canvas { position: absolute; left: clamp(100vw - 640 * var(--px), 50vw - var(--focus) * var(--px), 0px); bottom: calc(var(--lift) * -1 * var(--px)); width: calc(640 * var(--px)); height: calc(360 * var(--px)); image-rendering: pixelated; background: var(--art) 0 0 / 100% 100%; }
 .art canvas + canvas { background: none; }
@@ -100,8 +142,6 @@ h1 :lang(ar) { display: block; width: fit-content; margin: -.02em 0 0; font-size
 /* Slots: empty boxes that tell the 3D where to be. Real buttons, so keyboards and screen readers reach them. */
 .slot { position: relative; z-index: 2; display: block; font-size: 0; color: transparent; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .slot:active { cursor: grabbing; }
-.slot[data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; top: 100%; translate: -50% 6px; padding: 7px 13px; font-size: 16px; line-height: 1.3; font-weight: 640; white-space: nowrap; background: var(--ink); color: var(--page); clip-path: var(--pixel); opacity: 0; transition: opacity .15s, translate .15s; pointer-events: none; }
-.slot[data-tip]:is(:hover, :focus-visible)::after { opacity: 1; translate: -50% 0; }
 .view { --mac: min(40vw, 68svh, 760px); }
 .view.low { --mac: min(34vw, 46svh, 560px); }
 .mac-on-ledge { position: absolute; right: calc(var(--edge) + var(--mac) * .28); bottom: calc(46 * var(--px)); width: var(--mac); height: calc(var(--mac) * .68); }
@@ -133,7 +173,7 @@ main > .wrap, main > .band { position: relative; }
 
 /* ---------- What happened, in one paragraph ---------- */
 .summary { padding-top: clamp(96px, 9vw, 150px); }
-.summary p { max-width: 25em; font-size: clamp(23px, 2.35vw, 38px); line-height: 1.34; letter-spacing: -.022em; font-weight: 520; text-wrap: pretty; }
+.summary p { max-width: 21em; font-size: clamp(23px, 2.35vw, 38px); line-height: 1.34; letter-spacing: -.022em; font-weight: 520; text-wrap: pretty; }
 .summary a { font-weight: 700; text-decoration-thickness: 2px; }
 .summary a:hover { color: var(--accent); }
 
@@ -181,10 +221,11 @@ summary::-webkit-details-marker { display: none; }
 .viewer button { position: absolute; right: 0; bottom: 100%; padding: .55em 1.1em; background: #fff; color: #062a3c; font-weight: 700; }
 .viewer button:focus-visible { outline-color: #062a3c; outline-offset: -6px; }
 
-/* The short list on Home. Dates big enough to read as a path back. */
-.years > li > a { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 4fr); gap: 8px clamp(24px, 4vw, 72px); align-items: baseline; padding-block: clamp(20px, 1.9vw, 30px); text-decoration: none; }
-.years .when { font-size: clamp(34px, 4.6vw, 74px); line-height: .86; color: var(--accent); }
-.years span:last-child { color: var(--soft); text-wrap: pretty; }
+/* The short list on Home. What was earned comes first. */
+.years > li > a { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 10px clamp(24px, 3vw, 54px); align-items: baseline; padding-block: clamp(22px, 2.2vw, 36px); text-decoration: none; }
+.years b { font-size: clamp(27px, 2.5vw, 42px); text-wrap: balance; }
+.years span { text-wrap: pretty; }
+.years .when { grid-column: 2; color: var(--accent); }
 /* The medal hangs from the top of its section. Its ribbon comes out of whatever is above. */
 .slot.medal { width: 100%; aspect-ratio: 1 / 2.36; }
 .hanging .fine { margin-top: 1.9em; text-align: center; text-wrap: balance; }
@@ -192,14 +233,27 @@ summary::-webkit-details-marker { display: none; }
 @media (min-width: 1000px) {
   .awards { grid-template-columns: minmax(0, 1fr) clamp(230px, 23vw, 350px); grid-template-rows: auto 1fr; column-gap: clamp(40px, 6vw, 110px); }
   .awards .hanging { grid-column: 2; grid-row: 1 / span 2; margin-top: calc(clamp(56px, 7.5vw, 116px) * -1 - 40px); }
-  .awards .years > li > a { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
-  .awards .years a > span:last-child { grid-column: 2; }
 }
 @media (max-width: 999px) {
   .awards .hanging { order: -1; width: min(44vw, 240px); margin: -86px auto 48px; }
   .awards .hanging .fine { width: 80vw; margin-left: calc(50% - 40vw); }
 }
 .years a:hover b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .16em; }
+
+/* ---------- Is the trend real? ---------- */
+.lab { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(36px, 4vw, 64px) clamp(28px, 6vw, 110px); align-items: center; padding-block: clamp(60px, 8vw, 130px) clamp(40px, 5vw, 80px); }
+.trend canvas { display: block; width: 100%; aspect-ratio: 264 / 150; image-rendering: pixelated; }
+.trend .turn { min-height: 9.4em; }
+.trend .ask { margin-top: 16px; max-width: 34em; font-weight: 520; text-wrap: pretty; }
+.trend .go { margin-top: 12px; gap: 12px; }
+.trend .go [hidden] { display: none; }
+.trend .fine { margin-top: 16px; }
+.lab .also { grid-column: 1 / -1; position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 8px clamp(28px, 6vw, 110px); align-items: baseline; padding-top: clamp(26px, 2.6vw, 40px); }
+.lab .also::before, .onward a::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: repeating-linear-gradient(90deg, var(--rule) 0 4px, transparent 4px 8px); }
+.also .when { grid-column: 1; color: var(--accent); }
+.also h3 { grid-column: 1; }
+.also p:last-child { grid-column: 2; grid-row: 1 / span 2; align-self: center; color: var(--soft); text-wrap: pretty; }
+.also a { color: var(--ink); font-weight: 620; }
 
 /* ---------- The street: one lit window for each member of the study community ---------- */
 .community, .desk { position: relative; z-index: 0; }
@@ -223,7 +277,7 @@ summary::-webkit-details-marker { display: none; }
 /* ---------- The desk ---------- */
 .desk { padding-top: clamp(70px, 8vw, 130px); }
 .desk > .wrap { position: relative; z-index: 2; }
-.things { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 72px); margin-top: clamp(28px, 3vw, 48px); }
+.things { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 72px); margin-top: clamp(28px, 3vw, 48px); }
 .things > li { position: relative; }
 .things a { display: block; padding-block: 18px 24px; text-decoration: none; }
 .things b { display: block; font-size: clamp(25px, 2.15vw, 35px); font-weight: 760; font-stretch: 116%; line-height: 1.1; letter-spacing: -.035em; }
@@ -237,7 +291,7 @@ summary::-webkit-details-marker { display: none; }
 .spot[data-print] { --x: 462; --y: 48; --w: 138; --h: 186; }
 .spot[data-bit] { --x: 360; --y: 188; --w: 48; --h: 46; }
 .mac-on-desk { position: absolute; left: calc(50% - 278 * var(--spx)); bottom: calc(41 * var(--spx)); width: calc(158 * var(--spx)); height: calc(107 * var(--spx)); }
-@media (min-width: 900px) { .desk .bench { margin-top: calc(-46 * var(--spx)); } .desk .things li:nth-child(4) { grid-column: 1; } }
+@media (min-width: 900px) { .desk .things { width: 66%; } .desk .bench { margin-top: calc(-64 * var(--spx)); } }
 
 .columns { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 20px clamp(24px, 4vw, 72px); }
 .columns p:not(.lead) { color: var(--soft); text-wrap: pretty; }
@@ -343,6 +397,54 @@ summary::-webkit-details-marker { display: none; }
 .icons button:focus-visible { outline-color: #fff; outline-offset: 10px; }
 .band .solid { background: #fbf4e4; color: var(--tint); }
 
+/* ---------- The way on, at the end of a page ---------- */
+/* The weather between the homes reaches 72 painted pixels up into the page, so the last words stop above it. */
+.onward { padding-block: clamp(30px, 4vw, 64px) calc(78 * var(--px) + 24px); }
+.onward a { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4px clamp(24px, 4vw, 72px); align-items: baseline; padding-top: clamp(24px, 2.4vw, 38px); text-decoration: none; }
+.onward .when { grid-column: 1; color: var(--accent); }
+.onward b { grid-column: 1; width: fit-content; font: 400 clamp(46px, 6vw, 104px)/.95 "Lalezar", "Mona Sans", sans-serif; letter-spacing: -.012em; background: linear-gradient(currentColor, currentColor) 0 94% / 0 .06em no-repeat; transition: background-size .35s steps(9); }
+.onward a:is(:hover, :focus-visible) b { background-size: 100% .06em; }
+.onward a > span:last-child { color: var(--soft); max-width: 24em; text-wrap: pretty; }
+
+/* ---------- Departures: where the rest of the site is ---------- */
+.hall { position: relative; z-index: 0; --spx: calc(100vw / 640); padding-block: clamp(30px, 4vw, 70px) calc(26 * var(--px)); }
+@supports (width: round(up, 1px, 1px)) { .hall { --spx: round(up, 100vw / 640, var(--dot)); } }
+.hall > .wrap { position: relative; z-index: 2; }
+.terminal { height: calc(260 * var(--spx)); margin-top: calc(-100 * var(--spx)); background: var(--hall) 50% 0 / calc(640 * var(--spx)) 100% no-repeat; image-rendering: pixelated; }
+.board { --num: clamp(20px, 1.7vw, 27px); --name: clamp(27px, 3.1vw, 48px); --col: clamp(14px, 1.6vw, 26px); --face: #10161c; --flap: #1d262e; --letter: #ffd98a; position: relative; max-width: 1180px; margin-inline: auto; padding: clamp(16px, 1.8vw, 28px) clamp(16px, 2.2vw, 34px) clamp(8px, 1vw, 16px); background: var(--face); color: #f3efe4; box-shadow: 0 0 0 4px #39454f, 0 0 0 8px #0a0e12, 0 14px 0 8px #0003; }
+/* It hangs from the ceiling. */
+.board::before, .board::after { content: ""; position: absolute; bottom: calc(100% + 8px); width: 8px; height: clamp(30px, 4vw, 70px); background: linear-gradient(90deg, #5a6772 50%, #39454f 50%); -webkit-mask: linear-gradient(transparent, #000 60%); mask: linear-gradient(transparent, #000 60%); }
+.board::before { left: 16%; } .board::after { right: 16%; }
+.board .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 24px; padding-bottom: clamp(10px, 1.2vw, 18px); }
+.board h2 { font-size: clamp(36px, 3.9vw, 62px); }
+.board .when { color: var(--letter); }
+.rows-of > li { position: relative; padding-block: clamp(12px, 1.25vw, 20px) clamp(12px, 1.2vw, 18px); border-top: 2px solid #2b3640; }
+.to { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 4px var(--col); align-items: center; text-decoration: none; }
+.gate { display: grid; place-items: center; width: 1.75em; height: 1.75em; font: 640 var(--num)/1 "Handjet", ui-monospace, monospace; background: var(--letter); color: #10161c; }
+.to b { font: 640 var(--name)/1 "Handjet", ui-monospace, monospace; text-transform: uppercase; color: var(--letter); }
+.flaps { display: grid; grid-template-columns: repeat(12, .72em); gap: .07em; }
+.flaps i { position: relative; display: grid; place-items: center; height: 1.12em; font-style: normal; background: linear-gradient(var(--flap) 49%, #05080b 49% 52%, #242f38 52%); }
+.flaps i.blank { opacity: .55; }
+.flip { animation: flip .1s steps(2); } .flop { animation: flop .1s steps(2); }
+@keyframes flip { from { transform: scaleY(.35); } } @keyframes flop { from { transform: scaleY(.36); } }
+.to .ar { grid-column: 3; justify-self: end; margin: 0; font-size: clamp(22px, 2vw, 32px); line-height: 1.2; color: #f3efe4; }
+.to .what { grid-column: 2 / -1; font-weight: 520; text-wrap: pretty; }
+.to:hover .what, .to:focus-visible .what { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .22em; }
+.to:hover .gate { background: #fff; }
+.board :focus-visible { outline-color: var(--letter); }
+.via { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 4px 0 0 calc(var(--num) * 1.75 + var(--col)); font-size: .92em; color: #a9b6bf; }
+.via a { padding: 5px 0; color: #dfe6e8; text-decoration-color: #5c6b77; }
+.via a:hover { color: #fff; text-decoration-color: currentColor; }
+.via span { padding: 5px 0; font: 560 1.2em/1.25 "Handjet", ui-monospace, monospace; }
+/* With room to spare, what's there sits beside the name instead of under it. */
+@media (min-width: 1000px) {
+  .to { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  .to .what { grid-area: 1 / 3; padding-left: var(--col); font-size: 1.08em; }
+  .to .ar { grid-area: 1 / 4; }
+  .via { margin: 0 0 0 calc(var(--num) * 1.75 + var(--name) * 9.41 + var(--col) * 3); }
+  .rows-of > li:last-child { padding-block: clamp(18px, 1.7vw, 28px); }
+}
+
 /* ---------- The other home, at the end of every page ---------- */
 /* Weather sits between the two homes. You come down through it. */
 main { position: relative; }
@@ -368,6 +470,9 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
 /* ---------- 3D ---------- */
 #stage { position: absolute; z-index: 1; inset: 0; overflow: clip; pointer-events: none; }
 #stage canvas { position: absolute; left: 0; top: 0; }
+/* What a device does, above the 3D layer so nothing can cover it. main.js keeps it beside the device. */
+.tip { position: absolute; z-index: 3; left: 0; top: 0; padding: 8px 14px; font-size: 16px; line-height: 1.3; font-weight: 640; white-space: nowrap; background: var(--ink); color: var(--page); clip-path: var(--pixel); pointer-events: none; animation: named .16s steps(4); }
+@keyframes named { from { opacity: 0; } }
 
 /* Without WebGL the phone is a flat picture and the Mac is a plain button. */
 .flat .slot[data-object=phone] { background: url(/talatna/home.webp) center / cover; border-radius: 12% / 5.6%; box-shadow: 0 0 0 6px #17191b; }
@@ -396,8 +501,17 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
   .bills .shared { justify-self: end; }
 }
 @media (min-width: 761px) and (max-width: 900px) { .payer { width: 4.3em; } .shares button { width: 36px; } }
+/* On a wide screen the tower stands a little left of the middle, clear of the menu. */
+@media (min-width: 1181px) { [data-place=makkah] .view { --focus: 343; } }
+/* Very wide windows crop the painting to a strip. This keeps the clock in it. */
+@media (min-aspect-ratio: 2/1) and (min-height: 521px) { [data-place=makkah] .view.low { --lift: 142; } }
 /* Between a tablet and a laptop, the tower stands in the gap between the title and the menu. */
-@media (min-width: 761px) and (max-width: 1180px) { .bar, .bar ul { gap: 18px; } .low h1 { font-size: 6vw; } [data-scene=makkah] .view.low { --focus: 342; } }
+@media (min-width: 761px) and (max-width: 1400px) { .bar nav li:first-child { display: none; } }
+@media (min-width: 761px) and (max-width: 1180px) { .bar { gap: 8px; } .bar nav a { padding: 10px 12px; font-size: 16px; } .spot-on { font-size: 21px; padding: 0 4px; } .low h1 { font-size: 6vw; } [data-place=makkah] .view.low { --focus: 342; } }
+@media (min-width: 761px) and (max-width: 900px) { .spot-on time { display: none; } }
+/* Even when it's open, the atlas doesn't reach the clock tower. On phones there's no room beside it, so that painting steps out for a moment. */
+@media (min-width: 761px) { [data-place=makkah] .atlas { width: min(478px, 50vw - var(--edge) - 36 * var(--px)); } }
+@media (max-width: 760px) { [data-place=makkah]:has(.atlas:popover-open) .view .art canvas { visibility: hidden; } }
 @media (max-aspect-ratio: 1/1) {
   /* Words get open sky, with a smaller painting below them. */
   :root { --px: max(100vw / 640, 60svh / 360); }
@@ -405,42 +519,62 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
   @supports (width: round(up, 1px, 1px)) { :root { --px: max(100vw / 640, round(up, 60svh / 360, var(--dot))); } }
   .art canvas { -webkit-mask: url(/worlds/dither.png) 50% 0 / calc(8 * var(--px)) calc(32 * var(--px)) repeat-x, linear-gradient(#000, #000) 0 calc(32 * var(--px)) / 100% 100% no-repeat; mask: url(/worlds/dither.png) 50% 0 / calc(8 * var(--px)) calc(32 * var(--px)) repeat-x, linear-gradient(#000, #000) 0 calc(32 * var(--px)) / 100% 100% no-repeat; }
   /* Dither would cut through the tower, and that sky already ends in the right color. */
-  [data-scene=makkah] .view .art canvas, .art canvas + canvas { -webkit-mask: none; mask: none; }
+  [data-place=makkah] .view .art canvas, .art canvas + canvas { -webkit-mask: none; mask: none; }
   /* The extra sky borrows its stars, or its thin cloud, from the outing further down. */
   .view .art { background: var(--outing) 50% calc(-110 * var(--px)) / calc(640 * var(--px)) auto no-repeat var(--top); image-rendering: pixelated; }
   .view { --mac: min(62vw, 46svh); }
 }
 @media (max-width: 760px) {
-  .bar { flex-wrap: wrap; padding-block: 8px; gap: 0 14px; }
+  .bar { flex-wrap: wrap; padding-block: 6px 8px; gap: 2px 8px; }
   .bar nav { order: 3; width: 100%; }
-  .bar ul { justify-content: space-between; gap: 10px; font-size: 16px; }
-  .bar nav a { padding: 6px 0 9px; background-position: 0 calc(100% - 4px); }
+  .bar nav li:first-child { display: none; }
+  .bar nav li { flex: auto; }
+  .bar ul { font-size: 15.5px; }
+  .bar nav a { padding: 8px 6px 9px; text-align: center; }
+  .spot-on { font-size: 23px; }
+  .atlas { inset: 100px var(--edge) auto; width: auto; max-height: calc(100dvh - 116px); padding: 18px; }
+  .atlas ul { gap: 9px; }
+  .lab .also { grid-template-columns: minmax(0, 1fr); }
+  .also p:last-child { grid-column: 1; grid-row: auto; }
+  .onward a { grid-template-columns: minmax(0, 1fr); }
+  .trend .turn { min-height: 13em; }
+  .hall { --spx: 1.5px; padding-top: 34px; }
+  .terminal { margin-top: calc(-92 * var(--spx)); }
+  .hall > .wrap { padding-inline: 14px; }
+  .to { grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; }
+  .board { --name: min(7.6vw, 34px); }
+  .to .ar { display: none; }
+  .to .what { grid-column: 1 / -1; font-size: 16px; }
+  .via { margin-left: 0; gap: 0 16px; }
   h1 { font-size: clamp(58px, 18.4vw, 118px); }
   .low h1 { font-size: clamp(48px, 14.4vw, 96px); }
   .intro, .low .intro { max-width: none; right: var(--edge); top: 112px; }
   h1 :lang(ar) { font-size: .68em; }
   .intro .lead { margin-top: .5em; }
   .intro .go { margin-top: 1em; }
-  /* The tower's spire stays clear of the buttons. */
-  [data-scene=makkah] .view:not(.low) .art canvas { bottom: calc(-22 * var(--px)); }
+  /* The tower stands below the buttons and above the Mac, so nothing covers its clock or its words. */
+  [data-place=makkah] .view:not(.low) .art canvas { bottom: calc(-32 * var(--px)); }
   .view { --mac: min(72vw, 40svh); }
   .view.low { --view: 58svh; --mac: min(56vw, 32svh); }
   /* The clock tower goes under the title and left of the device. */
-  [data-scene=makkah] .view.low { --lift: 138; --focus: 400; }
+  [data-place=makkah] .view.low { --lift: 138; --focus: 400; }
+  /* The lighthouse and Riyadh's spire stop just short of the words above them. */
+  [data-place=cove] .view:not(.low) .art canvas { bottom: calc(-18 * var(--px)); }
+  [data-place=cove] .view.low { --lift: 102; }
+  [data-place=riyadh] .view.low { --lift: 100; }
   /* The moon stays out from behind the menu. */
-  [data-scene=harbour] .view.low { --lift: 24; --focus: 236; }
+  [data-place=harbour] .view.low { --lift: 24; --focus: 236; }
   .mac-on-ledge { right: auto; left: calc(var(--edge) + 2vw); }
   .phone-on-ledge { right: calc(var(--edge) - 2px); }
   .low .mac-on-ledge { left: auto; right: calc(var(--edge) + 8px); }
   .low .phone-on-ledge { right: calc(var(--edge) + 24px); height: 25svh; width: 13svh; bottom: calc(40 * var(--px)); }
-  .rows > li, .community .rows > li, .rows > li > a, .project, .story, .homes, .split, .years > li > a, .columns, .skills > div, .community > .wrap { grid-template-columns: minmax(0, 1fr); }
+  .rows > li, .community .rows > li, .rows > li > a, .project, .story, .homes, .split, .years > li > a, .columns, .skills > div, .community > .wrap, .lab { grid-template-columns: minmax(0, 1fr); }
   .entry .head { grid-template-columns: minmax(0, 1fr) 26px; }
   .entry .head > * { grid-column: 1; }
   .entry summary::after { grid-column: 2; grid-row: 1 / span 3; align-self: start; margin-top: 4px; }
   .entry .more { margin-left: 0; }
-    .years .when { font-size: 34px; }
+  .years .when { grid-column: 1; }
   .things { grid-template-columns: minmax(0, 1fr); }
-  .things li:nth-child(4) { order: 1; } .things li:nth-child(2), .things li:nth-child(3) { order: 2; }
   /* On a phone the street is longer than the screen. Swipe along it. */
   .community, .desk { --spx: 1.5px; }
   .street { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -473,26 +607,47 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
   .foot .links { position: absolute; inset: auto 0 0; max-width: none; margin: 0; padding: 8px var(--edge) max(8px, env(safe-area-inset-bottom)); justify-content: space-between; gap: 0 8px; font-size: 14px; background: var(--page); }
   .foot .place { font-size: 30px; }
 }
-/* Small phones: one name, shorter lines, and nothing written over the clock tower. */
-@media (max-width: 350px), (max-height: 620px) and (max-aspect-ratio: 1/1) {
-  .view:not(.low) .intro { top: 94px; }
-  .view:not(.low) h1 :lang(ar) { display: none; }
+/* Narrow phones keep both buttons on one line. */
+@media (max-width: 380px) {
+  .intro .go { flex-wrap: nowrap; gap: 10px; font-size: 15.5px; }
+  .intro .go .solid, .intro .plain { padding-inline: 14px; white-space: nowrap; }
+}
+/* On short phones the gap for the clock tower is small, so its height is worked out from the top of the Mac. */
+@media (max-width: 760px) and (max-height: 770px) and (max-aspect-ratio: 1/1) {
+  [data-place=makkah] .view:not(.low) .art canvas { bottom: calc(.68 * var(--mac) + 8px - 218 * var(--px)); }
+}
+/* Small phones: both names on one line, and shorter lines. */
+@media (max-width: 350px), (max-height: 700px) and (max-aspect-ratio: 1/1) {
+  .view:not(.low) .intro { top: 104px; }
+  .view:not(.low) h1 { display: flex; align-items: baseline; justify-content: space-between; font-size: 12.7vw; white-space: nowrap; }
+  .view:not(.low) h1 :lang(ar) { margin: 0; font-size: .5em; line-height: 1; }
   .view:not(.low) .intro .lead { max-width: none; font-size: 16.5px; }
-  .view:not(.low) .intro .go { margin-top: .5em; }
+  .view:not(.low) .intro .go { margin-top: .6em; }
 }
 @media (max-width: 350px) {
-  .bar ul { font-size: 14.5px; gap: 6px; }
+  .bar ul { font-size: 14px; } .bar nav a { padding-inline: 3px; } .spot-on { font-size: 20px; }
   .bills li { column-gap: 12px; }
   .payer { width: 4.3em; font-size: 16px; }
   .shares { gap: 4px; } .shares button { width: 42px; }
-  .intro .go { gap: 14px; font-size: 15px; }
-  .intro .go .solid { padding-inline: 14px; }
+  .intro .go { gap: 8px; font-size: 14.5px; }
+  .intro .go .solid, .intro .plain { padding-inline: 12px; }
+}
+/* A phone on its side: titles and lines stop before the middle, where the tower stands. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .low h1 { font-size: 6.4vw; }
+  .intro .lead { max-width: calc(46vw - var(--edge)); }
+}
+@media (max-height: 520px) and (max-width: 760px) and (min-aspect-ratio: 1/1) {
+  .view:not(.low) h1 { font-size: 8.2vw; }
+  .intro .lead { font-size: 17px; }
 }
 @media (max-height: 520px) and (min-width: 761px) {
   .bar { padding-block: 4px; }
   .view, .view.low { --view: 100svh; min-height: 0; }
   .intro, .low .intro { top: 62px; }
-  h1, .low h1 { font-size: 64px; }
+  h1 { font-size: 64px; }
   .intro .go { margin-top: .8em; }
+  /* Lined up with the top, so the menu doesn't cover the clock. */
+  [data-place=makkah] .view:not(.low) .art canvas { bottom: calc(var(--view) - 360 * var(--px)); }
   .low .phone-on-ledge { height: 60svh; width: 29svh; }
 }

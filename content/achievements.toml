@@ -1,15 +1,64 @@
 # ---------- Competitions ----------
 [[entry]]
+id = "athka"
+wall = 6
+kind = "competition"
+name = "ATHKA 2024"
+result = "National bronze medal"
+when = "April 2024"
+year = 2024
+org = "National Olympiad for Programming and Artificial Intelligence"
+line = "A national bronze medal in programming and artificial intelligence, in an olympiad that drew about 260,000 students."
+home_line = "ATHKA 2024, the National Olympiad for Programming and Artificial Intelligence. About 260,000 students took part and 298 reached the finals."
+home_title = "National bronze medal"
+more = [
+  "About 260,000 students took part across Saudi Arabia, and 298 of them reached the finals in Riyadh, held from 23 to 27 April 2024. I was one of 39 students awarded bronze. The olympiad is organized by the Saudi Data and AI Authority with Mawhiba and the Ministry of Education.",
+  "I prepared with more than 250 hours of training in Python, C++, algorithms and data structures.",
+]
+links = [["Results in Arab News", "https://www.arabnews.com/node/2500346/saudi-arabia"]]
+source = "Published portfolio record."
+resume = true
+home = 1
+[entry.proof]
+image = "athka-2024.webp"
+size = [1400, 986]
+alt = "ATHKA 2024 certificate in English and Arabic, awarding Yusof Jalal a bronze medal in the National Olympiad for Programming and Artificial Intelligence, held in Riyadh from 23 to 27 April 2024."
+
+[[entry]]
+id = "nsmo"
+wall = 2
+kind = "competition"
+name = "NSMO"
+result = "National finalist, informatics"
+when = "2026"
+year = 2026
+org = "National Science and Mathematics Olympiad, informatics"
+line = "I advanced through the national informatics track to the finals, then qualified for Mawhiba’s first Elite Camp."
+home_line = "NSMO 2026, informatics. I advanced to the national finals through competitive programming in C++, then qualified for Mawhiba’s first Elite Camp."
+home_title = "National finalist"
+more = [
+  "The National Science and Mathematics Olympiad narrows its informatics track over four stages. It opens with a written stage at school and moves into competitive programming in C++, judged on Codeforces.",
+  "From the finals I was nominated to the first Elite Camp, listed on the certificate as the Summer Camp: intensive training in algorithmic problem-solving and competitive programming in C++.",
+]
+source = "Published portfolio record."
+resume = true
+home = 2
+[entry.proof]
+image = "nsmo-2026.webp"
+size = [1286, 909]
+alt = "Mawhiba certificate in English and Arabic: Yusof Jalal was nominated from the finals of the National Science and Mathematics Olympiad to the Summer Camp in informatics, 2026."
+
+[[entry]]
 id = "space-apps"
 wall = 1
 kind = "competition"
 name = "NASA Space Apps"
-result = "Team participant"
+result = "Contributor, team of four"
 when = "November 2026"
 year = 2026
 org = "2026 NASA Space Apps Challenge, Universal Event"
-line = "Four of us entered Mizan, which tests whether trends in NASA climate data are real."
-more = ["The challenge ran on 14 and 15 November 2026. My certificate is for taking part."]
+line = "Our team built Mizan, a tool that tests whether trends in NASA climate data hold up statistically."
+more = ["NASA’s global challenge ran over two days, 14 and 15 November 2026. I contributed data validation, automated tests and documentation. The certificate recognizes participation."]
 links = [["What Mizan does", "/projects/#mizan"]]
 source = "Published portfolio record."
 resume = true
@@ -19,59 +68,14 @@ size = [1280, 912]
 alt = "2026 NASA Space Apps Challenge certificate, titled Galactic Problem Solver, given to Yusof Jalal for participation, 14 to 15 November 2026."
 
 [[entry]]
-id = "nsmo"
-wall = 2
-kind = "competition"
-name = "NSMO"
-result = "Finalist"
-when = "2026"
-year = 2026
-org = "National Science and Mathematics Olympiad, informatics"
-line = "I reached the national finals in informatics and went on to Mawhiba’s Summer Camp."
-more = [
-  "The informatics track runs over four stages. It opens with a written stage at school, then moves to competitive programming in C++, judged on Codeforces.",
-  "Mawhiba nominated me from the finals to its Summer Camp, which was intensive training in C++ and competitive programming.",
-]
-source = "Published portfolio record."
-resume = true
-home = 1
-[entry.proof]
-image = "nsmo-2026.webp"
-size = [1286, 909]
-alt = "Mawhiba certificate in English and Arabic: Yusof Jalal was nominated from the finals of the National Science and Mathematics Olympiad to the Summer Camp in informatics, 2026."
-
-[[entry]]
-id = "athka"
-wall = 6
-kind = "competition"
-name = "ATHKA 2024"
-result = "Bronze medal"
-when = "April 2024"
-year = 2024
-org = "National Olympiad for Programming and Artificial Intelligence"
-line = "Bronze at Saudi Arabia’s national programming and AI olympiad. About 260,000 students entered and 298 reached the finals."
-more = [
-  "The finals ran in Riyadh from 23 to 27 April 2024. The olympiad is organized by the Saudi Data and AI Authority with Mawhiba and the Ministry of Education.",
-  "I put in more than 250 hours of training for it, in Python, C++, algorithms and data structures.",
-]
-links = [["Results in Arab News", "https://www.arabnews.com/node/2500346/saudi-arabia"]]
-source = "Published portfolio record."
-resume = true
-home = 4
-[entry.proof]
-image = "athka-2024.webp"
-size = [1400, 986]
-alt = "ATHKA 2024 certificate in English and Arabic, awarding Yusof Jalal a bronze medal in the National Olympiad for Programming and Artificial Intelligence, held in Riyadh from 23 to 27 April 2024."
-
-[[entry]]
 id = "bebras"
 kind = "competition"
 name = "Bebras"
-result = "Participant"
+result = "Four consecutive years"
 when = "2022 to 2025"
 year = 2025
 org = "International challenge on informatics and computational thinking"
-line = "Mawhiba’s edition of the computational thinking challenge. I’ve taken part every year since 2022."
+line = "Four years in Mawhiba’s edition of the international challenge in informatics and computational thinking."
 source = "Published portfolio record."
 resume = false
 
@@ -80,10 +84,10 @@ id = "kangaroo"
 kind = "competition"
 name = "Kangaroo"
 result = "Participant"
-when = "2025"
+when = "2020, 2024 and 2025"
 year = 2025
 org = "Mawhiba’s edition of the international mathematics competition"
-line = "Mawhiba’s edition of the international math competition. I took part in 2020, 2024 and 2025."
+line = "Three appearances in Mawhiba’s edition of the international mathematics competition."
 source = "Published portfolio record."
 resume = false
 
@@ -91,11 +95,11 @@ resume = false
 id = "elo"
 kind = "competition"
 name = "English Language Olympiad"
-result = "Local bronze, 2025"
+result = "Local bronze medal, 2025"
 when = "2025 and 2026"
 year = 2026
 org = "English Language Olympiad (ELO)"
-line = "A bronze medal in the local round in 2025. I took part again in 2026."
+line = "A bronze medal in the local round in 2025, followed by a return in 2026."
 source = "Published portfolio record."
 resume = false
 
@@ -108,7 +112,7 @@ result = "In progress"
 when = "Now"
 year = 2026
 org = "HarvardX, CS50’s Introduction to Computer Science"
-line = "I’m working through Harvard’s introduction to computer science."
+line = "Harvard’s introduction to computer science, which I’m currently working through."
 source = "Published portfolio record."
 resume = true
 
@@ -117,16 +121,18 @@ id = "cs50p"
 wall = 5
 kind = "certificate"
 name = "CS50P"
-result = "Verified certificate"
+result = "Harvard, verified certificate"
 when = "November 2024"
 year = 2024
 org = "HarvardX, CS50’s Introduction to Programming with Python"
-line = "Harvard’s Python course: nine problem sets and a final project."
-more = ["I finished the course before the ATHKA finals in April 2024. For the final project I built an app that generates and manages passwords."]
+line = "Harvard’s programming course in Python, completed through nine problem sets and a final project."
+home_line = "A verified certificate in programming with Python, earned through nine problem sets and a final project."
+home_title = "Harvard CS50P"
+more = ["I completed the coursework ahead of the ATHKA finals in April 2024 and received the verified certificate that November. My final project was an application that generates and manages passwords."]
 source = "Published portfolio record."
 links = [["View online", "https://yusofjalal.com/achievements/#cs50p"]]
 resume = true
-home = 3
+home = 4
 [entry.proof]
 image = "cs50p-2024.webp"
 size = [1344, 832]
@@ -138,12 +144,12 @@ id = "tamayuz"
 wall = 3
 kind = "program"
 name = "Tamayuz"
-result = "Accepted"
+result = "Accepted, 2026"
 when = "In progress"
 year = 2026
 org = "Mawhiba’s program for admission to prestigious universities"
-line = "I finished the 56-hour preparation program and was accepted in 2026."
-more = ["So far I’ve completed its introductory and SAT preparation activities."]
+line = "Selected for Mawhiba’s program for admission to leading universities, after completing its 56-hour preparation."
+more = ["I’ve completed the introductory and SAT preparation activities so far."]
 source = "Published portfolio record."
 resume = true
 [entry.proof]
@@ -160,8 +166,8 @@ result = "Data science and AI"
 when = "Summer 2025"
 year = 2025
 org = "Mawhiba, at Umm Al-Qura University"
-line = "75 hours of data science and AI at Umm Al-Qura University in Makkah."
-more = ["We worked in Python, used Orange for visual data analysis and machine learning, and tried AI models on Hugging Face. Databases and automation tools came up too. I also took part in an enrichment program in 2024."]
+line = "75 hours of data science and artificial intelligence at Umm Al-Qura University in Makkah."
+more = ["The program covered data analysis in Python, visual machine learning in Orange and working with AI models on Hugging Face, along with databases and automation tools. I also took part in a Mawhiba enrichment program in 2024."]
 source = "Published portfolio record."
 resume = true
 [entry.proof]
@@ -177,7 +183,7 @@ result = "1677 at Level 3"
 when = "2025"
 year = 2025
 org = "Mawhiba Multiple Cognitive Aptitude Test"
-line = "The test Mawhiba uses to identify gifted students."
+line = "Level 3 of the national assessment Mawhiba uses to identify gifted students."
 source = "Published portfolio record."
 resume = false
 
@@ -186,12 +192,14 @@ resume = false
 id = "first"
 kind = "school"
 name = "First in my grade"
-result = "Two years running"
+result = "Two consecutive years"
 when = "Grades 9 and 10"
 year = 2026
 org = "International section"
-line = "The highest annual average in my grade’s international section, above 99% both years."
-more = ["The school recognized it with academic excellence certificates and a custom trophy."]
+line = "The highest annual average in my grade’s international section, above 99% in both years."
+home_line = "The highest annual average in my grade’s international section for two consecutive years, above 99% each time."
+home_title = "First in my grade"
+more = ["The school recognized the results with academic excellence certificates and a custom trophy."]
 source = "Published portfolio record."
 resume = true
-home = 2
+home = 3

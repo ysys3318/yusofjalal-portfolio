@@ -125,7 +125,7 @@ const make = (id, night, e) => {
   save(`${arguments[0]}/desk-${id}`, [L, M]); print(`desk-${id}: ${n} colours.`);
 };
 const WALNUT = ['#4a2f20', '#6b452e', '#8a5c3d', '#a5734e', '#bd8c63', '#dcb48a'], MAPLE = ['#7a5836', '#a47c50', '#c49a68', '#d8b27f', '#e7c897', '#f8e3bd'];
-make('makkah', true, { wood: WALNUT, mug: ['#1f5c62', '#2f7f86', '#58aab0'], lamp: ['#7d2f28', '#b0463a', '#d9745f'], tint: [.36, .48, .56], air: '#1b3a44' });
-make('jeddah', false, { wood: WALNUT, mug: ['#1f5c62', '#2f7f86', '#58aab0'], lamp: ['#a33c32', '#c8564a', '#e58a78'] });
-make('harbour', true, { wood: MAPLE, mug: ['#7d2630', '#a83a46', '#cf6a74'], lamp: ['#2c5a86', '#3f7cb0', '#77abd4'], tint: [.34, .42, .62], air: '#1d2a4a' });
-make('gardens', false, { wood: MAPLE, mug: ['#7d2630', '#a83a46', '#cf6a74'], lamp: ['#2f6d56', '#43906f', '#7cbb9c'] });
+make('saudi-night', true, { wood: WALNUT, mug: ['#1f5c62', '#2f7f86', '#58aab0'], lamp: ['#7d2f28', '#b0463a', '#d9745f'], tint: [.36, .48, .56], air: '#1b3a44' });
+make('saudi-day', false, { wood: WALNUT, mug: ['#1f5c62', '#2f7f86', '#58aab0'], lamp: ['#a33c32', '#c8564a', '#e58a78'] });
+make('halifax-night', true, { wood: MAPLE, mug: ['#7d2630', '#a83a46', '#cf6a74'], lamp: ['#2c5a86', '#3f7cb0', '#77abd4'], tint: [.34, .42, .62], air: '#1d2a4a' });
+make('halifax-day', false, { wood: MAPLE, mug: ['#7d2630', '#a83a46', '#cf6a74'], lamp: ['#2f6d56', '#43906f', '#7cbb9c'] });

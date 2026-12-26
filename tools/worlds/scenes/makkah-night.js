@@ -307,4 +307,4 @@ bloom([M], [M], { over: 215, r: 7, k: .16 });
 bloom([F], [F], { over: 180, r: 3, k: .30 });
 for (let y = 40; y < 104; y++) for (let x = TX - 46; x < TX + 46; x++) { const d = Math.hypot(x - TX, (y - 72) * 1.05), k = Math.max(0, 1 - Math.max(0, d - 12) / 32) ** 2; for (const L of [S, K]) L.add(x, y, [4, 74, 40], k * .8); }
 print(resolve([S, K, M, F], PALETTE, { seam: .8 }), 'colours');
-save(arguments[0] + '/makkah', [S, K, M, F]);
+save(arguments[0] + '/makkah-night', [S, K, M, F]);
