@@ -22,10 +22,11 @@ export function createMixer(ctx) {
     return ctx.decodeAudioData(await response.arrayBuffer());
   };
 
-  let playing = false, nextCue = 0;
+  let playing = false, nextCue = 0, epoch = 0;
   const strikes = new Set(), last = new Map(), samples = new Map();
-  function cue({ detail: name }) {
-    const settings = CUES[name], buffer = samples.get(name), now = performance.now();
+  async function cue(name, at) {
+    const version = epoch, settings = CUES[name], buffer = await samples.get(name), now = performance.now();
+    if (version !== epoch || now - at > 450) return;
     if (!playing || !settings || !buffer || ctx.state !== 'running' || strikes.size >= 2 ||
         now < nextCue || now < (last.get(name) || 0)) return;
     nextCue = now + 125;
@@ -43,21 +44,20 @@ export function createMixer(ctx) {
   function play() {
     if (playing) return;
     playing = true;
-    ramp(master.gain, 1, .08);
+    ramp(master.gain, 1, .005);
     for (const name of Object.keys(CUES)) {
       if (!samples.has(name)) {
-        samples.set(name, null);
-        load(name).then(buffer => samples.set(name, buffer)).catch(() => samples.delete(name));
+        samples.set(name, load(name).catch(() => { samples.delete(name); return null; }));
       }
     }
-    document.addEventListener('sound-cue', cue);
+
   }
   function pause() {
     if (!playing) return;
     playing = false;
     ramp(master.gain, 0, .005);
-    document.removeEventListener('sound-cue', cue);
+    epoch++;
     for (const hit of strikes) hit.stop(ctx.currentTime + .018);
   }
-  return { play, pause };
+  return { play, pause, cue };
 }

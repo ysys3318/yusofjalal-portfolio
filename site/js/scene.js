@@ -143,7 +143,7 @@ export const createView = () => {
       }
       if (live.some(c => !c.dataset.part)) { all.px.set(far.px); for (let i = 0; i < N; i++) if (near.px[i]) all.px[i] = near.px[i]; }
       for (const c of live) (c.ink ||= c.getContext('2d', { alpha: c.dataset.part === 'near' })).putImageData((c.dataset.part === 'near' ? near : c.dataset.part === 'far' ? far : all).image, 0, 0);
-      view.onframe?.();
+      view.onframe?.(live);
       return true;
     },
   };

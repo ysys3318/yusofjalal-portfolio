@@ -40,6 +40,8 @@ a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: 1.5
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
 img { display: block; }
 ul { list-style: none; padding: 0; }
+/* Transparent object buttons should never flash their rectangular hit area. */
+html { -webkit-tap-highlight-color: transparent; }
 :focus { outline: none; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
 h1:focus-visible { outline: none; }

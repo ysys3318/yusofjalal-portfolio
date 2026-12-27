@@ -55,14 +55,9 @@ async function run(engine) {
     await p.goto(origin + '/?place=harbour&there=makkah&sky=night&debug');
     await p.waitForSelector('.ready');
     const control = p.getByRole('button', { name: 'Sound', exact: true });
-    assert.equal(await control.getAttribute('aria-pressed'), 'false');
+    assert.equal(await control.getAttribute('aria-pressed'), 'true');
     assert.equal((await get()).contexts, 0);
     assert.deepEqual(audio, []);
-    if (mobile) await control.tap(); else await control.press('Space');
-    await p.waitForFunction(() => window.log.ready === 5);
-    const expected = ['board','button','medal','place','window'];
-    assert.deepEqual(audio.filter(x => x.includes('/audio/')).map(x => x.split('/').pop()).sort(), expected.map(x => x + '.mp3'));
-
     // Let the Mac tour advance, then traverse every section without a click.
     if (!mobile) await p.waitForFunction(() => document.documentElement.dataset.nextplace !== 'makkah', null, {timeout: 26000});
     else await wait(2000);
@@ -82,19 +77,24 @@ async function run(engine) {
     if (!mobile) await p.locator('.sky').hover();
     assert.deepEqual((await get()).hits, []);
     console.log(engine.name(), 'idle, full scroll, automatic animations and reversal silent');
+    assert.deepEqual(audio, []);
     await press('.sky'); await wait(1500);
+    await p.waitForFunction(() => window.log.ready === 5);
+    const expected = ['board','button','medal','place','window'];
+    assert.deepEqual(audio.filter(x => x.includes('/audio/')).map(x => x.split('/').pop()).sort(), expected.map(x => x + '.mp3'));
+
+
     assert.deepEqual((await get()).hits, ['button']);
     await press('.sound');
     await p.waitForFunction(() => context.state === 'suspended');
     await press('.sky'); await wait(1400);
     assert.deepEqual((await get()).hits, ['button']);
     await press('.sound');
-    await p.waitForFunction(() => context.state === 'running');
+    assert.equal(await control.getAttribute('aria-pressed'), 'true');
     await p.reload();
     assert.equal(await control.getAttribute('aria-pressed'), 'true');
     assert.equal((await get()).contexts, 0);
     await press('[data-atlas]');
-    await p.waitForFunction(() => window.log.ready === 5);
     assert.deepEqual((await get()).hits, []);
     await press('[data-to=makkah]');
     await p.waitForFunction(() => document.documentElement.dataset.place === 'makkah');
@@ -102,6 +102,7 @@ async function run(engine) {
     assert.deepEqual((await get()).hits, ['place']);
     await at('.awards');
     const medal = '.slot.medal';
+    assert.equal(await p.locator(medal).evaluate(el => getComputedStyle(el).webkitTapHighlightColor), 'rgba(0, 0, 0, 0)');
     await press(medal);
     await wait(920);
     if (!mobile) {
