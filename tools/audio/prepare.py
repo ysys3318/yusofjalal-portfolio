@@ -4,26 +4,10 @@ from pathlib import Path
 import subprocess
 
 import numpy as np
-import pyloudnorm
 from scipy import signal
-from scipy.ndimage import gaussian_filter1d
 
 RATE = 32000
-meter = pyloudnorm.Meter(RATE)
 rng = np.random.default_rng(7)
-
-# Freesound id, excerpt in seconds, high/low cuts, stereo side gain (zero folds to mono).
-EXCERPTS = {
-    'air': (751473, 3, 27.6, 180, 5500, .62),
-    'city': (179117, 49, 29.1, 105, 2600, .45),
-    'roof': (572530, 12, 24.2, 88, 1800, 0),
-    'shore': (568819, 36, 26.8, 135, 4100, .55),
-    'surf': (145213, 2, 32.6, 96, 5100, .72),
-    'trees': (523389, 2, 33.4, 140, 6800, 0),
-    'spray': (676173, .1, 9.7, 210, 3300, 0),
-    'embers': (717579, 3, 23.8, 170, 6200, 0),
-}
-
 
 def read(file, start, length, channels):
     data = subprocess.check_output(['ffmpeg', '-v', 'error', '-ss', str(start), '-i', file,
@@ -47,39 +31,6 @@ def write(file, samples):
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(RATE),
                     '-ac', str(channels), '-i', '-', '-map_metadata', '-1', *encoded, file],
                    input=samples.astype('<f4').tobytes(), check=True)
-
-
-def environment(file, start, length, low, high, width):
-    samples = band(read(file, start, length, 2), low, high)
-    mid = samples.mean(axis=1, keepdims=True)
-    samples = mid + width * (samples - mid) if width else mid
-    # At the seawall we hear a stretch of water, not one close microphone.
-    # Fold in quieter, delayed reflections and the low wash of farther surf.
-    if file.stem in {'568819', '676173'}:
-        shore = samples.copy()
-        fade = np.linspace(0, 1, int(.09 * RATE))[:, None]
-        shore[:len(fade)] *= fade
-        shore[-len(fade):] *= fade[::-1]
-        for at, strength in [(1.487, .48), (3.926, .38), (5.04, .27)]:
-            samples += np.roll(shore, int(RATE * at), axis=0) * strength
-        samples = band(samples, 160, 3000)
-        if file.stem == '568819':
-            swell = band(read(file.with_name('145213.mp3'), 4, length, 2), 135, 1600)
-            samples += swell * (1.2 * np.std(samples) / np.std(swell))
-    if file.stem == '751473':
-        # Soften isolated branch ticks without losing the longer gust.
-        peaks = np.max(np.abs(samples), axis=1)
-        fast = np.sqrt(gaussian_filter1d(peaks ** 2, 88))
-        samples *= np.minimum(1, np.median(fast) * 1.7 / (fast + 1e-8))[:, None]
-    # Tame individual waves and gusts while keeping the slower movement.
-    blocks = np.array_split(samples, round(length * 40))
-    power = gaussian_filter1d([np.mean(x*x) for x in blocks], 9)
-    envelope = np.interp(np.arange(len(samples)), np.linspace(0, len(samples), len(power)), power)
-    samples *= (np.median(power) / np.maximum(envelope, np.median(power) * .5))[:, None] ** .28
-    # Match stereo presentation, including mono sources sent to both speakers.
-    stereo = samples if width else samples.repeat(2, axis=1)
-    samples *= db(-23 - meter.integrated_loudness(stereo))
-    return .42 * np.tanh(samples / .42)
 
 
 def touch(length, strikes, modes, cloth=0):
@@ -122,15 +73,14 @@ def effects(flaps):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('raw', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--flaps', type=Path, help='Original private split-flap take, for effects only')
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    for name, (number, *params) in EXCERPTS.items():
-        original = args.raw / f'{number}.mp3'
-        if original.exists():
-            write(args.output / f'{name}.mp3', environment(original, *params))
     if args.flaps:
         for name, sound in effects(args.flaps):
             write(args.output / f'{name}.mp3', sound)
+    # A softer, shorter impression of the same physical switch.
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', args.output / 'window.mp3',
+                    '-af', 'atrim=start=0.030:end=0.085,asetpts=PTS-STARTPTS,lowpass=f=2400,afade=t=out:st=0.028:d=0.024',
+                    '-id3v2_version', '0', '-b:a', '48k', args.output / 'button.mp3'], check=True)

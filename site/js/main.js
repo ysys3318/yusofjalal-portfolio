@@ -102,10 +102,10 @@ const repaint = async () => {
 };
 let busy = false;
 /** Go to a scene. step is what changes in where.js, once the next painting and its light are ready. */
-const change = async (next, step, { lid = true } = {}) => {
+const change = async (next, step, { lid = true, sound } = {}) => {
   if (busy) return;
   busy = true;
-  if (next.split('-')[0] !== where.place(where.home)) cue('place');
+  if (sound) cue(sound);
   try {
     await Promise.all([load(next), stage?.preload(next)]);
     const shut = lid && stage?.macSeen;
@@ -118,20 +118,20 @@ const change = async (next, step, { lid = true } = {}) => {
   } finally { busy = false; }
 };
 const arrived = () => say(`Now in ${where.PLACES[where.place(where.home)].name}, ${where.HOMES[where.home].name}.`);
-const swap = async () => { await change(where.scene(where.other), () => where.swap()); arrived(); };
+const swap = async () => { await change(where.scene(where.other), () => where.swap(), { sound: 'place' }); arrived(); };
 const atlas = createAtlas({
   where, button: $('[data-atlas]'),
   async pick(place) {
     const home = where.homeOf(place), far = home !== where.home;
     if (!far && place === where.place(home)) { where.pick(home, place); speak(); return; }
-    await change(where.scene(home, place), () => { if (far) where.swap(); where.pick(home, place); }, { lid: far });
+    await change(where.scene(home, place), () => { if (far) where.swap(); where.pick(home, place); }, { lid: far, sound: 'place' });
     arrived();
   },
   auto() { for (const home in where.HOMES) where.pick(home, null); speak(); say('Each visit starts somewhere new.'); },
   mood(sky) {
     if (sky === where.sky) return;
     const was = where.sky; where.sky = sky; const next = where.scene(where.home); where.sky = was;
-    if (next === where.scene(where.home)) { where.setSky(sky); speak(); } else change(next, () => where.setSky(sky), { lid: false });
+    if (next === where.scene(where.home)) { where.setSky(sky); speak(); } else change(next, () => where.setSky(sky), { lid: false, sound: 'button' });
   },
 });
 /* While you stay put, the Mac's screen moves on to another place in the other home, unless you've picked one there. */
@@ -147,7 +147,7 @@ const tour = async () => {
   where.turnTo(home, next); there.show(where.scene(home)); speak();
 };
 const acts = {
-  sky: () => { const place = where.place(where.home), to = where.light(where.home) === 'day' ? 'night' : 'day'; change(`${place}-${to}`, () => where.flip()); },
+  sky: () => { const place = where.place(where.home), to = where.light(where.home) === 'day' ? 'night' : 'day'; change(`${place}-${to}`, () => where.flip(), { sound: 'button' }); },
   swap: async b => {
     const foot = b.closest('.foot');
     if (foot) scrollTo({ top: 0, behavior: 'instant' });
@@ -191,6 +191,7 @@ const say = text => { status.textContent = text; };
 document.addEventListener('click', e => {
   const b = e.target.closest?.('[data-act]');
   if (b && !b.dataset.dragged) acts[b.dataset.act](b);
+  if (e.target.closest?.('[data-bit], [data-print]')) cue('button');
   const tint = e.target.closest?.('[data-tint-to]');
   if (tint) {
     tint.closest('[data-tint]').dataset.tint = tint.dataset.tintTo;

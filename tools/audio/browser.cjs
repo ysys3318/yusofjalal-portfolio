@@ -3,11 +3,11 @@ const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
 const origin = process.env.PORTFOLIO || 'http://127.0.0.1:4173';
 
-// Observe the real decoded sources, including rapid reentry and failed loads.
+// Observe the real decoded sources, including unexpected starts during passive browsing.
 // No testing API is shipped with the site.
 function observe() {
   const w = window;
-  w.log = { contexts: 0, active: [], hits: [], layers: 0, simultaneous: 0, pending: 0, ready: 0 };
+  w.log = { contexts: 0, hits: [], loops: 0, simultaneous: 0, pending: 0, ready: 0 };
   const names = new WeakMap(), reads = new WeakMap(), read = Response.prototype.arrayBuffer;
   Response.prototype.arrayBuffer = async function () {
     const data = await read.call(this);
@@ -26,17 +26,10 @@ function observe() {
       const node = super.createBufferSource(), start = node.start.bind(node);
       node.start = (...args) => {
         const name = names.get(node.buffer), log = w.log;
-        if (node.loop) {
-          log.active.push(name);
-          log.layers = Math.max(log.layers, log.active.length);
-          // WebKit may omit 'ended' when stop and disconnect occur together.
-          const stop = node.stop.bind(node);
-          node.stop = () => { stop(); log.active.splice(log.active.indexOf(name), 1); };
-        } else {
-          log.hits.push(name);
-          log.simultaneous = Math.max(log.simultaneous, ++log.pending);
-          node.addEventListener('ended', () => log.pending--);
-        }
+        if (node.loop) log.loops++;
+        log.hits.push(name);
+        log.simultaneous = Math.max(log.simultaneous, ++log.pending);
+        node.addEventListener('ended', () => log.pending--);
         start(...args);
       };
       return node;
@@ -58,13 +51,6 @@ async function run(engine) {
     const press = sel => mobile ? p.locator(sel).first().tap() : p.locator(sel).first().click();
     const get = () => p.evaluate(() => window.log);
     const at = sel => p.locator(sel).first().evaluate(el => el.scrollIntoView({ behavior: 'instant', block: 'center' }));
-    const active = async names => {
-      try { await p.waitForFunction(expected => window.log.active.slice().sort().join() === expected, [...names].sort().join()); }
-      catch (error) {
-        console.error('Expected', names, await p.evaluate(() => [document.documentElement.dataset.scene, scrollY, window.context?.state, window.log]), errors, audio);
-        throw error;
-      }
-    };
     const wait = time => p.waitForTimeout(time);
     await p.goto(origin + '/?place=harbour&there=makkah&sky=night&debug');
     await p.waitForSelector('.ready');
@@ -73,42 +59,48 @@ async function run(engine) {
     assert.equal((await get()).contexts, 0);
     assert.deepEqual(audio, []);
     if (mobile) await control.tap(); else await control.press('Space');
-    await active(['shore', 'roof']);
-    await p.waitForFunction(() => window.log.ready === 4);
-    assert(!audio.some(url => url.endsWith('/city.mp3')));
+    await p.waitForFunction(() => window.log.ready === 5);
+    const expected = ['board','button','medal','place','window'];
+    assert.deepEqual(audio.filter(x => x.includes('/audio/')).map(x => x.split('/').pop()).sort(), expected.map(x => x + '.mp3'));
+
+    // Let the Mac tour advance, then traverse every section without a click.
+    if (!mobile) await p.waitForFunction(() => document.documentElement.dataset.nextplace !== 'makkah', null, {timeout: 26000});
+    else await wait(2000);
+    await p.evaluate(async () => {
+      const end = document.documentElement.scrollHeight - innerHeight;
+      for (const direction of [1, -1]) {
+        for (let y = 0; y <= end; y += innerHeight / 3) {
+          scrollTo({top: direction === 1 ? y : end - y, behavior: 'instant'});
+          await new Promise(requestAnimationFrame);
+        }
+      }
+      scrollTo({top: 0, behavior: 'instant'});
+    });
+    for (const sel of ['.fire', '.street', '#departures', '.foot', '.view']) {
+      await at(sel); await wait(sel === '.street' ? 2500 : 800);
+    }
+    if (!mobile) await p.locator('.sky').hover();
+    assert.deepEqual((await get()).hits, []);
+    console.log(engine.name(), 'idle, full scroll, automatic animations and reversal silent');
+    await press('.sky'); await wait(1500);
+    assert.deepEqual((await get()).hits, ['button']);
     await press('.sound');
     await p.waitForFunction(() => context.state === 'suspended');
+    await press('.sky'); await wait(1400);
+    assert.deepEqual((await get()).hits, ['button']);
     await press('.sound');
     await p.waitForFunction(() => context.state === 'running');
-    await active(['shore', 'roof']);
     await p.reload();
     assert.equal(await control.getAttribute('aria-pressed'), 'true');
     assert.equal((await get()).contexts, 0);
     await press('[data-atlas]');
-    await active(['shore', 'roof']);
-    console.log(engine.name(), 'opt-in, suspension, reload, Mac silent');
-
-    const scenes = { makkah: ['city','air'], riyadh: ['city','roof'], jeddah: ['shore','spray'],
-      cove: ['surf','air'], harbour: ['shore','roof'], gardens: ['air','trees'] };
-    for (const [place, layers] of Object.entries(scenes)) {
-      if (!(await p.isVisible('#atlas'))) await press('[data-atlas]');
-      await press('[data-to=' + place + ']');
-      await p.waitForFunction(place => document.documentElement.dataset.place === place, place);
-      await active(place === "gardens" && await p.getAttribute("html","data-light") === "night" ? ["air"] : layers);
-      for (let i = 0; i < 2; i++) {
-        const old = await p.getAttribute('html','data-light');
-        await press('.sky');
-        await p.waitForFunction(old => document.documentElement.dataset.light !== old, old);
-        await active(old === 'day' && place === 'gardens' ? ['air'] : layers);
-        await wait(750);
-      }
-      console.log(engine.name(), place, 'both skies');
-    }
-    if (await p.getAttribute('html','data-light') !== 'night') { await press('.sky'); await wait(900); }
-    await at('.fire'); await active(['embers']);
-    for (const s of ['.view','.fire','.foot','.view','.foot','.fire','.view','.foot']) { await at(s); await wait(50); }
-    await active(scenes[await p.getAttribute('html','data-nextplace')]);
-    await at('.awards'); await active([]);
+    await p.waitForFunction(() => window.log.ready === 5);
+    assert.deepEqual((await get()).hits, []);
+    await press('[data-to=makkah]');
+    await p.waitForFunction(() => document.documentElement.dataset.place === 'makkah');
+    await wait(1100);
+    assert.deepEqual((await get()).hits, ['place']);
+    await at('.awards');
     const medal = '.slot.medal';
     await press(medal);
     await wait(920);
@@ -139,6 +131,13 @@ async function run(engine) {
     await p.evaluate(() => { for(let i=0;i<50;i++) document.querySelector('[data-lights]').click(); });
     await wait(400);
     assert.equal((await get()).hits.filter(x => x === 'window').length, 3);
+    assert(!((await get()).hits.includes('button')));
+    await at('.bench'); await wait(500);
+    await press('[data-bit]');
+    await wait(500);
+    await press('[data-print]');
+    await wait(500);
+    assert.equal((await get()).hits.filter(x => x === 'button').length, 2);
     await at('#departures'); await wait(1200);
     if (!mobile) await p.locator('.board .to').first().hover();
     assert(!(await get()).hits.includes('board'));
@@ -147,9 +146,11 @@ async function run(engine) {
     await wait(850);
     const log = await get();
     assert.equal(log.hits.filter(x => x === 'board').length, 1);
-    assert(log.layers <= 4 && log.simultaneous <= 2 && log.contexts === 1);
+    assert(log.loops === 0 && log.simultaneous <= 2 && log.contexts === 1);
+    assert.equal(log.hits.at(-1), 'board');
+    assert.equal(log.hits.filter(x => x === 'button').length, 2);
     assert.deepEqual(errors, []);
-    console.log(engine.name(), 'fire, reverse, footer, medal, windows, board, navigation', log);
+    console.log(engine.name(), 'interaction-only playback', log);
     await press('.sound'); await p.reload();
     assert.equal(await control.getAttribute('aria-pressed'), 'false');
   } finally { await b.close(); }
