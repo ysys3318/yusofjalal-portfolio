@@ -45,12 +45,14 @@ const speak = () => {
 /* ---------- The paintings ---------- */
 const here = createView(), there = createView();
 const small = Object.assign(document.createElement('canvas'), { width: W, height: H });
-const picture = Object.assign(document.createElement('canvas'), { width: 1248, height: 810 }), ink = picture.getContext('2d', { alpha: false });
+const picture = Object.assign(document.createElement('canvas'), { width: 832, height: 540 }), ink = picture.getContext('2d', { alpha: false });
 const seen = new IntersectionObserver(list => { for (const e of list) e.target.dataset.seen = e.isIntersecting ? '1' : '0'; brush(); }, { rootMargin: '80px' });
 let stage = null;
 small.dataset.seen = '1';
 // The Mac's screen: the other home, with its own time. Each place is framed again for it, closer in and on whole pixels.
-there.onframe = () => {
+there.onframe = live => {
+  if (!live.includes(small)) return;
+  ink.setTransform(2 / 3, 0, 0, 2 / 3, 0, 0);
   ink.imageSmoothingEnabled = false;
   ink.drawImage(small, ...where.frame(there.id).crop, 416, 270, 0, 0, 1248, 810);
   const light = there.id.endsWith('night'), [place] = there.id.split('-'), home = where.homeOf(place);
@@ -143,8 +145,8 @@ const tour = async () => {
   toured = at;
   const home = where.other, all = where.HOMES[home].places, next = all[(all.indexOf(where.place(home)) + 1) % all.length];
   await load(where.scene(home, next));
-  if (busy || where.other !== home) return;
-  where.turnTo(home, next); there.show(where.scene(home)); speak();
+  if (busy || where.other !== home || where.picks[home] || !stage?.macSeen || moved > at || document.hidden) return;
+  where.turnTo(home, next); there.show(where.scene(home), { cut: true }); speak();
 };
 const acts = {
   sky: () => { const place = where.place(where.home), to = where.light(where.home) === 'day' ? 'night' : 'day'; change(`${place}-${to}`, () => where.flip(), { sound: 'button' }); },
@@ -190,7 +192,8 @@ document.body.append(status);
 const say = text => { status.textContent = text; };
 document.addEventListener('click', e => {
   const b = e.target.closest?.('[data-act]');
-  if (b && !b.dataset.dragged) acts[b.dataset.act](b);
+  if (b && (!b.dataset.dragged || e.detail === 0)) acts[b.dataset.act](b);
+  if (b) delete b.dataset.dragged;
   if (e.target.closest?.('[data-bit], [data-print]')) cue('button');
   const tint = e.target.closest?.('[data-tint-to]');
   if (tint) {
@@ -335,7 +338,8 @@ addEventListener('scroll', () => { clearTimeout(soon); soon = setTimeout(keep, 1
 const flat = () => root.classList.add('flat');
 speak(); hang();
 jump(location.hash, history.state?.y || 0);
-Promise.all([here.show(where.scene(where.home), { cut: true }), there.show(where.scene(where.other), { cut: true })]).then(() => { root.classList.add('painted'); brush(); });
+const firstScreen = there.show(where.scene(where.other), { cut: true }).catch(() => {});
+Promise.all([here.show(where.scene(where.home), { cut: true }), firstScreen]).then(() => { root.classList.add('painted'); brush(); });
 setInterval(() => { speak(); tour(); if (here.id && (where.scene(where.home) !== here.id || where.scene(where.other) !== there.id) && !busy) { where.dress(); repaint(); } }, 4000);
 document.fonts.load('560 66px Handjet').then(() => there.draw(performance.now(), true));
 (async () => {
@@ -344,7 +348,12 @@ document.fonts.load('560 66px Handjet').then(() => there.draw(performance.now(),
     const { createStage } = await import('./stage.js');
     const clip = Object.assign(document.createElement('div'), { id: 'stage' }), canvas = document.createElement('canvas');
     clip.setAttribute('aria-hidden', 'true');
-    const s = await createStage({ canvas, clip, macPicture: picture, onlabel: label, cue, screens: ['/talatna/home.webp', '/talatna/purchases.webp', '/talatna/fair-share.webp'] });
+    const refreshScreen = () => {
+      small.dataset.seen = '1';
+      there.draw(performance.now(), true);
+      brush();
+    };
+    const s = await createStage({ canvas, clip, firstScreen, refreshScreen, macPicture: picture, onlabel: label, cue, screens: ['/talatna/home.webp', '/talatna/purchases.webp', '/talatna/fair-share.webp'] });
     await s.dress(where.scene(where.home));
     document.body.append(clip);
     stage = s;

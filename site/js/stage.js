@@ -16,13 +16,13 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const linear = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const ease = t => 1 - (1 - t) ** 3;
 
-export async function createStage({ canvas, clip, screens, macPicture, onlabel, cue }) {
+export async function createStage({ canvas, clip, screens, firstScreen, refreshScreen, macPicture, onlabel, cue }) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.setClearColor(0, 0);
-  const world = new Scene(), camera = new PerspectiveCamera(24, 1, 200, 5200), pmrem = new PMREMGenerator(renderer);
+  const world = new Scene(), camera = new PerspectiveCamera(24, 1, 800, 4600), pmrem = new PMREMGenerator(renderer);
   const key = new DirectionalLight(0xffffff, 2);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -104,13 +104,16 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
     if (t.pending || t.ready || !t.slots.length) return;
     const laptop = t === mac;
     t.pending = Promise.all([modelFile(laptop ? 'macbook' : 'iphone'),
-      ...(laptop ? [] : screens.map(picture))]).then(([file, ...textures]) => {
+      ...(laptop ? [firstScreen] : screens.map(picture))]).then(([file, ...textures]) => {
       file.scene.traverse(m => {
         if (!m.isMesh) return;
         m.receiveShadow = true;
         m.castShadow = !m.material.transparent;
         if (laptop) parts[m.material.name] = m.material;
         if (m.material.name === 'ScreenMat') {
+          // The quantized Mac panel sits within 4 microns of the glass.
+          // Lift it 0.05 mm along the lid normal, keeping the bezel and notch intact.
+          if (laptop) m.position.y += 0.00005;
           m.material = laptop ? macGlass : phoneGlass;
           m.castShadow = false;
         }
@@ -420,7 +423,8 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
   };
   document.addEventListener('pointerdown', e => {
     const slot = e.target.closest?.('[data-object]');
-    if (!slot || e.button) return;
+    if (!slot || e.button || !e.isPrimary || drag) return;
+    delete slot.dataset.dragged;
     drag = { t: things[slot.dataset.object], x: e.clientX, at: e.timeStamp, id: e.pointerId, far: 0, slot };
     drag.t.turnV = 0;
     slot.setPointerCapture?.(e.pointerId);
@@ -436,7 +440,7 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
   });
   const drop = e => {
     if (!drag || e.pointerId !== drag.id) return;
-    if (drag.far > 6) { drag.slot.dataset.dragged = '1'; const s = drag.slot; setTimeout(() => delete s.dataset.dragged, 0); }
+    if (drag.far > 6 && e.type === 'pointerup') drag.slot.dataset.dragged = '1';
     if (e.timeStamp - drag.at > 90) drag.t.turnV = 0;
     if (drag.t === medal && drag.far > 6 && e.type === 'pointerup') cue('medal');
     release(drag.t); drag = null; wake();
@@ -488,7 +492,7 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
         }
         if (k === 1) t.from = null;
       }
-      if (!p) { t.root.visible = false; continue; }
+      if (!p) { t.root.visible = false; if (t === mac) macSeen = false; continue; }
 
       // Springs: a throw keeps turning, then settles facing the visitor again.
       if (drag?.t !== t && (t.turn || t.turnV)) {
@@ -510,7 +514,10 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
       const top = p.y - y + over - ch / 2, half = p.size * (t === mac ? 0.75 : 0.65);
       const visible = top > -ch / 2 - half - (p.stand ? 0 : half) && top < ch / 2 + half * 1.6;
       t.root.visible = visible;
-      if (t === mac) macSeen = visible;
+      if (t === mac) {
+        if (visible && !macSeen) { refreshScreen(); macScreen.needsUpdate = true; busy = true; }
+        macSeen = visible;
+      }
       if (!visible) { t.now = goal && { ...p, scroll: y }; continue; }
       seen = true;
       const float = (1 - p.stand) * (calm.matches ? 0 : 1), time = now / 1000 + (t === mac ? 2 : 0);
