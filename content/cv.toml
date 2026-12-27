@@ -1,0 +1,136 @@
+# What goes on the CV, in what order and in what words. The facts stay in the other files: this one points at them.
+#
+#   from   which record the item is about. "school" and "community" are in person.toml and activities.toml.
+#   {name} anything in braces comes from that record, or from its `facts`. Loose numbers aren't allowed here, so a number
+#          can't be updated on the site and forgotten on the CV.
+#   give   what may be left out when the page is full: 1 goes first, then 2, then 3. Without it, the item always stays.
+#   done   words added once a record is no longer "In progress". Until then the date says "In progress" by itself.
+#
+# A new record with `resume = true` joins the CV without being listed here. Then run: python3 tools/cv/build.py
+
+pages = 1 # the build stops rather than run over this
+line = "High school student and national bronze medalist in programming and artificial intelligence. Published Talatna, a bilingual iOS app, and founded an academic support network serving {members} students."
+
+[[section]]
+title = "Education"
+[[section.item]]
+from = "school"
+title = "{name}"
+detail = "{section}, {place}"
+date = "Expected graduation: {graduates}"
+points = [
+  { from = "first", text = "Ranked first across the International Section in {when}, with annual averages above {average}." },
+  { from = "gat", text = "Saudi {name} (GAT) for university admission: {result}." },
+  { from = "aptitude", text = "{org} (Level {level}): {score} on a {scale} scale." },
+]
+
+[[section]]
+title = "Honors and Awards"
+takes = ["competition", "school"] # new records of these kinds join here
+[[section.item]]
+from = "athka"
+title = "{result}"
+detail = "{org} (ATHKA)"
+points = [
+  "One of {bronze} bronze medalists among {finalists} finalists. About {students} students registered nationwide.",
+  { text = "Completed over {training} hours of training in Python, C++, algorithms and data structures.", give = 3 },
+]
+[[section.item]]
+from = "nsmo"
+title = "National finalist in informatics"
+detail = "National Science and Mathematics Olympiad (NSMO)"
+points = [
+  "Advanced to Mawhiba’s Summer Camp for training in C++ and algorithmic problem-solving.",
+]
+
+[[section]]
+title = "Technical Projects"
+takes = ["project"]
+[[section.item]]
+from = "talatna"
+title = "{name}, iOS app for splitting expenses"
+detail = "{role}"
+date = "{when} – present"
+url = "{store}"
+points = [
+  "Published the app for iPhone, iPad and Apple Watch. Users can switch between Arabic and English.",
+  "Planned features using feedback from about {asked} people and ran a beta with about {testers} testers.",
+  "Direct AI coding agents, test features and manage App Store releases and updates.",
+  { text = "Registered the app’s copyright in Saudi Arabia.", give = 3 },
+]
+[[section.item]]
+from = "mizan"
+title = "{name}, statistical analysis of NASA climate data"
+detail = "{role}"
+url = "{repo}"
+points = [
+  "Added a check for the {check} change in NASA’s solar data source, wrote {tests} automated tests and documented the data for our NASA Space Apps Challenge entry with AI assistance.",
+]
+[[section.item]]
+from = "jarvis"
+title = "{name}, personal AI assistant for macOS"
+detail = "Independent project"
+points = ["Building a voice interface for directing AI agents to perform tasks on a Mac."]
+[[section.item]]
+from = "portfolio"
+title = "{name}"
+detail = "{role}"
+url = "{website}"
+points = ["Directed AI-assisted development of a JavaScript and WebGL portfolio with automated CV generation."]
+give = 1
+
+[[section]]
+title = "Leadership and Activities"
+[[section.item]]
+from = "community"
+title = "{role}"
+detail = "{name}"
+points = [
+  "Independently manage a peer study network serving {members} students across two classes.",
+  "Confirm course requirements with teachers and organize class materials into study guides.",
+  "Develop interactive practice exams with detailed explanations for each answer.",
+  "Mentor classmates one-on-one in programming, robotics and exam preparation.",
+]
+[[section.item]]
+from = "prints"
+title = "Custom 3D printing and electronics repair"
+date = ""
+points = [
+  "Design and price custom 3D prints, fulfill repeat orders and embed NFC tags in selected pieces.",
+  { from = "repairs", text = "Troubleshoot electronics, replace iPad screens and solder new joysticks onto game controllers.", give = 2 },
+]
+
+[[section]]
+title = "Programs and Certifications"
+style = "lines"
+takes = ["certificate", "program"]
+[[section.item]]
+from = "cs50p"
+title = "CS50’s Introduction to Programming with Python (CS50P)"
+detail = "HarvardX"
+done = "verified certificate"
+[[section.item]]
+from = "cs50x"
+title = "CS50’s Introduction to Computer Science (CS50x)"
+detail = "HarvardX"
+done = "verified certificate"
+[[section.item]]
+from = "tamayuz"
+title = "Mawhiba Program for Elite Universities (Tamayuz)"
+detail = "selected after {hours} hours of preparation"
+[[section.item]]
+from = "enrichment"
+title = "Mawhiba Academic Enrichment"
+detail = "{hours} hours of data science and AI, Umm Al-Qura University"
+
+[[section]]
+title = "Skills and Languages"
+style = "skills" # from the `cv` lines in person.toml
+
+# Left off on purpose. A reason is required, so nothing disappears by accident.
+[left_out]
+space-apps = "Shown as Mizan, under projects. The certificate is for participation."
+repairs = "Part of the fabrication entry."
+bebras = "Participation only."
+kangaroo = "Participation only."
+elo = "A local round, outside the CV's focus."

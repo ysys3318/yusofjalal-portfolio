@@ -1,0 +1,8 @@
+# Exact versions with their fingerprints, so every computer builds with the same files. Both are open source.
+typst==0.15.2 \
+    --hash=sha256:19d77c2eb4c423f2517f585ce7876bd4fc96d9c2355985c7b1e0943c1b3c4541 \
+    --hash=sha256:99fe0916980cab453e60332125e133c737bf3b76efd325b60d055c551e5887a1 \
+    --hash=sha256:64b414e202fb9b02ad9be261bc66d472665f1d37ed65c72ab83f3fb14998faac \
+    --hash=sha256:ebdc708354082139da59893c5d6dbdd2b30970fbbf4396465756c7e62acfa33a
+pypdf==7.4.2 \
+    --hash=sha256:50c057d2928b337757944aff50d9da4f72666381f9f94f3684f490f1380bd3f7

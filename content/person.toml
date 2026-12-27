@@ -1,0 +1,49 @@
+name = "Yusof Jalal"
+name_ar = "يوسف جلال"
+site = "https://yusofjalal.com"
+github = "https://github.com/ysys3318"
+linkedin = "https://www.linkedin.com/in/yusof-jalal"
+email = "portfolio@example.com"
+lead = "I build software, compete in national programming olympiads and lead a study network of {members} students."
+# For the résumé and search results.
+summary = "Student developer in Saudi Arabia, raised in Halifax, Canada. Creator of Talatna, an iOS app published on the App Store. National bronze medalist in programming and artificial intelligence (ATHKA 2024), national informatics finalist (NSMO 2026), and founder of an independent academic support network serving {members} students."
+
+# On the CV only. The pages never name the school, and tools/pages/build.py stops if one does.
+[school]
+name = "Secondary school"
+section = "International Section"
+place = "Makkah, Saudi Arabia"
+graduates = "2028"
+source = "Published portfolio record."
+
+# Shown on About, in this order. `cv` is the line on the CV: one without it is left off.
+[[skill]]
+name = "Programming"
+text = "Python and C++, algorithms and data structures from competitive programming, and a foundation in Swift."
+cv = "Python, C++, Swift (foundational), algorithms and data structures"
+
+[[skill]]
+name = "AI engineering tools"
+text = "Claude Code, Codex, agents and subagents, MCP servers and locally run models."
+cv_name = "AI development"
+cv = "Claude Code, Codex, MCP servers and locally run models"
+
+[[skill]]
+name = "Data"
+text = "Python for data analysis, visual machine learning workflows in Orange, and AI models on Hugging Face."
+cv = "Python data analysis, machine learning with Orange, Hugging Face models"
+
+[[skill]]
+name = "Electronics and repair"
+text = "Soldering, screen and joystick replacement, Arduino Uno and micro:bit."
+cv_name = "Hardware"
+cv = "Soldering, Arduino, micro:bit, 3D modeling in Tinkercad, 3D printing"
+
+[[skill]]
+name = "Design and fabrication"
+text = "3D modeling in Tinkercad, slicing, 3D printing and printer maintenance."
+
+[[skill]]
+name = "Languages"
+text = "Fluent in English and Arabic, with beginner conversational Japanese and foundational French."
+cv = "English and Arabic (fluent), Japanese (beginner conversational), French (foundational)"
