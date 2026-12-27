@@ -160,7 +160,7 @@ const acts = {
     await swap();
   },
   turn: () => { if (stage) { stage.turn(); cue('medal'); } },
-  tap: () => { if (stage) say(['Talatna: hangouts', 'Talatna: purchases', 'Talatna: who pays who'][stage.tap()]); },
+  tap: () => { const i = stage?.tap(); if (i != null) say(['Talatna: hangouts', 'Talatna: purchases', 'Talatna: who pays who'][i]); },
 };
 /* ---------- A device says what it does ---------- */
 // The label sits above the 3D layer and follows the device itself: under it, or over it when there's no room below.
