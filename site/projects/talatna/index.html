@@ -14,8 +14,29 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico?v=2" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/icon.svg?v=2" type="image/svg+xml" sizes="any">
+<link rel="icon" href="/favicon-16.png?v=2" type="image/png" sizes="16x16">
+<link rel="icon" href="/favicon-32.png?v=2" type="image/png" sizes="32x32">
+<link rel="icon" href="/favicon-48.png?v=2" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" sizes="180x180">
 <link rel="preload" href="/type/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
+<script id="models" data-files="{&quot;iphone&quot;:&quot;/models/packed/iphone-b6a6b78aeaa071a9.bin&quot;,&quot;macbook&quot;:&quot;/models/packed/macbook-db75b15b290a56c6.bin&quot;,&quot;medal&quot;:&quot;/models/packed/medal-4dacd3f1d6ee4029.bin&quot;}">
+if (!new URLSearchParams(location.search).has('flat')) {
+  const files = JSON.parse(document.getElementById('models').dataset.files);
+  const preload = (href, rel, as = '') => {
+    const link = document.createElement('link');
+    link.rel = rel; link.href = href;
+    if (as) { link.as = as; link.crossOrigin = 'anonymous'; }
+    document.head.append(link);
+  };
+  if ('DecompressionStream' in window) {
+    for (const name of ["iphone"]) preload(files[name], 'preload', 'fetch');
+  }
+  preload('/vendor/three.js', 'modulepreload');
+  preload('/js/stage.js', 'modulepreload');
+}
+</script>
 <script src="/js/where.js"></script>
 <link rel="stylesheet" href="/css/site.css">
 <script type="module" src="/js/main.js"></script>

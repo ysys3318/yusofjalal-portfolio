@@ -9,6 +9,8 @@ Each page starts with a few "name: value" lines, then a blank line, then the pag
 value from the page, or by one of the lists made below. Plain Python 3.11 or newer, nothing to install.
 """
 import datetime
+import gzip
+import hashlib
 import html
 import json
 import pathlib
@@ -195,6 +197,19 @@ def build():
     # Names that must never appear. The list itself is private, so it's only checked on Yusof's own computer.
     secret = ROOT / "private" / "never-publish.txt"
     never = (secret.read_text().split("\n") if secret.exists() else []) + [person["school"]["name"]]
+    # Same GLBs, packaged for CDNs that send model/gltf-binary uncompressed.
+    models = {}
+    packed = SITE / "models" / "packed"
+    packed.mkdir(exist_ok=True)
+    for model in sorted((SITE / "models").glob("*.glb")):
+        raw = model.read_bytes()
+        version = hashlib.sha256(raw).hexdigest()[:16]
+        target = packed / f"{model.stem}-{version}.bin"
+        target.write_bytes(gzip.compress(raw, compresslevel=6, mtime=0))
+        models[model.stem] = "/" + target.relative_to(SITE).as_posix()
+    for old in packed.glob("*.bin"):
+        if "/" + old.relative_to(SITE).as_posix() not in models.values():
+            old.unlink()
     pages = {}
     for name, path in WHERE.items():
         head, body = (HERE / "pages" / f"{name}.html").read_text().split("\n\n", 1)
@@ -204,6 +219,11 @@ def build():
         way = onward(data.pop("next", ""))
         for k, v in {"main": body.rstrip() + ("\n\n" + way if way else ""), **data, "nav": links(url), "page": name, **made}.items():
             page = page.replace("{{" + k + "}}", v)
+        # The stage survives navigation, so keep all three URLs on the initial document.
+        page = page.replace("{{models}}", html.escape(json.dumps(models, separators=(",", ":"))))
+        eager = [asset for slot, asset in (("mac", "macbook"), ("phone", "iphone"))
+                 if f'data-object="{slot}"' in page]
+        page = page.replace("{{eager}}", json.dumps(eager))
         left = re.findall(r"\{\{.*?\}\}", page)
         if left:
             raise SystemExit(f"{name}: nothing to put in {left}")

@@ -39,7 +39,19 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
   /* ---------- Load ---------- */
   const gltf = new GLTFLoader(), pictures = new TextureLoader();
   const picture = async src => { const t = await pictures.loadAsync(src); t.colorSpace = SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return t; };
-  const [macFile, phoneFile, ...shots] = await Promise.all([gltf.loadAsync('/models/macbook.glb'), gltf.loadAsync('/models/iphone.glb'), ...screens.map(picture)]);
+  const packed = JSON.parse(document.getElementById('models')?.dataset.files || '{}');
+  async function modelFile(name) {
+    if (packed[name] && 'DecompressionStream' in window) {
+      try {
+        const response = await fetch(packed[name]);
+        if (!response.ok) throw new Error(response.statusText);
+        const bytes = response.body.pipeThrough(new DecompressionStream('gzip'));
+        return await gltf.parseAsync(await new Response(bytes).arrayBuffer(), '/models/');
+      } catch (e) { console.warn('Trying original model', name, e); }
+    }
+    return gltf.loadAsync('/models/' + name + '.glb');
+  }
+  const shots = [];
 
   const things = {};
   const thing = (name, model, unit, middle, foot) => {
@@ -49,20 +61,18 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
     things[name] = { name, model, spin, root, unit, middle, foot, slots: [], now: null, turn: 0, turnV: 0, rest: 0, look: new Vector2(), lift: 0, from: null, hop: 0 };
     return things[name];
   };
-  const mac = thing('mac', macFile.scene, MAC_W, new Vector3(0, 0.088, -0.045), new Vector3(0, 0, 0));
-  const phone = thing('phone', phoneFile.scene, PHONE_H, new Vector3(0, 0, 0), new Vector3(0, -PHONE_H / 2, 0));
+  const mac = thing('mac', new Group(), MAC_W, new Vector3(0, 0.088, -0.045), new Vector3(0, 0, 0));
+  const phone = thing('phone', new Group(), PHONE_H, new Vector3(0, 0, 0), new Vector3(0, -PHONE_H / 2, 0));
   const medal = Object.assign(thing('medal', new Group(), MEDAL_W, new Vector3(), new Vector3()), { swing: 0, swingV: 0, tilt: 0, ready: false });
   shelf.add(medal.root);
 
   /* ---------- MacBook ---------- */
   const parts = {};
-  mac.model.traverse(m => { if (m.isMesh) parts[m.material.name] = m.material; });
-  const lid = mac.model.getObjectByName('LidRoot'), hinge = lid.position.clone();
+  let lid, hinge;
   const macScreen = new CanvasTexture(macPicture);
   Object.assign(macScreen, { colorSpace: SRGBColorSpace, flipY: false, anisotropy: 8, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });
   const glass = map => new MeshPhysicalMaterial({ color: 0, roughness: 0.07, metalness: 0, emissive: 0xffffff, emissiveMap: map, envMapIntensity: 0.55 });
   const macGlass = glass(macScreen);
-  mac.model.traverse(m => { if (m.isMesh && m.material.name === 'ScreenMat') { m.material = macGlass; m.castShadow = false; } });
   const finish = black => {
     const metal = black ? new Color(0.082, 0.083, 0.09) : new Color(0.80, 0.802, 0.81);
     for (const n of ['Aluminium', 'TrackpadGlass']) Object.assign(parts[n], { metalness: black ? 0.75 : 1, roughness: black ? 0.42 : n === 'Aluminium' ? 0.36 : 0.42 }).color.copy(metal);
@@ -77,8 +87,8 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
   };
 
   /* ---------- iPhone ---------- */
-  const slide = { value: 0 }, next = { value: shots[0] }, back = { value: 0 };
-  const phoneGlass = glass(shots[0]);
+  const slide = { value: 0 }, next = { value: null }, back = { value: 0 };
+  const phoneGlass = glass(null);
   phoneGlass.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uSlide: slide, uNext: next, uBack: back });
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uSlide, uBack; uniform sampler2D uNext;')
@@ -89,7 +99,43 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
         else shown = at.x < s ? texture2D(uNext, vec2(at.x + .3 * (1. - s), at.y)).rgb * (.75 + s * .25) : texture2D(emissiveMap, vec2(at.x - s, at.y)).rgb;
         totalEmissiveRadiance *= shown;`);
   };
-  phone.model.traverse(m => { if (m.isMesh && m.material.name === 'ScreenMat') { m.material = phoneGlass; m.castShadow = false; } });
+  // Only load devices with slots on this page. A slow phone never holds up the lid.
+  function loadDevice(t) {
+    if (t.pending || t.ready || !t.slots.length) return;
+    const laptop = t === mac;
+    t.pending = Promise.all([modelFile(laptop ? 'macbook' : 'iphone'),
+      ...(laptop ? [] : screens.map(picture))]).then(([file, ...textures]) => {
+      file.scene.traverse(m => {
+        if (!m.isMesh) return;
+        m.receiveShadow = true;
+        m.castShadow = !m.material.transparent;
+        if (laptop) parts[m.material.name] = m.material;
+        if (m.material.name === 'ScreenMat') {
+          m.material = laptop ? macGlass : phoneGlass;
+          m.castShadow = false;
+        }
+      });
+      if (laptop) {
+        lid = file.scene.getObjectByName('LidRoot');
+        hinge = lid.position.clone();
+        finish(lamp.night);
+        macScreen.needsUpdate = true;
+        if (!calm.matches && lidGoal === 1 && !lidWait) lidHold = 0;
+      } else {
+        shots.push(...textures);
+        phoneGlass.emissiveMap = next.value = shots[0];
+      }
+      t.model.add(file.scene);
+      document.documentElement.classList.remove(t.name + '-failed');
+      t.ready = true;
+      performance.mark(t.name + '-ready');
+      dirty = true; wake();
+    }).catch(e => {
+      t.pending = null;
+      document.documentElement.classList.add(t.name + '-failed');
+      console.warn('Device unavailable:', t.name, e);
+    });
+  }
   let shown = 0, sliding = null;
   const showScreen = (i, { cut = false } = {}) => {
     if (i === shown) return;
@@ -156,7 +202,7 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
   const metal = new Group();
   let fetching = null;
   /** The medal is further down the page, so it loads after everything else is up. */
-  const loadMedal = () => fetching ||= gltf.loadAsync('/models/medal.glb').then(async file => {
+  const loadMedal = () => fetching ||= modelFile('medal').then(async file => {
     for (const m of [...file.scene.children]) {
       const ribbon = m.material.name === 'Ribbon';
       if (ribbon) m.material.userData = { at: m.position, size: m.scale.x };
@@ -288,7 +334,7 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
     spot.color.set(lamp.key); spot.intensity = lamp.night ? 0.9 : 1.15; spot.position.set(lamp.from[0] * 0.9, 0.7, 0.9);
     renderer.toneMappingExposure = lamp.exposure;
     phoneGlass.emissiveIntensity = lamp.screen;
-    finish(lamp.night);
+    if (mac.ready) finish(lamp.night);
     for (const t of [mac, phone, medal]) t.shadow.material.uniforms.uInk.value.set(lamp.shade);
     dirty = true;
   };
@@ -398,7 +444,7 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
   document.addEventListener('pointerup', drop); document.addEventListener('pointercancel', drop);
 
   /* ---------- Frame ---------- */
-  let last = 0, lastScroll = -1, speed = 0, lidHold = 1, lidGoal = 1, lidWait = null, opened = false, running = false, slow = 0, macSeen = false;
+  let last = 0, lastScroll = -1, speed = 0, lidHold = 1, lidGoal = 1, lidWait = null, running = false, slow = 0, macSeen = false;
   const v = new Vector3();
   const wake = () => { if (!running && !document.hidden) { running = true; last = performance.now(); requestAnimationFrame(frame); } };
   const frame = now => {
@@ -422,6 +468,7 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
     }
 
     for (const t of Object.values(things)) {
+      if (t !== medal && !t.ready) continue;
       const goal = aim(t);
       // It drops in from above, on its ribbon, once it has loaded and there's somewhere to hang.
       if (t === medal && goal && t.ready && !t.now && !t.from && !calm.matches) { t.from = { ...goal, y: goal.y - goal.tall, scroll: y, at: now, ry: -1.6 }; t.swingV = 0.9; }
@@ -528,10 +575,10 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
   /* A label belongs to the device itself, not to the empty box behind it, so it's placed from what was just drawn. */
   let named = null;
   let box = null; // three's own box, borrowed from a mesh
-  mac.model.traverse(m => { if (m.isMesh && !box) { m.geometry.computeBoundingBox(); box = m.geometry.boundingBox.clone(); } });
   const place = () => {
     const t = named;
     if (!t.root.visible) return onlabel?.(null);
+    if (!box) { t.shadow.geometry.computeBoundingBox(); box = t.shadow.geometry.boundingBox.clone(); }
     box.setFromObject(t === medal ? metal : t.model);
     const at = (n, z) => n * EYE / (EYE - z), y = scrollY - over + ch / 2;
     onlabel?.({ left: vw / 2 + at(box.min.x, box.max.z), right: vw / 2 + at(box.max.x, box.max.z), top: y - at(box.max.y, box.max.z), bottom: y - at(box.min.y, box.max.z) });
@@ -554,6 +601,7 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
     /** The page's content changed. Devices glide from where they are to where the new page wants them. */
     settle({ first = false } = {}) {
       measure();
+      loadDevice(mac); loadDevice(phone);
       const now = performance.now();
       for (const t of Object.values(things)) {
         t.picked = null;
@@ -564,10 +612,10 @@ export async function createStage({ canvas, clip, screens, macPicture, onlabel, 
       }
       watch.disconnect(); watch.observe(document.querySelector('main'));
       if (document.querySelector('main [data-object=medal]')) setTimeout(loadMedal, first ? 1800 : 500);
-      if (first && !opened) { opened = true; lidHold = calm.matches ? 1 : 0; }
       wake();
     },
     tap() {
+      if (!phone.ready) return;
       const goal = aim(phone);
       if (!goal) return;
       phone.picked = { slot: goal.slot, screen: (shown + 1) % shots.length };

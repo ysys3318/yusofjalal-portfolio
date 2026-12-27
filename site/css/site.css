@@ -503,10 +503,10 @@ main::after { content: ""; position: absolute; z-index: 1; inset: auto 0 calc(-1
 @keyframes named { from { opacity: 0; } }
 
 /* Without WebGL the phone is a flat picture and the Mac is a plain button. */
-.flat .slot[data-object=phone] { background: url(/talatna/home.webp) center / cover; border-radius: 12% / 5.6%; box-shadow: 0 0 0 6px #17191b; }
-.flat .slot[data-screen="1"] { background-image: url(/talatna/purchases.webp); }
-.flat .slot[data-screen="2"] { background-image: url(/talatna/fair-share.webp); }
-.flat .slot[data-object=mac] { font-size: 1rem; color: var(--ink); height: auto; aspect-ratio: auto; text-decoration: underline; width: auto; }
+:is(.flat, .phone-failed) .slot[data-object=phone] { background: url(/talatna/home.webp) center / cover; border-radius: 12% / 5.6%; box-shadow: 0 0 0 6px #17191b; }
+:is(.flat, .phone-failed) .slot[data-screen="1"] { background-image: url(/talatna/purchases.webp); }
+:is(.flat, .phone-failed) .slot[data-screen="2"] { background-image: url(/talatna/fair-share.webp); }
+:is(.flat, .mac-failed) .slot[data-object=mac] { font-size: 1rem; color: var(--ink); height: auto; aspect-ratio: auto; text-decoration: underline; width: auto; }
 .flat .slot[data-object=medal] { background: url(/models/medal.webp) 50% 100% / 100% auto no-repeat; }
 .flat .story { grid-template-columns: 1fr; } .flat .story .slot { justify-self: start; }
 
