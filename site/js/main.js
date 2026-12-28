@@ -1,5 +1,6 @@
 // Pages are plain HTML at real URLs. This keeps the devices alive while you move between them.
 import { createView, load, W, H } from './scene.js';
+import { desktop } from './desktop.js';
 import { createGlobe } from './globe.js';
 import { createBench, createStreet } from './living.js';
 import { createSplit } from './split.js';
@@ -47,11 +48,14 @@ const here = createView(), there = createView();
 const small = Object.assign(document.createElement('canvas'), { width: W, height: H });
 const picture = Object.assign(document.createElement('canvas'), { width: 832, height: 540 }), ink = picture.getContext('2d', { alpha: false });
 const seen = new IntersectionObserver(list => { for (const e of list) e.target.dataset.seen = e.isIntersecting ? '1' : '0'; brush(); }, { rootMargin: '80px' });
-let stage = null;
+let stage = null, display = null;
+const updateDisplay = now => {
+  if (display?.draw(now, calm.matches, stage?.macSeen)) stage?.picture();
+};
 small.dataset.seen = '1';
 // The Mac's screen: the other home, with its own time. Each place is framed again for it, closer in and on whole pixels.
 there.onframe = live => {
-  if (!live.includes(small)) return;
+  if (display || !live.includes(small)) return;
   ink.setTransform(2 / 3, 0, 0, 2 / 3, 0, 0);
   ink.imageSmoothingEnabled = false;
   ink.drawImage(small, ...where.frame(there.id).crop, 416, 270, 0, 0, 1248, 810);
@@ -66,6 +70,10 @@ there.onframe = live => {
 let globe = null, split = null, alive = [];
 const hang = () => {
   globe?.close(); split?.close(); alive.forEach(a => a.close()); globe = split = null;
+  const screen = $('main [data-display]');
+  display = screen && desktop(picture, screen);
+  if (display) updateDisplay(performance.now());
+  else small.dataset.seen = '1';
   const world = $('[data-globe]');
   if (world) globe = createGlobe(world, { calm });
   if (debugging) window.globe = globe;
@@ -76,7 +84,7 @@ const hang = () => {
   if (debugging) window.alive = alive;
   const top = $$('main .view canvas'), foot = $('.foot canvas');
   seen.disconnect();
-  here.targets = top; there.targets = [foot, small];
+  here.targets = top; there.targets = display ? [foot] : [foot, small];
   for (const c of [...top, foot]) { c.dataset.seen = '1'; seen.observe(c); }
   here.draw(performance.now(), true); there.draw(performance.now(), true);
 };
@@ -86,9 +94,11 @@ const brush = () => {
   brushing = true;
   const step = now => {
     small.dataset.seen = stage?.macSeen ? '1' : '0';
+    if (display && stage?.macSeen) updateDisplay(now);
     here.draw(now); there.draw(now);
     const any = [...here.targets, ...there.targets].some(c => c.dataset.seen !== '0');
-    if (!any || document.hidden || calm.matches) { brushing = false; return; }
+    const animating = stage?.macSeen && display?.playing;
+    if ((!any && !animating) || document.hidden || calm.matches) { brushing = false; return; }
     setTimeout(() => requestAnimationFrame(step), 1000 / 13);
   };
   requestAnimationFrame(step);
@@ -141,11 +151,11 @@ let moved = performance.now(), toured = moved;
 addEventListener('scroll', () => { moved = performance.now(); }, { passive: true });
 const tour = async () => {
   const at = performance.now(), foot = $('.foot canvas');
-  if (calm.matches || busy || document.hidden || !stage?.macSeen || where.picks[where.other] || foot.dataset.seen !== '0' || !tip.hidden || at - moved < 2500 || at - toured < 15000) return;
+  if (display || calm.matches || busy || document.hidden || !stage?.macSeen || where.picks[where.other] || foot.dataset.seen !== '0' || !tip.hidden || at - moved < 2500 || at - toured < 15000) return;
   toured = at;
   const home = where.other, all = where.HOMES[home].places, next = all[(all.indexOf(where.place(home)) + 1) % all.length];
   await load(where.scene(home, next));
-  if (busy || where.other !== home || where.picks[home] || !stage?.macSeen || moved > at || document.hidden) return;
+  if (display || busy || where.other !== home || where.picks[home] || !stage?.macSeen || moved > at || document.hidden) return;
   where.turnTo(home, next); there.show(where.scene(home), { cut: true }); speak();
 };
 const acts = {
@@ -160,6 +170,15 @@ const acts = {
     globe?.look(to);
     if (to === where.home) return;
     await swap();
+  },
+  browse: () => {
+    if (!display || !stage || root.classList.contains('mac-failed')) {
+      $('.story').scrollIntoView({ block: 'center' });
+      return;
+    }
+    const now = performance.now();
+    say(display.browse(now, calm.matches));
+    updateDisplay(now); brush();
   },
   turn: () => { if (stage) { stage.turn(); cue('medal'); } },
   tap: () => { const i = stage?.tap(); if (i != null) say(['Talatna: hangouts', 'Talatna: purchases', 'Talatna: who pays who'][i]); },
@@ -191,6 +210,8 @@ status.setAttribute('role', 'status');
 document.body.append(status);
 const say = text => { status.textContent = text; };
 document.addEventListener('click', e => {
+  const link = e.target.closest?.('a[data-object]');
+  if (link?.dataset.dragged && e.detail) { e.preventDefault(); delete link.dataset.dragged; }
   const b = e.target.closest?.('[data-act]');
   if (b && (!b.dataset.dragged || e.detail === 0)) acts[b.dataset.act](b);
   if (b) delete b.dataset.dragged;
@@ -349,6 +370,7 @@ document.fonts.load('560 66px Handjet').then(() => there.draw(performance.now(),
     const clip = Object.assign(document.createElement('div'), { id: 'stage' }), canvas = document.createElement('canvas');
     clip.setAttribute('aria-hidden', 'true');
     const refreshScreen = () => {
+      if (display) { updateDisplay(performance.now()); brush(); return; }
       small.dataset.seen = '1';
       there.draw(performance.now(), true);
       brush();

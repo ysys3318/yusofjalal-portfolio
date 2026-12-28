@@ -17,3 +17,8 @@ MacBook Pro and iPhone are trademarks of Apple Inc. Neither the models nor this 
 medal.glb, medal.webp
 The ATHKA 2024 medal. Made for this site from Yusof Jalal's photos of his own medal.
 The logos on the ribbon belong to the olympiad and its organizers.
+
+air11.glb
+  Original geometry and keyboard texture for the About page, generated with tools/models/air11.py.
+  Illustrated reconstruction of the 11-inch MacBook Air (Mid 2011, A1370).
+  Reference dimensions: https://support.apple.com/en-ca/112439

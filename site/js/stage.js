@@ -67,22 +67,27 @@ export async function createStage({ canvas, clip, screens, firstScreen, refreshS
   shelf.add(medal.root);
 
   /* ---------- MacBook ---------- */
-  const parts = {};
+  // Both notebooks use the same animated slot and canvas. Keep their hinged
+  // geometry separate, so the visitor never sees the Pro wearing the Air's screen.
+  const notebooks = new Map();
+  let parts = {};
   let lid, hinge;
   const macScreen = new CanvasTexture(macPicture);
   Object.assign(macScreen, { colorSpace: SRGBColorSpace, flipY: false, anisotropy: 8, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });
   const glass = map => new MeshPhysicalMaterial({ color: 0, roughness: 0.07, metalness: 0, emissive: 0xffffff, emissiveMap: map, envMapIntensity: 0.55 });
   const macGlass = glass(macScreen);
   const finish = black => {
+    if (mac.asset === 'air11') return; // The 2011 finish stays silver after dark.
     const metal = black ? new Color(0.082, 0.083, 0.09) : new Color(0.80, 0.802, 0.81);
     for (const n of ['Aluminium', 'TrackpadGlass']) Object.assign(parts[n], { metalness: black ? 0.75 : 1, roughness: black ? 0.42 : n === 'Aluminium' ? 0.36 : 0.42 }).color.copy(metal);
     parts.KeyCap.color.setScalar(black ? 0.012 : 0.014);
   };
   const setLid = v => {
     const shut = 1 - v;
-    lid.rotation.x = Math.PI - OPEN * v;
+    const vintage = mac.asset === 'air11';
+    lid.rotation.x = Math.PI - OPEN * v + (vintage ? .035 * shut : 0);
     // The pivot sits inside the base, so the last part of closing lifts the lid clear of the keys.
-    lid.position.set(0, hinge.y + 0.0073 * smooth(0.55, 1, shut), hinge.z + 0.0063 * smooth(0.55, 1, shut));
+    lid.position.set(0, hinge.y + (vintage ? .0033 : .0073) * smooth(0.55, 1, shut), hinge.z + 0.0063 * smooth(0.55, 1, shut));
     macGlass.emissiveIntensity = smooth(0.08, 0.5, v) * lamp.screen;
   };
 
@@ -101,12 +106,27 @@ export async function createStage({ canvas, clip, screens, firstScreen, refreshS
   };
   // Only load devices with slots on this page. A slow phone never holds up the lid.
   function loadDevice(t) {
-    if (t.pending || t.ready || !t.slots.length) return;
+    if (!t.slots.length) return;
     const laptop = t === mac;
-    t.pending = Promise.all([modelFile(laptop ? 'macbook' : 'iphone'),
+    const asset = laptop ? (document.documentElement.dataset.page === 'about' ? 'air11' : 'macbook') : 'iphone';
+    if (t.asset === asset && (t.pending || t.ready)) return;
+    if (laptop) {
+      mac.model.clear();
+      macSeen = mac.ready = mac.root.visible = false;
+      mac.unit = asset === 'air11' ? .300 : MAC_W;
+      mac.middle.y = asset === 'air11' ? .079 : .088;
+      mac.shadow.material.uniforms.uHalf.value.set(mac.unit/2, asset === 'air11' ? .096 : .11);
+    }
+    t.asset = asset;
+    const device = notebooks.get(asset) || modelFile(asset);
+    if (laptop) notebooks.set(asset, device);
+    const request = t.pending = Promise.all([device,
       ...(laptop ? [firstScreen] : screens.map(picture))]).then(([file, ...textures]) => {
+      if (request !== t.pending) return;
+      if (laptop) parts = {};
       file.scene.traverse(m => {
         if (!m.isMesh) return;
+        if (m.material === macGlass) return;
         m.receiveShadow = true;
         m.castShadow = !m.material.transparent;
         if (laptop) parts[m.material.name] = m.material;
@@ -134,6 +154,8 @@ export async function createStage({ canvas, clip, screens, firstScreen, refreshS
       performance.mark(t.name + '-ready');
       dirty = true; wake();
     }).catch(e => {
+      if (notebooks.get(asset) === device) notebooks.delete(asset);
+      if (request !== t.pending) return;
       t.pending = null;
       document.documentElement.classList.add(t.name + '-failed');
       console.warn('Device unavailable:', t.name, e);
