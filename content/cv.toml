@@ -125,7 +125,12 @@ detail = "{hours} hours of data science and AI, Umm Al-Qura University"
 
 [[section]]
 title = "Skills and Languages"
-style = "skills" # from the `cv` lines in person.toml
+style = "skills" # skill lines from person.toml, then the English test from achievements.toml
+[[section.item]]
+from = "det"
+title = "{name}"
+detail = "{result} · {when}"
+date = ""
 
 # Left off on purpose. A reason is required, so nothing disappears by accident.
 [left_out]
