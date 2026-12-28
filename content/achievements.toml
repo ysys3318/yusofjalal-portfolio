@@ -208,6 +208,27 @@ resume = true
 home = 3
 
 [[entry]]
+id = "det"
+name = "Duolingo English Test"
+kind = "school"
+when = "December 2026"
+year = 2026
+org = "Duolingo · December 27, 2026"
+facts = { score = "145", maximum = "160", level = "C1", speaking = "150", writing = "145", reading = "140", listening = "140" }
+result = "{score}/{maximum} · CEFR {level} (Advanced)"
+line = "My strongest skill was speaking, with a score of {speaking}/{maximum}."
+more = ["Level {level} on the Common European Framework of Reference for Languages reflects the ability to understand complex texts and express ideas fluently in academic and professional settings.", "Speaking {speaking} · Writing {writing} · Reading {reading} · Listening {listening}"]
+links = [["View certificate online", "https://yusofjalal.com/achievements/#det"]]
+source = "Published portfolio record."
+wall = 7
+resume = false
+[entry.proof]
+image = "det-2026.webp"
+size = [1333, 1725]
+alt = "Duolingo English Test certificate for Yusof Jalal, {score} out of {maximum}, CEFR {level} (Advanced). Speaking {speaking}, writing {writing}, reading {reading}, listening {listening}."
+note = "My photo and personal verification details are obscured for privacy."
+
+[[entry]]
 id = "gat"
 kind = "school"
 name = "General Aptitude Test"
