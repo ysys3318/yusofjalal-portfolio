@@ -220,9 +220,9 @@ def build():
         way = onward(data.pop("next", ""))
         for k, v in {"main": body.rstrip() + ("\n\n" + way if way else ""), **data, "nav": links(url), "page": name, **made}.items():
             page = page.replace("{{" + k + "}}", v)
-        # The stage survives navigation, so keep all three URLs on the initial document.
+        # The stage survives navigation, so keep all device URLs on the initial document.
         page = page.replace("{{models}}", html.escape(json.dumps(models, separators=(",", ":"))))
-        eager = [asset for slot, asset in (("mac", "macbook"), ("phone", "iphone"))
+        eager = [asset for slot, asset in (("mac", "air11" if name == "about" else "macbook"), ("phone", "iphone"))
                  if f'data-object="{slot}"' in page]
         page = page.replace("{{eager}}", json.dumps(eager))
         left = re.findall(r"\{\{.*?\}\}", page)
