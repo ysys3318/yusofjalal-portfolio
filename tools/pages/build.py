@@ -110,7 +110,8 @@ def wall():
     for e in sorted((e for e in entries if "wall" in e), key=lambda e: e["wall"]):
         p = e["proof"]
         w, h = p["size"]
-        out.append(f'<li><a class="frame" href="/proof/{p["image"]}" data-proof data-w="{w}" data-h="{h}"><img src="/proof/{small(pathlib.Path(p["image"])).name}" width="560" height="{round(560 * h / w)}" alt="{html.escape(p["alt"])}"></a>'
+        orientation = ' class="portrait"' if h > w else ''
+        out.append(f'<li{orientation}><a class="frame" href="/proof/{p["image"]}" data-proof data-w="{w}" data-h="{h}"><img src="/proof/{small(pathlib.Path(p["image"])).name}" width="560" height="{round(560 * h / w)}" alt="{html.escape(p["alt"])}"></a>'
                    f'<p><b>{e["name"]}</b> <span>{e.get("result", "")}</span></p></li>')
     return '<ul class="frames">\n    ' + "\n    ".join(out) + "\n  </ul>"
 
