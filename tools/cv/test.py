@@ -62,6 +62,14 @@ def test_a_new_number_or_address_reaches_the_cv():
     assert text.count("63") == 2 and "47" not in text and "new@example.com" in text
 
 
+def test_language_result_follows_achievement():
+    def change(k, c):
+        record(k, "det").update(result="135/160 · CEFR C1 (Advanced)", when="August 2030")
+    text = " ".join(attempt(change)["text"].split())
+    assert text.count("Duolingo English Test") == 1
+    assert "Duolingo English Test: 135/160 · CEFR C1 (Advanced) · August 2030" in text
+
+
 def test_a_removed_entry_leaves():
     def change(k, c):
         for s in c["section"]:

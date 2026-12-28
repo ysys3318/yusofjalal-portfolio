@@ -98,6 +98,7 @@ def plan(known=None, cv=None):
     for s in cv["section"]:
         if s.get("style") == "skills":
             items = [{"id": k["name"], "title": k.get("cv_name", k["name"]), "detail": k["cv"], "date": "", "url": None, "points": [], "give": None} for k in person["skill"] if "cv" in k]
+            items.extend(item(i) for i in s.get("item", []))
         else:
             items = [item(i) for i in s["item"]]
         sections.append({"title": s["title"], "style": s.get("style", "entries"), "takes": s.get("takes", []), "items": items})
