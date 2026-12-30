@@ -1,6 +1,6 @@
 [![Yusof Jalal in English and Arabic over Jeddah by day and Halifax Harbour at night](site/share.jpg)](https://yusofjalal.com/)
 
-# Two Homes
+# Two Homes · Yusof Jalal’s portfolio
 
 [**Explore yusofjalal.com**](https://yusofjalal.com/) · [Projects](https://yusofjalal.com/projects/) · [Achievements](https://yusofjalal.com/achievements/) · [About me](https://yusofjalal.com/about/)
 
@@ -34,14 +34,14 @@ The site serves static HTML, CSS and JavaScript. A canvas animates the pixel art
 With Git and Python 3.11 or newer installed, run the following commands.
 
 ```sh
-git clone https://github.com/ysys3318/two-homes.git
-cd two-homes
+git clone https://github.com/ysys3318/yusofjalal-portfolio.git
+cd yusofjalal-portfolio
 python3 tools/serve.py
 ```
 
 Open [localhost:4173](http://localhost:4173/). The paintings, models, fonts and scripts are included. The preview works without a build step or an npm install.
 
-This source edition keeps personal documents out of Git. The framed years link to achievement details. Contact and CV links lead to the live site, and the local CV generator uses sample contact and school details.
+This repository updates automatically when I release changes to [yusofjalal.com](https://yusofjalal.com/). The source edition keeps personal documents out of Git. The framed years link to achievement details. Contact and CV links lead to the live site, and the local CV generator uses sample contact and school details.
 
 [Build instructions](docs/BUILD.md) · [Interaction sounds](docs/AUDIO.md) · [Credits](https://yusofjalal.com/credits/)
 

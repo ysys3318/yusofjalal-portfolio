@@ -1,14 +1,14 @@
-# What goes on the CV, in what order and in what words. The facts stay in the other files: this one points at them.
-#
-#   from   which record the item is about. "school" and "community" are in person.toml and activities.toml.
-#   {name} anything in braces comes from that record, or from its `facts`. Loose numbers aren't allowed here, so a number
-#          can't be updated on the site and forgotten on the CV.
-#   give   what may be left out when the page is full: 1 goes first, then 2, then 3. Without it, the item always stays.
-#   done   words added once a record is no longer "In progress". Until then the date says "In progress" by itself.
-#
-# A new record with `resume = true` joins the CV without being listed here. Then run: python3 tools/cv/build.py
 
-pages = 1 # the build stops rather than run over this
+
+
+
+
+
+
+
+
+
+pages = 1
 line = "High school student and national bronze medalist in programming and artificial intelligence. Published Talatna, a bilingual iOS app, and founded an academic support network serving {members} students."
 
 [[section]]
@@ -26,7 +26,7 @@ points = [
 
 [[section]]
 title = "Honors and Awards"
-takes = ["competition", "school"] # new records of these kinds join here
+takes = ["competition", "school"]
 [[section.item]]
 from = "athka"
 title = "{result}"
@@ -125,17 +125,17 @@ detail = "{hours} hours of data science and AI, Umm Al-Qura University"
 
 [[section]]
 title = "Skills and Languages"
-style = "skills" # skill lines from person.toml, then the English test from achievements.toml
+style = "skills"
 [[section.item]]
 from = "det"
 title = "{name}"
 detail = "{result} · {when}"
 date = ""
 
-# Left off on purpose. A reason is required, so nothing disappears by accident.
+
 [left_out]
-space-apps = "Shown as Mizan, under projects. The certificate is for participation."
-repairs = "Part of the fabrication entry."
-bebras = "Participation only."
-kangaroo = "Participation only."
-elo = "A local round, outside the CV's focus."
+"space-apps" = "Excluded from this layout."
+"repairs" = "Excluded from this layout."
+"bebras" = "Excluded from this layout."
+"kangaroo" = "Excluded from this layout."
+"elo" = "Excluded from this layout."

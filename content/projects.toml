@@ -1,4 +1,4 @@
-# The order here is the order on the page.
+
 [[project]]
 id = "talatna"
 name = "Talatna"
@@ -79,4 +79,4 @@ line = "An interactive 3D portfolio in plain JavaScript and WebGL, which also ty
 body = ["I directed its design and development with AI coding agents."]
 source = "Published portfolio record."
 resume = true
-site = false # for the CV only
+site = false

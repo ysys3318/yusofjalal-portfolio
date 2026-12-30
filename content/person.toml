@@ -5,10 +5,10 @@ github = "https://github.com/ysys3318"
 linkedin = "https://www.linkedin.com/in/yusof-jalal"
 email = "portfolio@example.com"
 lead = "I build software, compete in national programming olympiads and lead a study network of {members} students."
-# For the résumé and search results.
+
 summary = "Student developer in Saudi Arabia, raised in Halifax, Canada. Creator of Talatna, an iOS app published on the App Store. National bronze medalist in programming and artificial intelligence (ATHKA 2024), national informatics finalist (NSMO 2026), and founder of an independent academic support network serving {members} students."
 
-# On the CV only. The pages never name the school, and tools/pages/build.py stops if one does.
+
 [school]
 name = "Secondary school"
 section = "International Section"
@@ -16,7 +16,7 @@ place = "Makkah, Saudi Arabia"
 graduates = "2028"
 source = "Published portfolio record."
 
-# Shown on About, in this order. `cv` is the line on the CV: one without it is left off.
+
 [[skill]]
 name = "Programming"
 text = "Python and C++, algorithms and data structures from competitive programming, and a foundation in Swift."

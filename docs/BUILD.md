@@ -37,4 +37,4 @@ The CV build writes a local example PDF and SVG preview into `site/cv/`. Rebuild
 
 This is a separate source edition of [yusofjalal.com](https://yusofjalal.com/). The project history was cleaned to exclude personal documents and internal planning notes. Some older revisions refer to assets that are deliberately absent. Use the latest main branch for a working preview.
 
-The live portfolio is deployed separately on Cloudflare Pages. This copy has no deployment connection to the live site.
+Cloudflare Pages deploys the live portfolio separately. A one-way GitHub Actions workflow rebuilds this edition from releases and checks it before publishing. This repository cannot deploy to the live website.
