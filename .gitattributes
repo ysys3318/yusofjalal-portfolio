@@ -1,1 +1,5 @@
 site/cv/*.pdf binary
+site/**/*.html linguist-generated=true
+site/vendor/** linguist-vendored=true
+site/models/packed/** binary
+site/worlds/** linguist-generated=true

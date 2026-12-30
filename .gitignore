@@ -11,3 +11,12 @@ dist/
 .wrangler/
 .cache/
 __pycache__/
+
+# Documents are created locally and kept outside the public source.
+/site/proof/
+/site/cv/*.pdf
+/site/cv/page-*.svg
+**/.env.local
+*.p12
+*.pfx
+*.mobileprovision

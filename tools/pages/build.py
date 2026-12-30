@@ -61,7 +61,8 @@ def check():
             wrong.append(f"{e['id']}: kind should be one of {', '.join(KINDS)}")
         if "proof" in e:
             image = SITE / "proof" / e["proof"]["image"]
-            wrong += [f"{e['id']}: no {p.name}" for p in (image, small(image)) if not p.exists()]
+            if image.exists() != small(image).exists():
+                wrong.append(f"{e['id']}: expected both certificate sizes or neither")
             if not e["proof"].get("alt"):
                 wrong.append(f"{e['id']}: describe the certificate in alt")
     if wrong:
@@ -92,7 +93,7 @@ def entry(e):
     more = paragraphs(e.get("more", []))
     if "links" in e:
         more += f'<p class="go">{anchors(e["links"], "plain")}</p>'
-    if "proof" in e:
+    if "proof" in e and (SITE / "proof" / e["proof"]["image"]).exists():
         p = e["proof"]
         w, h = p["size"]
         thumb = small(pathlib.Path(p["image"])).name
@@ -111,6 +112,11 @@ def wall():
         p = e["proof"]
         w, h = p["size"]
         orientation = ' class="portrait"' if h > w else ''
+        if not (SITE / "proof" / p["image"]).exists():
+            # Keep the wall functional in a clone without distributing documents.
+            out.append(f'<li{orientation}><a class="frame year" href="#{e["id"]}" aria-label="Read about {html.escape(e["name"])}">{e["year"]}</a>'
+                       f'<p><b>{e["name"]}</b> <span>{e.get("result", "")}</span></p></li>')
+            continue
         out.append(f'<li{orientation}><a class="frame" href="/proof/{p["image"]}" data-proof data-w="{w}" data-h="{h}"><img src="/proof/{small(pathlib.Path(p["image"])).name}" width="560" height="{round(560 * h / w)}" alt="{html.escape(p["alt"])}"></a>'
                    f'<p><b>{e["name"]}</b> <span>{e.get("result", "")}</span></p></li>')
     return '<ul class="frames">\n    ' + "\n    ".join(out) + "\n  </ul>"
@@ -170,7 +176,12 @@ def cv():
     made = json.loads((ROOT / "tools" / "cv" / "made.json").read_text())
     n, day = made["pages"], datetime.date.fromisoformat(made["date"])
     sheets = "".join(f'<li><a href="/cv/Yusof-Jalal-CV.pdf" aria-label="Open the CV, page {k}"><img src="/cv/page-{k}.svg" width="595" height="842" alt="Page {k} of the CV. The PDF has the same words as text."></a></li>' for k in range(1, n + 1))
-    return {"cv-sheets": f'<ul class="sheets">{sheets}</ul>', "cv-length": ["one page", "two pages", "three pages"][n - 1], "cv-size": f'{made["bytes"] / 1000:.0f} KB', "cv-date": f"{day.day} {day:%B %Y}"}
+    actions = ('<p class="go"><a class="solid" href="/cv/Yusof-Jalal-CV.pdf">View local sample CV</a></p>'
+               f'<p class="fine">Local build with sample contact and school details. <a href="{person["site"]}/cv/">Open the live CV</a></p>')
+    if not (SITE / "cv" / "Yusof-Jalal-CV.pdf").exists():
+        sheets = ""
+        actions = f'<p class="go"><a class="solid" href="{person["site"]}/cv/">View CV on the live site</a></p>'
+    return {"cv-actions": actions, "cv-sheets": f'<ul class="sheets">{sheets}</ul>' if sheets else "", "cv-length": ["one page", "two pages", "three pages"][n - 1], "cv-size": f'{made["bytes"] / 1000:.0f} KB', "cv-date": f"{day.day} {day:%B %Y}"}
 
 
 def lists():
