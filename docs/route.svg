@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 110" width="1000" height="110" role="img" aria-labelledby="title desc">
+  <title id="title">Halifax to Makkah</title>
+  <desc id="desc">A schematic of the globe's route between my two homes, approximately 9,350 kilometres along a great circle.</desc>
+  <style>
+    text { font-family: ui-monospace, 'Courier New', monospace; font-weight: bold }
+    .place { fill: #f5faff; font-size: 32px; letter-spacing: 2px }
+    .region { fill: #96c8dc; font-size: 16px; letter-spacing: 2px }
+    .flight { transform: translate(500px,27px) }
+    @media (prefers-reduced-motion: no-preference) {
+      .flight { animation: fly 16s ease-in-out infinite }
+      @keyframes fly {
+        0%,100% { transform: translate(269px,55px) rotate(-14deg) }
+        24% { transform: translate(500px,27px) }
+        46% { transform: translate(731px,55px) rotate(14deg) }
+        50% { transform: translate(731px,55px) scaleX(-1) rotate(-14deg) }
+        74% { transform: translate(500px,27px) scaleX(-1) }
+        96% { transform: translate(269px,55px) scaleX(-1) rotate(14deg) }
+      }
+    }
+  </style>
+  <rect width="1000" height="110" fill="#0b2136"/>
+  <g text-anchor="middle">
+    <text class="place" x="121" y="53">HALIFAX</text>
+    <text class="region" x="121" y="80">NOVA SCOTIA</text>
+    <text class="place" x="879" y="53">MAKKAH</text>
+    <text class="region" x="879" y="80">SAUDI ARABIA</text>
+    <text fill="#b3e9ed" font-size="18" letter-spacing="3" x="500" y="82">≈ 9,350 KM</text>
+  </g>
+  <path d="M237 63 Q500 -9 763 63" fill="none" stroke="#61b8c8" stroke-width="3" stroke-dasharray="5 8"/>
+  <g shape-rendering="crispEdges" fill="#54e4ca">
+    <path d="M223 55h12v4h4v8h-4v4h-12v-4h-4v-8h4Z"/>
+    <path fill="#ffd27c" d="M765 55h12v4h4v8h-4v4h-12v-4h-4v-8h4Z"/>
+    <path fill="#0b2136" d="M226 60h6v6h-6zm542 0h6v6h-6z"/>
+  </g>
+  <g class="flight">
+    <path fill="#fff7d9" stroke="#0b2136" stroke-width="2" stroke-linejoin="round" d="M-21 -10H-16L-10 -5H-4L-10 -18H-3L9 -5H17L24 0L17 5H9L-3 18H-10L-4 5H-10L-16 10H-21L-18 0Z"/>
+    <path fill="#ffb36d" d="M-19 -9h3l5 5h-7zm0 18h3l5 -5h-7z"/>
+  </g>
+</svg>

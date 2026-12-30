@@ -1,37 +1,123 @@
-[![Yusof Jalal in English and Arabic over Jeddah by day and Halifax Harbour at night](site/share.jpg)](https://yusofjalal.com/)
+<p align="center">
+  <a href="https://yusofjalal.com/"><img width="100%" src="site/share.jpg" alt="Yusof Jalal · يوسف جلال — Jeddah in daylight meets Halifax Harbour at night"></a><br>
+  <a href="https://yusofjalal.com/#homes"><img width="100%" src="docs/route.svg" alt="Follow the flight from Halifax to Makkah, about 9,350 km"></a>
+</p>
 
-# Two Homes · Yusof Jalal’s portfolio
+<h1 align="center">Two Homes</h1>
 
-[**Explore yusofjalal.com**](https://yusofjalal.com/) · [Projects](https://yusofjalal.com/projects/) · [Achievements](https://yusofjalal.com/achievements/) · [About me](https://yusofjalal.com/about/)
+<p align="center">
+  <strong>My interactive portfolio, between Nova Scotia and Saudi Arabia.</strong><br>
+  I grew up in Halifax and now live in Makkah. Whichever home you land in,<br>
+  the other is waiting inside the laptop. Click its screen to switch.
+</p>
 
-I grew up in Halifax and now live in Makkah. I wanted my portfolio to feel like both places, so I put the other home inside the laptop on the first screen. **Click its display to switch sides of the Atlantic.**
+<p align="center">
+  <a href="https://yusofjalal.com/"><strong>Visit yusofjalal.com ↗</strong></a> &nbsp; · &nbsp;
+  <a href="https://yusofjalal.com/projects/">Projects</a> &nbsp; · &nbsp;
+  <a href="https://yusofjalal.com/achievements/">Achievements</a> &nbsp; · &nbsp;
+  <a href="https://yusofjalal.com/about/">About me</a>
+</p>
 
-| Makkah at night | Halifax Public Gardens | Peggy’s Cove |
-| :---: | :---: | :---: |
-| ![The green clock face above the lights of Makkah](site/worlds/makkah-night-flat.png) | ![The bandstand, trees and pond in daylight](site/worlds/gardens-day-flat.png) | ![The lighthouse above the Atlantic at night](site/worlds/cove-night-flat.png) |
+## Choose a window seat
 
-## A few details worth finding
+Pick a scene to open the site there. These postcards follow your light or dark theme. On the site, the sun follows local time.
 
-- **[My first computer story](https://yusofjalal.com/about/)** — I learned my way around a filesystem trying to install Minecraft mods on my mom’s 11-inch MacBook Air. The 2011 laptop on this page retraces that route through Finder.
-- **[The street with 47 windows](https://yusofjalal.com/#community)** — Each light represents one student in the study community I started. You can switch them on and off.
-- **[The medal](https://yusofjalal.com/achievements/#wall)** — Spin my ATHKA bronze medal and watch the ribbon wind up and unwind. The model started with photographs of the real thing.
-- **[The flight home](https://yusofjalal.com/#homes)** — Follow the plane between the two homes as you scroll. The globe shows which side of Earth is in daylight.
+<table>
+  <tr>
+    <td width="33%" align="center">
+      <a href="https://yusofjalal.com/?place=makkah&amp;there=harbour">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="site/worlds/makkah-night-flat.png">
+          <img width="100%" alt="The clock tower above the Haram" src="site/worlds/makkah-day-flat.png">
+        </picture><br>
+        <strong>Makkah</strong>
+      </a>
+    </td>
+    <td width="33%" align="center">
+      <a href="https://yusofjalal.com/?place=jeddah&amp;there=gardens">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="site/worlds/jeddah-night-flat.png">
+          <img width="100%" alt="The fountain and skyline from the Corniche" src="site/worlds/jeddah-day-flat.png">
+        </picture><br>
+        <strong>Jeddah</strong>
+      </a>
+    </td>
+    <td width="33%" align="center">
+      <a href="https://yusofjalal.com/?place=riyadh&amp;there=cove">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="site/worlds/riyadh-night-flat.png">
+          <img width="100%" alt="The towers of the Riyadh skyline" src="site/worlds/riyadh-day-flat.png">
+        </picture><br>
+        <strong>Riyadh</strong>
+      </a>
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" align="center">
+      <a href="https://yusofjalal.com/?place=harbour&amp;there=makkah">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="site/worlds/harbour-night-flat.png">
+          <img width="100%" alt="Georges Island and the harbour bridge" src="site/worlds/harbour-day-flat.png">
+        </picture><br>
+        <strong>Halifax Harbour</strong>
+      </a>
+    </td>
+    <td width="33%" align="center">
+      <a href="https://yusofjalal.com/?place=gardens&amp;there=jeddah">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="site/worlds/gardens-night-flat.png">
+          <img width="100%" alt="The bandstand beside the pond" src="site/worlds/gardens-day-flat.png">
+        </picture><br>
+        <strong>Public Gardens</strong>
+      </a>
+    </td>
+    <td width="33%" align="center">
+      <a href="https://yusofjalal.com/?place=cove&amp;there=riyadh">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="site/worlds/cove-night-flat.png">
+          <img width="100%" alt="The lighthouse on the Atlantic coast" src="site/worlds/cove-day-flat.png">
+        </picture><br>
+        <strong>Peggy’s Cove</strong>
+      </a>
+    </td>
+  </tr>
+</table>
 
-## How it works
+## The stories inside the objects
 
-The site serves static HTML, CSS and JavaScript. A canvas animates the pixel art, and a shared three.js scene draws the objects above it. The pages stay readable with JavaScript disabled.
+**[An 11-inch MacBook Air](https://yusofjalal.com/about/)**<br>
+Trying to install Minecraft mods on my mom’s 2011 MacBook Air got me curious about how computers work. On the About page, a 3D version of that same model retraces my steps through Finder.
 
-| Start here | What to look for |
+**[A street with 47 lights](https://yusofjalal.com/#community)**<br>
+The study group I started in 2023 now serves two classes. I gave each student a window on this street. You can turn off the whole block, then light it up one window at a time.
+
+**[A bronze medal you can spin](https://yusofjalal.com/achievements/#wall)**<br>
+I photographed my ATHKA medal to get the lettering, stars and ribbon right. Drag the medal and let go. The ribbon winds up with it, then pulls it back.
+
+**[A bill you can split](https://yusofjalal.com/projects/talatna/#try)**<br>
+Talatna is the iOS app I built for sharing expenses with friends. Try adding a taxi ride to the sample outing, then change who paid and see how the transfers change.
+
+## Under the hood
+
+The scenery updates up to 12 times a second. The laptop, phone and medal move independently on a shared WebGL canvas. That lets the water keep its pixel-art rhythm while a dragged object follows your hand.
+
+<details>
+<summary><strong>How the scenes and devices work</strong></summary>
+
+| Layer | Implementation |
 | --- | --- |
-| [Painting engine](tools/worlds/kit.js) · [Scenes](tools/worlds/scenes/) | Six places, each painted by day and by night. The build produces layers and a map of the pixels that can move. |
-| [Scene renderer](site/js/scene.js) · [Location picker](site/js/where.js) | Ripples, lights, foliage and the choice of local daylight. |
-| [3D stage](site/js/stage.js) · [Laptop displays](site/js/desktop.js) | How the devices follow the page and how Finder and the GitHub view are drawn on their screens. |
-| [MacBook Air](tools/models/air11.py) · [Medal](tools/models/medal/) | The geometry behind two objects built specifically for this site. |
-| [Content](content/) · [Page builder](tools/pages/build.py) · [CV template](tools/cv/cv.typ) | The same TOML records supply the website and a one-page PDF typeset with Typst. |
+| Pixel art | A [painting engine](tools/worlds/kit.js) renders [six locations](tools/worlds/scenes/) in two lighting conditions. Each painting includes a map of the pixels that can move. |
+| Motion | The [canvas renderer](site/js/scene.js) animates water, lights and leaves. The [globe](site/js/globe.js) calculates daylight and the flight path between both homes. |
+| Objects | A [three.js stage](site/js/stage.js) positions the devices. Their [displays](site/js/desktop.js) draw Finder and the GitHub view in code. |
+| Geometry | The [MacBook Air](tools/models/air11.py) and [ATHKA medal](tools/models/medal/) were modeled specifically for the portfolio. |
+| Sound | [Five short cues](docs/AUDIO.md) respond to deliberate actions. Scrolling and idle scenes stay silent. |
+| Publishing | Shared [TOML records](content/) feed a [static page builder](tools/pages/build.py) and a [one-page Typst CV](tools/cv/cv.typ). |
 
-## Run locally
+</details>
 
-With Git and Python 3.11 or newer installed, run the following commands.
+## Run it locally
+
+With Git and Python 3.11 or newer, run these commands and open [localhost:4173](http://localhost:4173/).
 
 ```sh
 git clone https://github.com/ysys3318/yusofjalal-portfolio.git
@@ -39,14 +125,21 @@ cd yusofjalal-portfolio
 python3 tools/serve.py
 ```
 
-Open [localhost:4173](http://localhost:4173/). The paintings, models, fonts and scripts are included. The preview works without a build step or an npm install.
+The art, models, scripts and fonts are included. The pages also work with reduced motion, without WebGL or with JavaScript disabled.
 
-This repository updates automatically when I release changes to [yusofjalal.com](https://yusofjalal.com/). The source edition keeps personal documents out of Git. The framed years link to achievement details. Contact and CV links lead to the live site, and the local CV generator uses sample contact and school details.
+<details>
+<summary><strong>About this source edition and its credits</strong></summary>
 
-[Build instructions](docs/BUILD.md) · [Interaction sounds](docs/AUDIO.md) · [Credits](https://yusofjalal.com/credits/)
+Each release automatically updates this repository through GitHub Actions. The local preview uses framed years in place of personal documents. The CV generator uses sample contact and school details. See the [build guide](docs/BUILD.md) for instructions.
 
-## Credits and reuse
+The [MacBook Pro and iPhone](site/models/LICENSE.txt) by Jonas Silva (voxvox) and EV_car2013 are licensed under CC BY 4.0. [Three.js](site/vendor/three.LICENSE.txt) uses the MIT license. The [fonts](site/type/) use the SIL Open Font License. Original code, artwork and writing are shared for viewing and study. No additional reuse license is granted.
 
-The [MacBook Pro and iPhone models](site/models/LICENSE.txt) by Jonas Silva (voxvox) and EV_car2013 are licensed under CC BY 4.0. [Three.js](site/vendor/three.LICENSE.txt) uses the MIT license. The [fonts](site/type/) use the SIL Open Font License.
+[Full credits](https://yusofjalal.com/credits/)
 
-The original code, artwork and writing are shared for viewing and study. No additional reuse license is granted.
+</details>
+
+---
+
+<p align="center">
+  <a href="https://yusofjalal.com/#departures"><strong>Next stop → Departures</strong></a>
+</p>
